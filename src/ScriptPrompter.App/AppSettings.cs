@@ -50,6 +50,9 @@ public sealed class AppSettings
 
     public bool Countdown { get; set; }
 
+    /// <summary>Target length of a run in seconds, for the "running long" cue; null for none.</summary>
+    public double? TargetSeconds { get; set; }
+
     public bool ShowHeardWords { get; set; }
 
     public string? LastScriptPath { get; set; }

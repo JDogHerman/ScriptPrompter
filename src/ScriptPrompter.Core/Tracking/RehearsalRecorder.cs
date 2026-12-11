@@ -83,6 +83,9 @@ public sealed class RehearsalRecorder
     /// <summary>Seconds spent listening while following the script (ad-libs and lost stretches excluded).</summary>
     public double ReadingSeconds => _readingSeconds;
 
+    /// <summary>Brings the clocks up to <paramref name="time"/> without any other change (for a ticking display).</summary>
+    public void Tick(double time) => Advance(time);
+
     /// <summary>The speaker pressed start (or resumed).</summary>
     public void Start(double time)
     {
