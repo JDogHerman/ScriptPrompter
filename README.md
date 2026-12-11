@@ -8,7 +8,7 @@ An offline Windows teleprompter that listens to you and follows along. It scroll
 
 Every CI run on Windows publishes a ready-to-run build as the **ScriptPrompter-win-x64** artifact (open the run under Actions, scroll to Artifacts). Unzip it and run `ScriptPrompter.exe`. It needs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). The speech model is inside the folder, so nothing is downloaded at runtime.
 
-1. Open a script (Ctrl+O; .txt, .md or .docx), paste one (Ctrl+V) or drop a file on the window.
+1. Open a script (Ctrl+O; .txt, .md, .docx, .pdf, .rtf or .html), paste one (Ctrl+V) or drop a file on the window.
 2. Pick your microphone in the toolbar if it isn't the Windows default.
 3. Press **Space** and start reading. The toolbar hides; move the mouse to the top to bring it back.
 
@@ -48,6 +48,8 @@ Brackets or parentheses holding anything else are still stage directions, shown 
 **Second screen.** With a monitor under teleprompter glass plugged in, press **Second screen** (Ctrl+D): the script and reading-zone arrow appear alone, full screen, on that display, while this window keeps the toolbar and status bar. It is drawn live from the main view, so it always matches it. Under Text & layout pick which display it uses and mirror or flip it on its own (it starts mirrored left to right, for glass); the main window's mirroring is separate. Keep this window open (not minimised) while the output is showing.
 
 **Live script edits.** Right-click any line (or press F2 for the line you are on) to fix it, even while listening. Tracking carries straight on: words before the change keep their place, and if you change the line you are reading, the place stays on the last word that is still there. Shift+Enter in the box splits a line in two. Ctrl+S saves: a .txt script is saved in place; anything else is saved as a new .txt file, so a Word file is never overwritten.
+
+**Importing from Word, PDF and Google Docs.** Word (.docx), PDF, rich text (.rtf), web pages (.html) and Markdown are read on this computer, one line per paragraph. Formatting carries over as delivery marks: **bold** or underlined words become emphasis, paragraphs wholly in italics become stage directions, and a fully bold paragraph (a heading) stays plain. PDF lines wrapped by the page are joined back into paragraphs. For a Google Doc, use File > Download in Google Docs and open the downloaded file: Microsoft Word (.docx), PDF, Rich text (.rtf), or Web page (.html, zipped; open the .zip as it is). The app never connects to Google. A scanned PDF has no text in it, so it cannot be followed.
 
 **Rehearsal report.** Each run (from opening a script or pressing Home) is recorded on this computer only. When you pause at the end of the script, or press Ctrl+R at any time, a report shows the total time (pauses left out), your average pace in words per minute, lines you skipped, where you ad-libbed or it lost your place and for how long, and lines you read noticeably slower or faster than your typical pace. Click an entry to go to that line; the report can be copied or saved as text.
 
