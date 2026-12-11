@@ -1,0 +1,13 @@
+{
+  "maxMedianLag": 0.5,
+  "maxP95Lag": 1.2,
+  "minWithinOneLine": 0.95,
+  "maxResume": 1.0,
+  "maxJumpRecovery": 3.0,
+  "maxDriftLines": 0,
+  "maxLostEvents": 0,
+  "maxMissedWords": 3,
+  "knownIssues": [
+    "song-extra-chorus"
+  ]
+}

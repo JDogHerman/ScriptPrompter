@@ -1,0 +1,89 @@
+using ScriptPrompter.Core.Fixtures;
+using ScriptPrompter.Core.Script;
+
+namespace ScriptPrompter.Eval;
+
+/// <summary>
+/// The built-in synthetic fixtures: each test-strategy category on each sample script.
+/// Regenerate with <c>scriptprompter-eval synth</c> after changing a script or a definition.
+/// </summary>
+internal static class SyntheticSet
+{
+    public static IEnumerable<(Fixture Fixture, string ScriptText)> Build(string scriptsDir)
+    {
+        var gala = File.ReadAllText(Path.Combine(scriptsDir, "gala-welcome.txt"));
+        var song = File.ReadAllText(Path.Combine(scriptsDir, "song-chorus.txt"));
+        var mono = File.ReadAllText(Path.Combine(scriptsDir, "monologue.txt"));
+
+        yield return Make("gala-clean", "Gala welcome read word for word.", ["clean"], gala, b => b.ReadToEnd(0));
+
+        yield return Make("gala-adlib", "Two ad-libs, then back on script where the speaker left off.", ["adlib"], gala, b =>
+        {
+            b.Read(0, b.LineEnd(3))
+             .AdLib("and I have to say it is wonderful to see so many familiar faces here tonight")
+             .Read(b.LineStart(4), b.LineEnd(7))
+             .AdLib("give yourselves a round of applause for that")
+             .ReadToEnd(b.LineStart(8));
+        });
+
+        yield return Make("gala-pause", "Pauses of 4 and 8 seconds for applause.", ["pause"], gala, b =>
+        {
+            b.Read(0, b.LineEnd(2)).Pause(4).Read(b.LineStart(3), b.LineEnd(8)).Pause(8).ReadToEnd(b.LineStart(10));
+        });
+
+        yield return Make("gala-skip", "Skips the housekeeping notes (two lines).", ["skip"], gala, b =>
+        {
+            b.Read(0, b.LineEnd(4)).ReadToEnd(b.LineStart(7));
+        });
+
+        yield return Make("gala-jumpback", "Repeats the fundraising line after a stumble.", ["jump-back"], gala, b =>
+        {
+            b.Read(0, b.LineEnd(8)).AdLib("sorry let me say that again").ReadToEnd(b.LineStart(7));
+        });
+
+        yield return Make("song-clean", "Song with a repeated chorus, sung through.", ["clean", "repetition"], song, b => b.ReadToEnd(0));
+
+        yield return Make("song-extra-chorus", "Singer adds an extra chorus at the end.", ["repetition", "jump-back"], song, b =>
+        {
+            int chorusStart = b.LineStart(15);
+            b.ReadToEnd(0).Pause(1.5).Read(chorusStart, b.LineEnd(16));
+        });
+
+        yield return Make("mono-clean", "Monologue at a normal pace.", ["clean"], mono, b => b.ReadToEnd(0));
+
+        yield return Make("mono-fast-adlib", "Fast delivery (190 wpm) with a filler-heavy ad-lib.", ["pace", "adlib"], mono, b =>
+        {
+            b.Read(0, b.LineEnd(2)).AdLib("um you know what I mean right").ReadToEnd(b.LineStart(4));
+        }, wpm: 190);
+
+        yield return Make("mono-slow-pauses", "Slow, dramatic delivery (110 wpm) with long pauses.", ["pace", "pause"], mono, b =>
+        {
+            b.Read(0, b.LineEnd(4)).Pause(6).Read(b.LineStart(5), b.LineEnd(8)).Pause(10).ReadToEnd(b.LineStart(9));
+        }, wpm: 110);
+    }
+
+    private static (Fixture, string) Make(string name, string description, string[] tags, string scriptText,
+        Action<SyntheticFixtureBuilder> define, double wpm = 150)
+    {
+        var builder = new SyntheticFixtureBuilder(ScriptParser.Parse(scriptText), wpm, seed: StableSeed(name));
+        define(builder);
+        var fixture = new Fixture
+        {
+            Name = name,
+            Description = description + " Synthetic: generated timings, no audio.",
+            Tags = ["synthetic", .. tags],
+            Words = builder.Words,
+        };
+        return (fixture, scriptText);
+    }
+
+    private static int StableSeed(string s)
+    {
+        unchecked
+        {
+            int h = 17;
+            foreach (var c in s) h = h * 31 + c;
+            return h & 0x7fffffff;
+        }
+    }
+}

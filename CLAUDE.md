@@ -1,0 +1,19 @@
+# ScriptPrompter
+
+Offline Windows teleprompter that follows the speaker's voice. .NET 10. Plan: https://claude.ai/artifact/N4PEojpzoydYMWKM8X32cP
+
+## Product rules that the code must keep
+
+- Fully offline: no network calls at runtime; models ship with the installer. No cloud speech engines.
+- English only.
+- Single user: the speaker presses start and the software follows; no operator.
+- One window on the computer's own screen; audio from an input on the same computer.
+- Scrolling is driven only by matched script words, never by a timer. Pauses and ad-libs must not move the pointer.
+
+## Working in this repo
+
+- `dotnet build`, `dotnet test`, then `dotnet run --project src/ScriptPrompter.Eval -- run` (the evaluation gate CI enforces).
+- Any change to `ScriptPrompter.Core/Alignment` must keep the evaluation gate passing; report the scorecard before and after.
+- Synthetic fixtures are generated: edit `src/ScriptPrompter.Eval/SyntheticSet.cs` or `eval/scripts`, then run `synth`. Do not hand-edit `fixtures/synthetic`.
+- `eval/thresholds.json` `knownIssues` lists fixtures that are reported but do not fail the gate; remove an entry when it is fixed.
+- Warnings are errors (Directory.Build.props).
