@@ -66,6 +66,24 @@ public sealed class AppSettings
 
     public bool ShowHeardWords { get; set; }
 
+    /// <summary>Sections jump list beside the script (Ctrl+J).</summary>
+    public bool ShowSections { get; set; }
+
+    /// <summary>
+    /// Auto-scroll fallback. Off by default: only matched words move the script. When on, a microphone
+    /// dropout (or, in NoSpeech mode, a quiet spell) keeps scrolling at the recent pace until it hears the speaker.
+    /// </summary>
+    public ScriptPrompter.Core.Tracking.FallbackMode AutoScrollFallback { get; set; } = ScriptPrompter.Core.Tracking.FallbackMode.Off;
+
+    /// <summary>Seconds of hearing nothing before the NoSpeech fallback takes over (1 to 30).</summary>
+    public double FallbackQuietSeconds { get; set; } = 4;
+
+    /// <summary>Keys for pedals, clickers and Stream Deck buttons; null means the defaults (media keys).</summary>
+    public List<ScriptPrompter.Core.Input.HotkeyBinding>? Hotkeys { get; set; }
+
+    /// <summary>Register those keys system-wide so they work while another app is in front.</summary>
+    public bool GlobalHotkeys { get; set; }
+
     public string? LastScriptPath { get; set; }
 
     /// <summary>Phone remote on this computer's network. Off until the speaker turns it on.</summary>
