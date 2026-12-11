@@ -3,6 +3,14 @@ using System.Text.Json;
 
 namespace ScriptPrompter.App;
 
+public enum PrompterFontWeight
+{
+    Light,
+    Regular,
+    SemiBold,
+    Bold,
+}
+
 public enum PrompterTheme
 {
     Dark,
@@ -15,8 +23,19 @@ public sealed class AppSettings
 {
     public double FontSize { get; set; } = 48;
 
-    /// <summary>Side margins as a fraction of the window width.</summary>
+    /// <summary>Font family for the script; null or a font that is not installed means Segoe UI.</summary>
+    public string? FontFamily { get; set; }
+
+    public PrompterFontWeight FontWeight { get; set; } = PrompterFontWeight.Regular;
+
+    /// <summary>Side margins as a fraction of the window width (0 to 0.3).</summary>
     public double MarginFraction { get; set; } = 0.08;
+
+    /// <summary>Mirror the prompter area left to right, for teleprompter glass.</summary>
+    public bool MirrorHorizontal { get; set; }
+
+    /// <summary>Flip the prompter area upside down, for rigs where the monitor lies face up.</summary>
+    public bool MirrorVertical { get; set; }
 
     /// <summary>Where the line being read sits, as a fraction of the window height from the top.</summary>
     public double ReadingZone { get; set; } = 0.33;

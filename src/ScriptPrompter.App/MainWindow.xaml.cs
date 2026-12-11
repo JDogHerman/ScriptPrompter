@@ -9,6 +9,7 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using ScriptPrompter.Core;
 using ScriptPrompter.Core.Alignment;
+using ScriptPrompter.Core.Display;
 using ScriptPrompter.Core.Script;
 using ScriptPrompter.Core.Tracking;
 using ScriptPrompter.Speech;
@@ -52,15 +53,23 @@ public partial class MainWindow : Window
         CountdownBox.IsChecked = _settings.Countdown;
         HeardBox.IsChecked = _settings.ShowHeardWords;
         LoadMicrophones();
+        LoadLayoutOptions();
 
         _toolbarTimer.Tick += (_, _) =>
         {
             _toolbarTimer.Stop();
             if (_listening) Toolbar.Visibility = Visibility.Collapsed;
         };
-        PrompterArea.SizeChanged += (_, _) => LayoutReadingZone();
+        PrompterArea.SizeChanged += (_, e) =>
+        {
+            if (e.WidthChanged) ApplyMargins();
+            LayoutReadingZone();
+        };
         CompositionTarget.Rendering += OnRendering;
         Closing += OnClosing;
+        // The options popup is its own little window; don't leave it floating over other apps.
+        Deactivated += (_, _) => LayoutButton.IsChecked = false;
+        LocationChanged += (_, _) => LayoutButton.IsChecked = false;
         Loaded += (_, _) =>
         {
             if (_settings.LastScriptPath is { } last && File.Exists(last)) LoadScriptFile(last);
@@ -202,25 +211,58 @@ public partial class MainWindow : Window
         ApplyStyle();
     }
 
-    /// <summary>Applies font size, margins and theme colours to every line, then redraws highlights.</summary>
+    /// <summary>Applies font, size, margins and theme colours to every line, then redraws highlights.</summary>
     private void ApplyStyle()
     {
         var (background, _, _, _) = Palette();
         Background = new SolidColorBrush(background);
         double size = _settings.FontSize;
-        double side = Math.Max(16, PrompterArea.ActualWidth * _settings.MarginFraction);
+        var family = new FontFamily(PrompterLayout.ResolveFontFamily(_settings.FontFamily, InstalledFonts()));
+        var weight = WeightOf(_settings.FontWeight);
         foreach (var block in _lineBlocks)
         {
             var line = _doc!.Lines[(int)block.Tag];
+            block.FontFamily = family;
+            block.FontWeight = weight;
             block.FontSize = line.IsSpoken ? size : size * 0.7;
             block.FontStyle = line.IsSpoken ? FontStyles.Normal : FontStyles.Italic;
             block.LineHeight = block.FontSize * 1.3;
-            block.Margin = new Thickness(side, 0, side, size * 0.35);
         }
+        ApplyMargins();
         _renderedPosition = -2;
         RenderHighlights();
         LayoutReadingZone();
     }
+
+    /// <summary>Side margins follow the window width, so they are redone on resize and full screen.</summary>
+    private void ApplyMargins()
+    {
+        double side = PrompterLayout.SideMargin(PrompterArea.ActualWidth, _settings.MarginFraction);
+        foreach (var block in _lineBlocks)
+        {
+            block.Margin = new Thickness(side, 0, side, _settings.FontSize * 0.35);
+        }
+    }
+
+    /// <summary>Mirrors only the prompter area; the toolbar and status bar stay readable.</summary>
+    private void ApplyMirror()
+    {
+        var (x, y) = PrompterLayout.MirrorScale(_settings.MirrorHorizontal, _settings.MirrorVertical);
+        PrompterArea.RenderTransform = x == 1 && y == 1 ? Transform.Identity : new ScaleTransform(x, y);
+    }
+
+    private static FontWeight WeightOf(PrompterFontWeight weight) => weight switch
+    {
+        PrompterFontWeight.Light => FontWeights.Light,
+        PrompterFontWeight.SemiBold => FontWeights.SemiBold,
+        PrompterFontWeight.Bold => FontWeights.Bold,
+        _ => FontWeights.Normal,
+    };
+
+    private static List<string>? _installedFonts;
+
+    private static List<string> InstalledFonts() => _installedFonts ??=
+        [.. Fonts.SystemFontFamilies.Select(f => f.Source).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)];
 
     private (Color Background, Color Upcoming, Color Said, Color Direction) Palette() => _settings.Theme switch
     {
@@ -284,7 +326,7 @@ public partial class MainWindow : Window
         LinesPanel.Margin = new Thickness(0, zone, 0, Math.Max(0, PrompterArea.ActualHeight - zone));
         Canvas.SetLeft(ZoneArrow, 6);
         Canvas.SetTop(ZoneArrow, zone - 12);
-        double side = Math.Max(16, PrompterArea.ActualWidth * _settings.MarginFraction);
+        double side = PrompterLayout.SideMargin(PrompterArea.ActualWidth, _settings.MarginFraction);
         ZoneArrow.Visibility = side > 30 ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -433,6 +475,7 @@ public partial class MainWindow : Window
         _session.IsListening = true;
         _listening = true;
         StartButton.Content = "Pause (Space)";
+        LayoutButton.IsChecked = false;
         Toolbar.Visibility = Visibility.Collapsed;
         UpdateStatus();
     }
@@ -544,6 +587,11 @@ public partial class MainWindow : Window
                 break;
             case Key.F11:
                 ToggleFullScreen();
+                break;
+            case Key.M when ctrl:
+                MirrorHBox.IsChecked = MirrorHBox.IsChecked != true;
+                OnMirrorChanged(this, new RoutedEventArgs());
+                UpdateStatus(_settings.MirrorHorizontal ? "Mirrored for teleprompter glass (Ctrl+M to undo)" : "Mirroring off (Ctrl+M to mirror)");
                 break;
             case Key.Escape:
                 if (WindowStyle == WindowStyle.None) ToggleFullScreen();
@@ -670,6 +718,48 @@ public partial class MainWindow : Window
         _mic?.Dispose();
         _mic = null;
         if (wasListening) StartListening();
+    }
+
+    private static readonly string[] WeightNames = ["Light", "Regular", "Semibold", "Bold"];
+
+    private void LoadLayoutOptions()
+    {
+        var fonts = InstalledFonts();
+        FontBox.ItemsSource = fonts;
+        FontBox.SelectedItem = PrompterLayout.ResolveFontFamily(_settings.FontFamily, fonts);
+        WeightBox.ItemsSource = WeightNames;
+        WeightBox.SelectedIndex = Math.Clamp((int)_settings.FontWeight, 0, WeightNames.Length - 1);
+        _settings.MarginFraction = PrompterLayout.ClampMarginFraction(_settings.MarginFraction);
+        MarginSlider.Value = _settings.MarginFraction;
+        MarginText.Text = $"{_settings.MarginFraction:P0}";
+        MirrorHBox.IsChecked = _settings.MirrorHorizontal;
+        MirrorVBox.IsChecked = _settings.MirrorVertical;
+        ApplyMirror();
+    }
+
+    private void OnFontChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (FontBox.SelectedItem is string family) _settings.FontFamily = family;
+        if (WeightBox.SelectedIndex >= 0) _settings.FontWeight = (PrompterFontWeight)WeightBox.SelectedIndex;
+        if (_doc is not null) ApplyStyle();
+    }
+
+    private void OnMarginChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        _settings.MarginFraction = PrompterLayout.ClampMarginFraction(Math.Round(e.NewValue, 2));
+        if (MarginText is not null) MarginText.Text = $"{_settings.MarginFraction:P0}";
+        if (IsInitialized)
+        {
+            ApplyMargins();
+            LayoutReadingZone();
+        }
+    }
+
+    private void OnMirrorChanged(object sender, RoutedEventArgs e)
+    {
+        _settings.MirrorHorizontal = MirrorHBox.IsChecked == true;
+        _settings.MirrorVertical = MirrorVBox.IsChecked == true;
+        ApplyMirror();
     }
 
     private void OnOptionChanged(object sender, RoutedEventArgs e)
