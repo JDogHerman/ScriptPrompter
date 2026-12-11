@@ -4,7 +4,7 @@
              StartupUri="MainWindow.xaml"
              DispatcherUnhandledException="OnUnhandledException">
     <Application.Resources>
-        <Style x:Key="ToolButton" TargetType="Button">
+        <Style x:Key="ToolButton" TargetType="ButtonBase">
             <Setter Property="Margin" Value="4,0" />
             <Setter Property="Padding" Value="12,6" />
             <Setter Property="MinWidth" Value="72" />
