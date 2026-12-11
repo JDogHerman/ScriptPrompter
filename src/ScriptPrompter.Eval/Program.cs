@@ -4,6 +4,7 @@ using ScriptPrompter.Core.Evaluation;
 using ScriptPrompter.Core.Fixtures;
 using ScriptPrompter.Core.Recognition;
 using ScriptPrompter.Eval;
+using ScriptPrompter.Speech;
 
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
@@ -18,6 +19,7 @@ try
         "run" => Run(options),
         "synth" => Synth(options),
         "trace" => Trace(options),
+        "tts-synth" => TtsSynth(options),
         _ => Help(),
     };
 }
@@ -33,14 +35,21 @@ static int Help()
         ScriptPrompter evaluation harness
 
         Usage:
-          scriptprompter-eval run   [--fixtures DIR] [--out DIR] [--thresholds FILE] [--no-gate]
-                                    [--latency S] [--sub RATE] [--del RATE] [--ins RATE] [--seed N] [--no-partials]
+          scriptprompter-eval run   [--fixtures DIR] [--out DIR] [--thresholds FILE] [--no-gate] RECOGNISER
+          scriptprompter-eval trace --fixture DIR RECOGNISER
           scriptprompter-eval synth [--scripts DIR] [--out DIR]
+          scriptprompter-eval tts-synth --voice DIR [--scripts DIR] [--out DIR]
 
-        run    Replays every fixture through the fake recogniser and the aligner, prints a
-               scorecard, writes scorecard.csv and scorecard.md, and exits 1 if any fixture
-               misses a threshold (unless --no-gate).
-        synth  Regenerates the synthetic fixtures from the scripts in eval/scripts.
+        RECOGNISER is one of:
+          --recognizer fake   (default) [--latency S] [--sub RATE] [--del RATE] [--ins RATE] [--seed N] [--no-partials]
+          --recognizer sherpa --model DIR [--fp32] [--threads N]   (audio fixtures only)
+
+        run        Replays every fixture through the recogniser and the aligner, prints a
+                   scorecard, writes scorecard.csv and scorecard.md, and exits 1 if any fixture
+                   misses a threshold (unless --no-gate).
+        trace      Prints the pointer after every recogniser event for one fixture.
+        synth      Regenerates the synthetic fixtures (timings only) from eval/scripts.
+        tts-synth  Renders the same synthetic set as audio with an offline text-to-speech voice.
         """);
     return 0;
 }
@@ -52,34 +61,28 @@ static int Run(Dictionary<string, string> o)
     var thresholds = o.TryGetValue("thresholds", out var tf) ? Thresholds.Load(tf)
         : File.Exists("eval/thresholds.json") ? Thresholds.Load("eval/thresholds.json") : new Thresholds();
 
-    var fakeOptions = new FakeRecognizerOptions
-    {
-        Latency = double.Parse(o.GetValueOrDefault("latency", "0.3"), CultureInfo.InvariantCulture),
-        SubstitutionRate = double.Parse(o.GetValueOrDefault("sub", "0"), CultureInfo.InvariantCulture),
-        DeletionRate = double.Parse(o.GetValueOrDefault("del", "0"), CultureInfo.InvariantCulture),
-        InsertionRate = double.Parse(o.GetValueOrDefault("ins", "0"), CultureInfo.InvariantCulture),
-        Seed = int.Parse(o.GetValueOrDefault("seed", "1"), CultureInfo.InvariantCulture),
-        EmitPartials = !o.ContainsKey("no-partials"),
-    };
-
-    var fixtures = Fixture.LoadAll(fixturesDir);
+    var source = EventSource.Create(o);
+    var fixtures = Fixture.LoadAll(fixturesDir).Where(f => !source.NeedsAudio || f.Audio is not null).ToList();
     if (fixtures.Count == 0)
     {
-        Console.Error.WriteLine($"No fixtures found under {fixturesDir}");
+        Console.Error.WriteLine($"No {(source.NeedsAudio ? "audio " : "")}fixtures found under {fixturesDir}");
         return 2;
     }
 
-    var recognizer = new FakeRecognizer(fakeOptions);
-    var rows = fixtures
-        .Select(f => (Score: Evaluator.Run(f, recognizer.Generate(f)), Fixture: f))
-        .Select(r => (r.Score, Failures: thresholds.Check(r.Score)))
-        .ToList();
+    var rows = new List<(FixtureScore Score, IReadOnlyList<string> Failures)>();
+    foreach (var f in fixtures)
+    {
+        var events = source.Generate(f);
+        var score = Evaluator.Run(f, events) with { Wer = Evaluator.WordErrorRate(f, events) };
+        rows.Add((score, thresholds.Check(score)));
+    }
 
-    Console.WriteLine($"Recogniser: fake ({fakeOptions})");
+    Console.WriteLine($"Recogniser: {source.Description}");
     Console.WriteLine(Scorecard.ToText(rows));
+    if (source.RealTimeFactor is double rtf) Console.WriteLine($"Real-time factor: {rtf:0.000} (processing seconds per second of audio, {Environment.ProcessorCount} cores)");
     Directory.CreateDirectory(outDir);
     File.WriteAllText(Path.Combine(outDir, "scorecard.csv"), Scorecard.ToCsv(rows), Encoding.UTF8);
-    File.WriteAllText(Path.Combine(outDir, "scorecard.md"), Scorecard.ToMarkdown(rows, $"fake ({fakeOptions})"), Encoding.UTF8);
+    File.WriteAllText(Path.Combine(outDir, "scorecard.md"), Scorecard.ToMarkdown(rows, source.Description, source.RealTimeFactor), Encoding.UTF8);
 
     int failed = rows.Count(r => r.Failures.Count > 0 && !thresholds.IsKnownIssue(r.Score.Fixture));
     int known = rows.Count(r => r.Failures.Count > 0 && thresholds.IsKnownIssue(r.Score.Fixture));
@@ -91,23 +94,46 @@ static int Run(Dictionary<string, string> o)
 static int Trace(Dictionary<string, string> o)
 {
     var fixture = Fixture.Load(o.TryGetValue("fixture", out var f) ? f : throw new ArgumentException("--fixture DIR is required"));
-    var recognizer = new FakeRecognizer(new FakeRecognizerOptions
-    {
-        Latency = double.Parse(o.GetValueOrDefault("latency", "0.3"), CultureInfo.InvariantCulture),
-        SubstitutionRate = double.Parse(o.GetValueOrDefault("sub", "0"), CultureInfo.InvariantCulture),
-        DeletionRate = double.Parse(o.GetValueOrDefault("del", "0"), CultureInfo.InvariantCulture),
-        InsertionRate = double.Parse(o.GetValueOrDefault("ins", "0"), CultureInfo.InvariantCulture),
-        Seed = int.Parse(o.GetValueOrDefault("seed", "1"), CultureInfo.InvariantCulture),
-    });
+    var source = EventSource.Create(o);
     var aligner = new ScriptPrompter.Core.Alignment.StreamingAligner(fixture.Document);
     var tokens = fixture.Document.Tokens;
-    foreach (var e in recognizer.Generate(fixture))
+    foreach (var e in source.Generate(fixture))
     {
         var u = aligner.Process(e);
         int truth = fixture.TruthAt(e.Time);
         string Word(int i) => i < 0 ? "(start)" : $"{i}:{tokens[i].Text}";
-        Console.WriteLine($"{e.Time,7:0.00} {(e.IsFinal ? "F" : "p")} heard=\"{e.Words[^1].Text}\" pointer={Word(u.Position)} truth={Word(truth)} {u.State}");
+        Console.WriteLine($"{e.Time,7:0.00} {(e.IsFinal ? "F" : "p")} heard=\"{string.Join(' ', e.Words.TakeLast(4).Select(w => w.Text))}\" pointer={Word(u.Position)} truth={Word(truth)} {u.State}");
     }
+    return 0;
+}
+
+static int TtsSynth(Dictionary<string, string> o)
+{
+    string voice = o.TryGetValue("voice", out var v) ? v : throw new ArgumentException("--voice DIR is required (a sherpa-onnx VITS voice folder)");
+    string scriptsDir = o.GetValueOrDefault("scripts", "eval/scripts");
+    string outDir = o.GetValueOrDefault("out", "fixtures-generated/tts");
+    using var renderer = new TtsFixtureRenderer(voice);
+    int count = 0;
+    foreach (var c in SyntheticSet.Build(scriptsDir))
+    {
+        var (audio, words) = renderer.Render(c.Segments, speed: (float)(c.WordsPerMinute / 150.0));
+        var name = "tts-" + c.Fixture.Name;
+        var fixture = new Fixture
+        {
+            Name = name,
+            Description = c.Fixture.Description.Replace("Synthetic: generated timings, no audio.", "")
+                + $" Text-to-speech audio ({renderer.VoiceName}); word times inside a line are approximate.",
+            Tags = ["tts", .. c.Fixture.Tags.Where(t => t != "synthetic")],
+            Audio = "audio.wav",
+            Words = words,
+        };
+        var folder = Path.Combine(outDir, name);
+        fixture.Save(folder, c.ScriptText);
+        WavFile.WriteMono16(Path.Combine(folder, "audio.wav"), audio, WavFile.SpeechSampleRate);
+        Console.WriteLine($"{name}: {audio.Length / (double)WavFile.SpeechSampleRate:0.0} s");
+        count++;
+    }
+    Console.WriteLine($"Wrote {count} text-to-speech fixtures to {outDir}");
     return 0;
 }
 
@@ -116,9 +142,9 @@ static int Synth(Dictionary<string, string> o)
     string scriptsDir = o.GetValueOrDefault("scripts", "eval/scripts");
     string outDir = o.GetValueOrDefault("out", "fixtures/synthetic");
     int count = 0;
-    foreach (var (fixture, scriptText) in SyntheticSet.Build(scriptsDir))
+    foreach (var c in SyntheticSet.Build(scriptsDir))
     {
-        fixture.Save(Path.Combine(outDir, fixture.Name), scriptText);
+        c.Fixture.Save(Path.Combine(outDir, c.Fixture.Name), c.ScriptText);
         count++;
     }
     Console.WriteLine($"Wrote {count} synthetic fixtures to {outDir}");

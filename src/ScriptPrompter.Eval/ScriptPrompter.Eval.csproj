@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ScriptPrompter.Core\ScriptPrompter.Core.csproj" />
+    <ProjectReference Include="..\ScriptPrompter.Speech\ScriptPrompter.Speech.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
