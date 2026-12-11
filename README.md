@@ -2,7 +2,7 @@
 
 An offline Windows teleprompter that listens to you and follows along. It scrolls as you speak, stops when you pause or ad-lib, and picks up again when you get back to the script.
 
-**Status: M3, robustness.** A single-window WPF prompter listens to the microphone and keeps the line being read on the reading-zone marker. Tracking is tested on clean and noisy audio (crowd babble, pink noise, reverb). It runs fully offline. Tracking tests and model comparison: [docs/m1-model-comparison.md](docs/m1-model-comparison.md).
+**Status: M3, robustness.** A single-window WPF prompter listens to the microphone and keeps the line being read on the reading-zone marker. Tracking is tested on clean and noisy audio (crowd babble, pink noise, reverb): [docs/m3-noise-robustness.md](docs/m3-noise-robustness.md). It runs fully offline. Tracking tests and model comparison: [docs/m1-model-comparison.md](docs/m1-model-comparison.md).
 
 ## Using the app
 
