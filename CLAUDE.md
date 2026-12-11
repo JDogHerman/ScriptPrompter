@@ -17,3 +17,5 @@ Offline Windows teleprompter that follows the speaker's voice. .NET 10. Plan: ht
 - Synthetic fixtures are generated: edit `src/ScriptPrompter.Eval/SyntheticSet.cs` or `eval/scripts`, then run `synth`. Do not hand-edit `fixtures/synthetic`.
 - `eval/thresholds.json` `knownIssues` lists fixtures that are reported but do not fail the gate; remove an entry when it is fixed.
 - Warnings are errors (Directory.Build.props).
+- Real-audio check after aligner changes: `eval/get-models.sh`, `tts-synth --voice models/voice`, then `run --recognizer sherpa --model models/asr --fixtures fixtures-generated/tts`. Default model: NeMo FastConformer 80 ms (see docs/m1-model-comparison.md).
+- `models/`, `fixtures-generated/` and `results/` are git-ignored; never commit model files.

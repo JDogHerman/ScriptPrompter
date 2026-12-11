@@ -18,7 +18,9 @@ public static class WordSimilarity
         int maxLen = Math.Max(a.Length, b.Length);
         double ratio = 1.0 - (double)Levenshtein(a, b) / maxLen;
 
-        if (a.Length >= 4 && b.Length >= 4 && Soundex(a) == Soundex(b))
+        // Sound-alikes of similar length only: Soundex keys only the first four consonant groups,
+        // so "riverside" and "riversidearts" would otherwise match.
+        if (a.Length >= 4 && b.Length >= 4 && Math.Min(a.Length, b.Length) * 4 >= maxLen * 3 && Soundex(a) == Soundex(b))
         {
             ratio = Math.Max(ratio, 0.85);
         }
