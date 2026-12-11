@@ -4,5 +4,12 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- App version, shown in the window title and About box. Raise it with each milestone. -->
+    <Version>0.4.0</Version>
   </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="BuildDate" Value="$([System.DateTime]::UtcNow.ToString('yyyy-MM-dd'))" />
+    <!-- GITHUB_RUN_NUMBER is set on CI, so a downloaded build can be matched to its Actions run. -->
+    <AssemblyMetadata Include="BuildNumber" Value="$(GITHUB_RUN_NUMBER)" Condition="'$(GITHUB_RUN_NUMBER)' != ''" />
+  </ItemGroup>
 </Project>

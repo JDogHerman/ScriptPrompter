@@ -15,6 +15,7 @@
         <!-- Toolbar: hidden while following, shown on pause or when the mouse moves to the top. -->
         <Border x:Name="Toolbar" Grid.Row="0" Background="#FF1E1E1E" Padding="8,6">
             <DockPanel LastChildFill="False">
+                <Button Content="About" Click="OnAbout" Style="{StaticResource ToolButton}" DockPanel.Dock="Right" ToolTip="Version and build (F1)" />
                 <Button x:Name="StartButton" Content="Start (Space)" Click="OnStartPause" Style="{StaticResource ToolButton}" FontWeight="SemiBold" />
                 <Button Content="Open…" Click="OnOpen" Style="{StaticResource ToolButton}" ToolTip="Open a .txt, .md or .docx script (Ctrl+O)" />
                 <Button Content="Paste" Click="OnPaste" Style="{StaticResource ToolButton}" ToolTip="Use the text on the clipboard as the script (Ctrl+V)" />
