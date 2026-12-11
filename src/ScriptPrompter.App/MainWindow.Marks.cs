@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
+using ScriptPrompter.Core.Display;
 using ScriptPrompter.Core.Script;
 
 namespace ScriptPrompter.App;
@@ -29,17 +30,18 @@ public partial class MainWindow
         else block.Inlines.Add(new Run(text) { Foreground = directionBrush });
     }
 
-    /// <summary>A spoken line, split into marked segments, dimmed up to <paramref name="saidChars"/>.</summary>
-    private void AddMarkedLine(TextBlock block, string text, int saidChars, Brush said, Brush upcoming, Brush direction)
+    /// <summary>
+    /// A spoken line, split into marked segments and drawn as past (dimmed), the current word (accent
+    /// colour on its own background) and future, following <paramref name="spans"/>.
+    /// </summary>
+    private void AddMarkedLine(TextBlock block, string text, ReadingSpans spans,
+        Brush said, Brush word, Brush wordBack, Brush future, Brush direction)
     {
-        if (!DeliveryMarks.HasMarks(text))
-        {
-            if (saidChars > 0) block.Inlines.Add(new Run(text[..saidChars]) { Foreground = said });
-            if (saidChars < text.Length) block.Inlines.Add(new Run(text[saidChars..]) { Foreground = upcoming });
-            return;
-        }
+        var segments = DeliveryMarks.HasMarks(text)
+            ? DeliveryMarks.Segment(text)
+            : [new Core.Script.LineSegment(0, text.Length, SegmentKind.Plain)];
 
-        foreach (var seg in DeliveryMarks.Segment(text))
+        foreach (var seg in segments)
         {
             switch (seg.Kind)
             {
@@ -53,9 +55,19 @@ public partial class MainWindow
                     break;
                 default:
                     bool emphasis = seg.Kind == SegmentKind.Emphasis;
-                    int split = Math.Clamp(saidChars, seg.Start, seg.End);
-                    if (split > seg.Start) block.Inlines.Add(Styled(text[seg.Start..split], said, emphasis));
-                    if (split < seg.End) block.Inlines.Add(Styled(text[split..seg.End], upcoming, emphasis));
+                    // Cut the segment where past ends, where the current word starts and where it ends.
+                    int a = Math.Clamp(spans.PastEnd, seg.Start, seg.End);
+                    int b = Math.Clamp(spans.CurrentStart, a, seg.End);
+                    int c = Math.Clamp(spans.CurrentEnd, b, seg.End);
+                    if (a > seg.Start) block.Inlines.Add(Styled(text[seg.Start..a], said, emphasis));
+                    if (b > a) block.Inlines.Add(Styled(text[a..b], said, emphasis));
+                    if (c > b)
+                    {
+                        var run = Styled(text[b..c], word, emphasis);
+                        run.Background = wordBack;
+                        block.Inlines.Add(run);
+                    }
+                    if (seg.End > c) block.Inlines.Add(Styled(text[c..seg.End], future, emphasis));
                     break;
             }
         }
