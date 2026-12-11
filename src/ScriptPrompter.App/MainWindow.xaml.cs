@@ -271,17 +271,34 @@ public partial class MainWindow : Window
         _ => (Colors.Black, Colors.White, Color.FromRgb(0x77, 0x77, 0x77), Color.FromRgb(0x88, 0x99, 0xCC)),
     };
 
+    /// <summary>Current word text and background, and the band behind the current line.</summary>
+    private (Color Word, Color WordBack, Color Band) CurrentPalette() => _settings.Theme switch
+    {
+        PrompterTheme.Light => (Color.FromRgb(0x00, 0x00, 0x00), Color.FromRgb(0xFF, 0xD8, 0x66), Color.FromRgb(0xE4, 0xEE, 0xFB)),
+        PrompterTheme.HighContrast => (Color.FromRgb(0x00, 0x00, 0x00), Color.FromRgb(0x00, 0xE5, 0xFF), Color.FromRgb(0x10, 0x26, 0x4A)),
+        _ => (Color.FromRgb(0x11, 0x11, 0x11), Color.FromRgb(0xE8, 0xB3, 0x3C), Color.FromRgb(0x1B, 0x26, 0x3A)),
+    };
+
     /// <summary>
-    /// Said words are dimmed, words still to come are bright. Only lines whose state changed since
-    /// the last call are rebuilt, so this is cheap on every position update.
+    /// Past, present and future: said words are dimmed, the word just heard is marked in the accent
+    /// colour, the current line has a band behind it, and words still to come are bright (Ctrl+H
+    /// switches the marks). Only lines whose state changed since the last call are rebuilt, so this
+    /// is cheap on every position update.
     /// </summary>
     private void RenderHighlights()
     {
         if (_doc is null || _renderedPosition == _position) return;
         var (_, upcoming, said, direction) = Palette();
+        var (word, wordBack, band) = CurrentPalette();
         var saidBrush = new SolidColorBrush(said);
         var upcomingBrush = new SolidColorBrush(upcoming);
         var directionBrush = new SolidColorBrush(direction);
+        var wordBrush = new SolidColorBrush(word);
+        var wordBackBrush = new SolidColorBrush(wordBack);
+        var bandBrush = new SolidColorBrush(band);
+        bool markWord = ReadingSpans.ShowsWord(_settings.Highlight);
+        bool markLine = ReadingSpans.ShowsLine(_settings.Highlight);
+        int currentLine = _position < 0 ? -1 : _doc.LineOf(_position);
 
         int fromLine, toLine;
         if (_renderedPosition < -1)
@@ -291,7 +308,7 @@ public partial class MainWindow : Window
         }
         else
         {
-            int a = _doc.LineOf(_renderedPosition), b = _doc.LineOf(_position);
+            int a = _doc.LineOf(Math.Max(_renderedPosition, 0)), b = _doc.LineOf(Math.Max(_position, 0));
             fromLine = Math.Min(a, b);
             toLine = Math.Max(a, b);
         }
@@ -301,22 +318,42 @@ public partial class MainWindow : Window
             var line = _doc.Lines[li];
             var block = _lineBlocks[li];
             block.Inlines.Clear();
+            block.Background = markLine && li == currentLine ? bandBrush : Brushes.Transparent;
             if (!line.IsSpoken)
             {
                 block.Inlines.Add(new Run(line.Text) { Foreground = directionBrush });
                 continue;
             }
 
-            // Characters up to the end of the last said word on this line are dimmed.
-            int saidChars = 0;
-            foreach (var token in _tokensByLine[li].Where(t => t.Index <= _position))
+            var spans = ReadingSpans.For(line.Text.Length, _tokensByLine[li], _position, markWord);
+            if (spans.PastEnd > 0) block.Inlines.Add(new Run(line.Text[..spans.PastEnd]) { Foreground = saidBrush });
+            if (spans.HasCurrent)
             {
-                saidChars = Math.Max(saidChars, token.CharStart + token.CharLength);
+                block.Inlines.Add(new Run(line.Text[spans.CurrentStart..spans.CurrentEnd])
+                {
+                    Foreground = wordBrush,
+                    Background = wordBackBrush,
+                });
             }
-            if (saidChars > 0) block.Inlines.Add(new Run(line.Text[..saidChars]) { Foreground = saidBrush });
-            if (saidChars < line.Text.Length) block.Inlines.Add(new Run(line.Text[saidChars..]) { Foreground = upcomingBrush });
+            if (spans.CurrentEnd < line.Text.Length) block.Inlines.Add(new Run(line.Text[spans.CurrentEnd..]) { Foreground = upcomingBrush });
         }
         _renderedPosition = _position;
+    }
+
+    /// <summary>Ctrl+H: word and line, word only, line only, off.</summary>
+    private void CycleHighlight()
+    {
+        _settings.Highlight = ReadingSpans.Next(_settings.Highlight);
+        _renderedPosition = -2;
+        RenderHighlights();
+        string what = _settings.Highlight switch
+        {
+            HighlightStyle.WordAndLine => "current word and line",
+            HighlightStyle.Word => "current word",
+            HighlightStyle.Line => "current line",
+            _ => "said words dimmed only",
+        };
+        UpdateStatus($"Highlight: {what}  (Ctrl+H to change)");
     }
 
     private void LayoutReadingZone()
@@ -608,6 +645,9 @@ public partial class MainWindow : Window
                 break;
             case Key.OemMinus or Key.Subtract when ctrl:
                 FontSlider.Value = Math.Max(FontSlider.Minimum, FontSlider.Value - 4);
+                break;
+            case Key.H when ctrl:
+                CycleHighlight();
                 break;
             case Key.OemCloseBrackets when ctrl:
                 ChangeLookAhead(+0.5);
