@@ -8,10 +8,10 @@ namespace ScriptPrompter.Core.Tracking;
 public sealed class ScrollFollower
 {
     /// <summary>Roughly the time to cover most of a small move (seconds). Lower follows faster.</summary>
-    public double SmoothTime { get; init; } = 0.22;
+    public double SmoothTime { get; init; } = 0.15;
 
     /// <summary>Smooth time used for a long jump (a skip, a click on another line).</summary>
-    public double JumpSmoothTime { get; init; } = 0.12;
+    public double JumpSmoothTime { get; init; } = 0.1;
 
     public double Offset { get; private set; }
     public double Velocity { get; private set; }

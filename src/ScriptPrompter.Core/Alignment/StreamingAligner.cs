@@ -38,6 +38,9 @@ public sealed class StreamingAligner
         }
 
         int candidate = trial.Position;
+        // The last word of a partial is often still being spoken ("kitch"); if it begins the next
+        // script word, show that word now rather than waiting for the rest of it.
+        if (!e.IsFinal && e.Words.Count > 0 && trial.StartsNextWord(e.Words[^1].Text)) candidate++;
         bool jumpedBack = trial.BackwardJumps > backBefore && candidate < _shown;
         if (e.IsFinal || candidate > _shown || jumpedBack)
         {

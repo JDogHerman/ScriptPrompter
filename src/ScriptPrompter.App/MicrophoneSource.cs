@@ -16,8 +16,8 @@ public sealed class MicrophoneSource : IDisposable
         {
             DeviceNumber = deviceNumber,
             WaveFormat = new WaveFormat(16000, 16, 1),
-            BufferMilliseconds = 100,
-            NumberOfBuffers = 4,
+            BufferMilliseconds = 50,
+            NumberOfBuffers = 6,
         };
         _waveIn.DataAvailable += OnData;
         _waveIn.RecordingStopped += (_, e) => { if (e.Exception is not null) Failed?.Invoke(this, e.Exception); };

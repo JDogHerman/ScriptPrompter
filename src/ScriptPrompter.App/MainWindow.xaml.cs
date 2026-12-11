@@ -561,6 +561,12 @@ public partial class MainWindow : Window
             case Key.OemMinus or Key.Subtract when ctrl:
                 FontSlider.Value = Math.Max(FontSlider.Minimum, FontSlider.Value - 4);
                 break;
+            case Key.OemCloseBrackets when ctrl:
+                ChangeLookAhead(+0.5);
+                break;
+            case Key.OemOpenBrackets when ctrl:
+                ChangeLookAhead(-0.5);
+                break;
             default:
                 return;
         }
@@ -671,6 +677,13 @@ public partial class MainWindow : Window
         _settings.Countdown = CountdownBox.IsChecked == true;
         _settings.ShowHeardWords = HeardBox.IsChecked == true;
         if (!_settings.ShowHeardWords) HeardText.Text = "";
+    }
+
+    /// <summary>Ctrl+] scrolls further ahead of the voice, Ctrl+[ less; saved with the settings.</summary>
+    private void ChangeLookAhead(double delta)
+    {
+        _settings.LookAheadWords = Math.Clamp(Math.Round((_settings.LookAheadWords + delta) * 2) / 2, 0, 5);
+        UpdateStatus($"Scroll look-ahead: {_settings.LookAheadWords:0.0} words  (Ctrl+[ less, Ctrl+] more)");
     }
 
     private async void OnClosing(object? sender, CancelEventArgs e)
