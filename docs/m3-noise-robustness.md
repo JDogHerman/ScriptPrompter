@@ -11,7 +11,7 @@ Real recogniser (NeMo FastConformer 80 ms, sherpa-onnx) on the 13 text-to-speech
 
 ## What changed
 
-- **Recogniser endpointing.** sherpa-onnx rules 1 (2.4 s of silence) and 3 (10 s utterance, silence included) reset the stream on their own clock, and a reset landing as the speaker started again dropped the first words. `SherpaRecognizer` now cuts long utterances 10 s after words start and resets on long silence only while the input is quiet. On the slow-pauses scenario resume went from 2.40 s to 1.30 s and mean clean WER fell from about 9.9 % to 8.8 %.
+- **Recogniser endpointing.** sherpa-onnx rules 1 (2.4 s of silence) and 3 (10 s utterance, silence included) reset the stream on their own clock, and a reset landing as the speaker started again dropped the first words. `SherpaRecognizer` now cuts long utterances 10 s after words start and resets on long silence only while the input is quiet. On the slow-pauses scenario resume went from 2.40 s to 1.30 s and mean clean WER fell from 9.5 % to 8.8 %.
 - **Aligner.** A single long, rare script word within six words resumes tracking after a pause. Joined-word matching is stricter (spelling score 0.85), which removed two false advances.
 
 ## Known limits
