@@ -22,7 +22,7 @@ public sealed class AppSettings
     public double ReadingZone { get; set; } = 0.33;
 
     /// <summary>Words ahead of the last heard word that the view aims for, to cover recogniser delay.</summary>
-    public double LookAheadWords { get; set; } = 1.5;
+    public double LookAheadWords { get; set; } = 2.0;
 
     public PrompterTheme Theme { get; set; } = PrompterTheme.Dark;
 

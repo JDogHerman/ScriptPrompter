@@ -221,3 +221,28 @@ public class StreamingAlignerTests
         Assert.Equal(2, u.Position);
     }
 }
+
+public class PartialPrefixTests
+{
+    private static ScriptPrompter.Core.Recognition.RecognitionEvent Partial(params string[] words) =>
+        new(0, words.Select((w, i) => new ScriptPrompter.Core.Recognition.RecognizedWord(w, i * 0.3, i * 0.3 + 0.2)).ToList(), IsFinal: false);
+
+    [Fact]
+    public void Partly_heard_next_word_moves_the_view_early()
+    {
+        var doc = ScriptPrompter.Core.Script.ScriptParser.Parse("The kitchen with the yellow curtains.");
+        var a = new ScriptPrompter.Core.Alignment.StreamingAligner(doc);
+        Assert.Equal(0, a.Process(Partial("the")).Position);
+        Assert.Equal(1, a.Process(Partial("the", "kitch")).Position);
+    }
+
+    [Fact]
+    public void Short_or_unrelated_fragments_do_not_move_it()
+    {
+        var doc = ScriptPrompter.Core.Script.ScriptParser.Parse("The kitchen with the yellow curtains.");
+        var a = new ScriptPrompter.Core.Alignment.StreamingAligner(doc);
+        a.Process(Partial("the"));
+        Assert.Equal(0, a.Process(Partial("the", "ki")).Position);
+        Assert.Equal(0, a.Process(Partial("the", "bath")).Position);
+    }
+}

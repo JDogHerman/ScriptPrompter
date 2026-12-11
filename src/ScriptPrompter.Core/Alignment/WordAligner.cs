@@ -60,6 +60,9 @@ public sealed record AlignerOptions
     /// </summary>
     public int PauseResumeReach { get; init; } = 6;
 
+    /// <summary>Letters of a still-growing word needed to treat it as the start of the next script word.</summary>
+    public int MinPrefixLetters { get; init; } = 3;
+
     /// <summary>Unmatched heard words in a row before the state shows <see cref="TrackingState.Searching"/>.</summary>
     public int SearchingStateAfter { get; init; } = 15;
 }
@@ -171,6 +174,20 @@ public sealed class WordAligner
             else if (UnmatchedRun >= _options.OffScriptAfter) State = TrackingState.OffScript;
         }
         return false;
+    }
+
+    /// <summary>
+    /// True when <paramref name="partial"/>, the word the recogniser is still hearing, is the start of
+    /// the next script word and the speaker was on script just before it ("kitch" for "kitchen").
+    /// Lets a partial result move the view a word early; the final result confirms or corrects it.
+    /// </summary>
+    public bool StartsNextWord(string partial)
+    {
+        if (Position < 0 || Position + 1 >= _script.Count || UnmatchedRun != 1) return false;
+        if (_evidence.Count == 0 || _evidence[^1] != partial) return false;
+        string next = _script[Position + 1].Text;
+        return partial.Length >= _options.MinPrefixLetters && next.Length > partial.Length
+            && next.StartsWith(partial, StringComparison.Ordinal);
     }
 
     private int FindBestCandidate(int from, int to, bool global)
