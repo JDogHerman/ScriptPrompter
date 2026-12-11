@@ -19,7 +19,8 @@
                 <Button x:Name="StartButton" Content="Start (Space)" Click="OnStartPause" Style="{StaticResource ToolButton}" FontWeight="SemiBold" />
                 <Button Content="Open…" Click="OnOpen" Style="{StaticResource ToolButton}" ToolTip="Open a .txt, .md or .docx script (Ctrl+O)" />
                 <Button Content="Paste" Click="OnPaste" Style="{StaticResource ToolButton}" ToolTip="Use the text on the clipboard as the script (Ctrl+V)" />
-                <Button Content="Back to top" Click="OnRestart" Style="{StaticResource ToolButton}" ToolTip="Go back to the first line (Home)" />
+                <Button Content="Back to top" Click="OnRestart" Style="{StaticResource ToolButton}" ToolTip="Go back to the first line and start a fresh run (Home)" />
+                <Button Content="Report" Click="OnReport" Style="{StaticResource ToolButton}" ToolTip="Rehearsal report: time, pace, skipped lines and ad-libs (Ctrl+R)" />
                 <TextBlock Text="Text size" Foreground="#FFCCCCCC" VerticalAlignment="Center" Margin="16,0,6,0" />
                 <Slider x:Name="FontSlider" Width="140" Minimum="20" Maximum="140" VerticalAlignment="Center" Focusable="False"
                         ValueChanged="OnFontSizeChanged" ToolTip="Ctrl+Plus / Ctrl+Minus" />
