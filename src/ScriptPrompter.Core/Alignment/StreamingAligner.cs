@@ -34,7 +34,7 @@ public sealed class StreamingAligner
         int backBefore = _committed.BackwardJumps;
         foreach (var word in e.Words)
         {
-            trial.Accept(word.Text);
+            trial.Accept(word.Text, word.Start);
         }
 
         int candidate = trial.Position;
