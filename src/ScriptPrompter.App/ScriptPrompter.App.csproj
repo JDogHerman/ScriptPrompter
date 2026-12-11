@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <PackageReference Include="NAudio.WinMM" Version="2.2.1" />
+    <PackageReference Include="QRCoder" Version="1.9.0" />
   </ItemGroup>
 
   <!-- Bundle the speech model when it has been downloaded (eval/get-models), so the app runs offline. -->
