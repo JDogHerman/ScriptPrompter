@@ -101,6 +101,22 @@ public class WordAlignerTests
     }
 
     [Fact]
+    public void Handles_words_the_recogniser_merged()
+    {
+        var a = Feed("good evening everyone and welcome to the annual riversidearts gala");
+        Assert.Equal(IndexOf("gala"), a.Position);
+        Feed("tonight is about the people who keep the lights onand the curtains", a);
+        Assert.Equal(IndexOf("curtains"), a.Position);
+    }
+
+    [Fact]
+    public void Handles_a_word_the_recogniser_split()
+    {
+        var a = Feed("good evening every one and welcome");
+        Assert.Equal(IndexOf("welcome"), a.Position);
+    }
+
+    [Fact]
     public void Follows_a_skip_forward_of_a_line()
     {
         var a = Feed("good evening everyone and welcome to the annual riverside arts gala");

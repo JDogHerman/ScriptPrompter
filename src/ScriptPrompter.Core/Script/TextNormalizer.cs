@@ -69,6 +69,16 @@ public static class TextNormalizer
             return list;
         }
 
+        // Ordinals: "25th" becomes "twenty fifth".
+        if (digits.Length > 2 && digits.Length <= 11 && digits[..^2].All(char.IsAsciiDigit)
+            && digits[^2..] is "st" or "nd" or "rd" or "th")
+        {
+            var list = NumberToWords(long.Parse(digits[..^2], CultureInfo.InvariantCulture))
+                .Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
+            list[^1] = ToOrdinal(list[^1]);
+            return list;
+        }
+
         // Decimals: "3.5" becomes "three point five".
         var dot = digits.IndexOf('.');
         if (dot > 0 && dot < digits.Length - 1 && digits.Count(c => c == '.') == 1
@@ -108,6 +118,20 @@ public static class TextNormalizer
         if (n > 0) parts.Add(BelowThousand((int)n));
         return string.Join(' ', parts);
     }
+
+    /// <summary>"five" becomes "fifth", "twenty" becomes "twentieth".</summary>
+    public static string ToOrdinal(string cardinal) => cardinal switch
+    {
+        "one" => "first",
+        "two" => "second",
+        "three" => "third",
+        "five" => "fifth",
+        "eight" => "eighth",
+        "nine" => "ninth",
+        "twelve" => "twelfth",
+        _ when cardinal.EndsWith('y') => cardinal[..^1] + "ieth",
+        _ => cardinal + "th",
+    };
 
     private static readonly string[] Ones =
     [

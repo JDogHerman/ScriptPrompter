@@ -17,10 +17,19 @@ public sealed record ScriptToken(int Index, string Text, int LineIndex, int Char
 /// <summary>A parsed script: display lines plus the tokens the tracker aligns against.</summary>
 public sealed class ScriptDocument
 {
+    private readonly int[] _spokenOrdinal;
+
     public ScriptDocument(IReadOnlyList<ScriptLine> lines, IReadOnlyList<ScriptToken> tokens)
     {
         Lines = lines;
         Tokens = tokens;
+        _spokenOrdinal = new int[lines.Count];
+        int n = -1;
+        for (int i = 0; i < lines.Count; i++)
+        {
+            if (lines[i].IsSpoken) n++;
+            _spokenOrdinal[i] = Math.Max(n, 0);
+        }
     }
 
     public IReadOnlyList<ScriptLine> Lines { get; }
@@ -34,4 +43,10 @@ public sealed class ScriptDocument
         if (tokenIndex < 0) return Tokens[0].LineIndex;
         return Tokens[Math.Min(tokenIndex, Tokens.Count - 1)].LineIndex;
     }
+
+    /// <summary>
+    /// Which spoken line (0 = first line with words to say) a token position is on. Distances in
+    /// spoken lines ignore blank lines and stage directions, so they match what the speaker reads.
+    /// </summary>
+    public int SpokenLineOf(int tokenIndex) => Lines.Count == 0 ? 0 : _spokenOrdinal[LineOf(tokenIndex)];
 }

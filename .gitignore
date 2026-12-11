@@ -4,3 +4,5 @@ obj/
 *.user
 results/
 TestResults/
+fixtures-generated/
+models/
