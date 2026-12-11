@@ -1,3 +1,59 @@
 # ScriptPrompter
 
-Offline Windows teleprompter that follows your voice.
+An offline Windows teleprompter that listens to you and follows along. It scrolls as you speak, stops when you pause or ad-lib, and picks up again when you get back to the script.
+
+**Status: M0, fixtures and evaluation harness.** No speech engine or UI yet. This milestone builds the tracking core and the tooling that measures it, so the risky part (does it keep its place?) is proven on recordings before the app is built. See the [project plan](https://claude.ai/artifact/N4PEojpzoydYMWKM8X32cP).
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `src/ScriptPrompter.Core` | Script parsing, text normalisation, the aligner, fixture format, fake recogniser, evaluator. No UI, no audio; runs anywhere .NET 10 runs. |
+| `src/ScriptPrompter.Eval` | `scriptprompter-eval` command-line tool: runs fixtures and prints a scorecard. |
+| `tests/ScriptPrompter.Core.Tests` | xUnit tests. |
+| `eval/scripts` | Sample scripts used for synthetic fixtures. |
+| `eval/thresholds.json` | Pass/fail targets for the evaluation gate. |
+| `fixtures/synthetic` | Generated fixtures (timings, no audio), one per test category. |
+| `docs/recording-fixtures.md` | How to record real test fixtures. |
+
+## How tracking works
+
+1. The script is parsed into display lines and normalised word tokens. Stage directions in `[brackets]` or `(parentheses)` and speaker labels like `HOST:` are shown but not tracked.
+2. A speech recogniser (a fake one for now; sherpa-onnx in M1) emits words as they are heard.
+3. `WordAligner` matches heard words against a window of the script with a fuzzy, anchored Smith-Waterman alignment. Words that do not match (ad-libs, filler) never move the position. Getting back on script needs one distinctive word or two matches; jumps further away need 3 to 5 matched words.
+4. `StreamingAligner` lets partial results move the view straight away, and commits on final results.
+
+## Commands
+
+Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+
+```
+dotnet build
+dotnet test
+
+# Score every fixture with a perfect fake recogniser (0.3 s latency); exits 1 if a target is missed
+dotnet run --project src/ScriptPrompter.Eval -- run
+
+# Same with recogniser errors: 10% substitutions, 5% deletions, 5% insertions
+dotnet run --project src/ScriptPrompter.Eval -- run --sub 0.1 --del 0.05 --ins 0.05 --no-gate
+
+# Word-by-word trace of one fixture, for debugging the aligner
+dotnet run --project src/ScriptPrompter.Eval -- trace --fixture fixtures/synthetic/gala-adlib
+
+# Regenerate synthetic fixtures after editing eval/scripts or the definitions in SyntheticSet.cs
+dotnet run --project src/ScriptPrompter.Eval -- synth
+```
+
+Scorecards are written to `results/` as CSV and Markdown. CI runs both evaluations and posts the scorecards to the job summary.
+
+## Metrics
+
+| Metric | Meaning | Target |
+| --- | --- | --- |
+| Median / p95 lag | Time from a word ending to the pointer reaching it | 0.5 s / 1.2 s |
+| Within 1 line | Share of 100 ms samples with the pointer within one line of the truth | 95% |
+| Resume | Time to start scrolling again after a pause or ad-lib, at the same spot | 1.0 s |
+| Jump | Time to re-lock after a skip or a jump back | 3.0 s |
+| Drift | Lines the pointer runs ahead while you are off script or silent | 0 |
+| Lost | Times the pointer is more than a line wrong for over 5 s | 0 |
+| Missed | Script words the pointer never reached | 3 or fewer |
