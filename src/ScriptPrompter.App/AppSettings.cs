@@ -65,6 +65,14 @@ public sealed class AppSettings
 
     public string? LastScriptPath { get; set; }
 
+    /// <summary>Phone remote on this computer's network. Off until the speaker turns it on.</summary>
+    public bool RemoteEnabled { get; set; }
+
+    public int RemotePort { get; set; } = ScriptPrompter.Core.Remote.RemoteAccess.DefaultPort;
+
+    /// <summary>Pairing key in the QR code; kept so a phone that paired once can reconnect.</summary>
+    public string? RemoteKey { get; set; }
+
     private static string FilePath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ScriptPrompter", "settings.json");
 

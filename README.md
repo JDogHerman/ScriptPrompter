@@ -57,11 +57,13 @@ Brackets or parentheses holding anything else are still stage directions, shown 
 
 **Text & layout** in the toolbar sets the font, its weight and the side margins, and mirrors the script for a teleprompter rig: left to right for the reflection in the glass, and upside down as well if the monitor lies face up under it. Only the script area is mirrored; the toolbar and status bar stay readable.
 
+**Phone remote** in the toolbar lets a phone on the same Wi-Fi control the prompter: start and pause, a line or five lines back or forward, back to the start, jump to a section (the `[bracketed]` lines, or paragraphs if there are none), scroll look-ahead and text size. It also shows the tracking status and the line being read. Turn it on, then scan the QR code with the phone's camera; there is no app to install, the page comes from ScriptPrompter itself. It is off until you turn it on, works on the local network only (nothing goes to the internet), and only answers phones that scanned the code. If Windows asks, allow ScriptPrompter on private networks. **New pairing code** in the same panel signs out every phone. The port (8765) can be changed with `RemotePort` in settings.json.
+
 ## Layout
 
 | Path | What it is |
 | --- | --- |
-| `src/ScriptPrompter.Core` | Script parsing, text normalisation, the aligner, fixture format, fake recogniser, evaluator. No UI, no audio; runs anywhere .NET 10 runs. |
+| `src/ScriptPrompter.Core` | Script parsing, text normalisation, the aligner, fixture format, fake recogniser, evaluator, and the phone remote's local server and page (`Remote/`). No UI, no audio; runs anywhere .NET 10 runs. |
 | `src/ScriptPrompter.Speech` | Offline speech: sherpa-onnx streaming recogniser, WAV reading and writing, text-to-speech fixture renderer. |
 | `src/ScriptPrompter.App` | The WPF prompter (Windows). Builds on Linux too, for CI. |
 | `src/ScriptPrompter.Eval` | `scriptprompter-eval` command-line tool: runs fixtures and prints a scorecard. |
