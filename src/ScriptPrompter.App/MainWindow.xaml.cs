@@ -7,6 +7,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Win32;
+using ScriptPrompter.Core;
 using ScriptPrompter.Core.Alignment;
 using ScriptPrompter.Core.Script;
 using ScriptPrompter.Core.Tracking;
@@ -35,12 +36,15 @@ public partial class MainWindow : Window
     private bool _listening;
     private bool _startWhenReady;
     private readonly ScrollFollower _follower = new();
+    private static readonly BuildInfo Build = BuildInfo.FromAssembly(typeof(MainWindow).Assembly);
+    private volatile string? _modelName;
     private TimeSpan _lastFrame;
     private WindowState _stateBeforeFullScreen;
 
     public MainWindow()
     {
         InitializeComponent();
+        Title = $"ScriptPrompter {Build.Display}";
 
         FontSlider.Value = _settings.FontSize;
         ThemeBox.ItemsSource = new[] { "Dark", "Light", "High contrast" };
@@ -120,6 +124,7 @@ public partial class MainWindow : Window
         _sessionLoading = Task.Run(() =>
         {
             var recognizer = new SherpaRecognizer(new SherpaModelOptions { ModelDirectory = modelDir, NumThreads = 2 });
+            _modelName = recognizer.ModelName;
             return (TrackingSession?)new TrackingSession(doc, recognizer);
         });
 
@@ -155,6 +160,23 @@ public partial class MainWindow : Window
             _startWhenReady = false;
             StartListening();
         }
+    }
+
+    private void OnAbout(object sender, RoutedEventArgs e) => ShowAbout();
+
+    /// <summary>Version, build and model details; the text can be copied with Ctrl+C.</summary>
+    private void ShowAbout()
+    {
+        var lines = new List<string>
+        {
+            $"ScriptPrompter {Build.Display}",
+        };
+        if (Build.BuildDate is not null) lines.Add($"Built {Build.BuildDate}");
+        lines.Add($"Speech model: {_modelName ?? "not loaded yet"}");
+        lines.Add($".NET {Environment.Version}");
+        lines.Add("");
+        lines.Add("Runs fully offline. Nothing you say leaves this computer.");
+        MessageBox.Show(this, string.Join("\n", lines), "About ScriptPrompter", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     // ---------------------------------------------------------------- rendering the script
@@ -516,6 +538,9 @@ public partial class MainWindow : Window
                 break;
             case Key.Home:
                 SeekToPosition(-1);
+                break;
+            case Key.F1:
+                ShowAbout();
                 break;
             case Key.F11:
                 ToggleFullScreen();
