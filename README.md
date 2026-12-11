@@ -30,6 +30,8 @@ Words already said turn grey. Stage directions in `[brackets]` or `(parentheses)
 
 **Rehearsal report.** Each run (from opening a script or pressing Home) is recorded on this computer only. When you pause at the end of the script, or press Ctrl+R at any time, a report shows the total time (pauses left out), your average pace in words per minute, lines you skipped, where you ad-libbed or it lost your place and for how long, and lines you read noticeably slower or faster than your typical pace. Click an entry to go to that line; the report can be copied or saved as text.
 
+**Pace and time cues.** The right of the status bar shows your pace in words per minute and the time left to the end of the script at that pace, measured from your last 45 seconds or so of reading (until then it estimates at 150 wpm). Set a **Target length** under Text & layout (for example `5` or `4:30`) and the same spot turns amber with "over target" when your pace says you will run long, blue when you will finish well early, and green when you are on time. It never moves the script: scrolling still follows only the words you say.
+
 **Text & layout** in the toolbar sets the font, its weight and the side margins, and mirrors the script for a teleprompter rig: left to right for the reflection in the glass, and upside down as well if the monitor lies face up under it. Only the script area is mirrored; the toolbar and status bar stay readable.
 
 ## Layout

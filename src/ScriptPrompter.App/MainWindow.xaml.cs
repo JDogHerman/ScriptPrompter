@@ -562,6 +562,7 @@ public partial class MainWindow : Window
         string state = TrackingIndicator.Describe(_listening, _session is not null, _state);
         StatusText.Text = $"{state}  ·  {where}";
         UpdateIndicator();
+        UpdatePace();
     }
 
     // ---------------------------------------------------------------- input
@@ -569,6 +570,7 @@ public partial class MainWindow : Window
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
         bool ctrl = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
+        if (e.OriginalSource is TextBox) return; // typing in an option box, not prompter keys
         switch (e.Key)
         {
             case Key.Space:

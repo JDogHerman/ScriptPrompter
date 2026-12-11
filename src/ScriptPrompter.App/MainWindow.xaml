@@ -65,6 +65,7 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
                     <TextBlock Grid.Row="0" Text="Font" />
@@ -84,6 +85,11 @@
                               Content="Mirror left to right (for teleprompter glass, Ctrl+M)" />
                     <CheckBox x:Name="MirrorVBox" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3" Click="OnMirrorChanged"
                               Content="Flip upside down (monitor lying face up under the glass)" />
+
+                    <TextBlock Grid.Row="5" Text="Target length" />
+                    <TextBox x:Name="TargetBox" Grid.Row="5" Grid.Column="1" VerticalAlignment="Center" Margin="0,6"
+                             LostKeyboardFocus="OnTargetChanged" KeyDown="OnTargetKeyDown"
+                             ToolTip="How long the whole script should take, e.g. 5 or 4:30. Blank for none. You get a gentle cue in the status bar when your pace says you will run long." />
                 </Grid>
             </Border>
         </Popup>
@@ -112,6 +118,8 @@
                 <Border DockPanel.Dock="Right" Width="120" Height="8" Background="#FF333333" VerticalAlignment="Center" ToolTip="Microphone level">
                     <Border x:Name="LevelBar" HorizontalAlignment="Left" Width="0" Background="#FF4CAF50" />
                 </Border>
+                <TextBlock x:Name="PaceText" DockPanel.Dock="Right" Foreground="#FFCCCCCC" Margin="0,0,16,0" VerticalAlignment="Center"
+                           ToolTip="Your pace and the time left at that pace. Set a target length under Text &amp; layout." />
                 <TextBlock x:Name="StatusText" Foreground="#FFCCCCCC" VerticalAlignment="Center" Text="No script loaded" />
                 <TextBlock x:Name="HeardText" Foreground="#FF888888" Margin="24,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </DockPanel>

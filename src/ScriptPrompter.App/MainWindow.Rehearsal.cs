@@ -19,6 +19,7 @@ public partial class MainWindow
     private void ResetRehearsal()
     {
         _recorder = _doc is null ? null : new RehearsalRecorder(_doc);
+        _pace = _doc is null ? null : new PaceEstimator(_doc.Tokens.Count);
         _reportShownForRun = false;
         if (_listening) _recorder?.Start(Now);
     }
@@ -37,9 +38,18 @@ public partial class MainWindow
         }
     }
 
-    private void RehearsalPosition(AlignmentUpdate update) => _recorder?.OnPosition(update.Position, update.State, Now);
+    private void RehearsalPosition(AlignmentUpdate update)
+    {
+        if (_recorder is null) return;
+        _recorder.OnPosition(update.Position, update.State, Now);
+        _pace?.Add(_recorder.ReadingSeconds, update.Position);
+    }
 
-    private void RehearsalSeek(int position) => _recorder?.OnSeek(position, Now);
+    private void RehearsalSeek(int position)
+    {
+        _recorder?.OnSeek(position, Now);
+        _pace?.Seek(position);
+    }
 
     private void OnReport(object sender, RoutedEventArgs e) => ShowReport();
 
