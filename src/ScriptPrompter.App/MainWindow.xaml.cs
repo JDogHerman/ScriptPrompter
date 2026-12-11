@@ -588,6 +588,11 @@ public partial class MainWindow : Window
             case Key.F11:
                 ToggleFullScreen();
                 break;
+            case Key.M when ctrl:
+                MirrorHBox.IsChecked = MirrorHBox.IsChecked != true;
+                OnMirrorChanged(this, new RoutedEventArgs());
+                UpdateStatus(_settings.MirrorHorizontal ? "Mirrored for teleprompter glass (Ctrl+M to undo)" : "Mirroring off (Ctrl+M to mirror)");
+                break;
             case Key.Escape:
                 if (WindowStyle == WindowStyle.None) ToggleFullScreen();
                 else Pause();
@@ -603,11 +608,6 @@ public partial class MainWindow : Window
                 break;
             case Key.OemMinus or Key.Subtract when ctrl:
                 FontSlider.Value = Math.Max(FontSlider.Minimum, FontSlider.Value - 4);
-                break;
-            case Key.M when ctrl:
-                MirrorHBox.IsChecked = MirrorHBox.IsChecked != true;
-                OnMirrorChanged(this, new RoutedEventArgs());
-                UpdateStatus(_settings.MirrorHorizontal ? "Mirrored for teleprompter glass (Ctrl+M to undo)" : "Mirroring off (Ctrl+M to mirror)");
                 break;
             default:
                 return;

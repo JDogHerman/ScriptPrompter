@@ -19,12 +19,14 @@ Every CI run on Windows publishes a ready-to-run build as the **ScriptPrompter-w
 | Up / Down, mouse wheel | Back or forward one line |
 | Page Up / Page Down | Back or forward five lines |
 | Home | Back to the first line |
+| Ctrl+M | Mirror the script left to right for teleprompter glass |
 | Ctrl+Plus / Ctrl+Minus | Bigger or smaller text |
 | F11 | Full screen (Esc to leave) |
-| Ctrl+M | Mirror the script left to right for teleprompter glass |
 | F1 or About | Version, build number and commit (the title bar shows them too) |
 
-Words already said turn grey. Stage directions in `[brackets]` or `(parentheses)`, and italic paragraphs in Word files, are shown in a different colour and are not tracked. The reading-zone arrow shows how sure it is: amber while following, blue while you are off script and it is holding your place, red when it has lost the place and is listening for the script anywhere, grey when paused. The status bar says the same in words. The view glides through each line as you read it, aiming 1.5 words ahead of the last word it heard so the next line is arriving as you finish this one; it stops the moment you stop. **Text & layout** in the toolbar sets the font, its weight and the side margins, and mirrors the script for a teleprompter rig: left to right for the reflection in the glass, and upside down as well if the monitor lies face up under it. Only the script area is mirrored; the toolbar and status bar stay readable. Settings are saved in `%AppData%\ScriptPrompter\settings.json` (`LookAheadWords` changes the lead). See the [project plan](https://claude.ai/artifact/N4PEojpzoydYMWKM8X32cP).
+Words already said turn grey. Stage directions in `[brackets]` or `(parentheses)`, and italic paragraphs in Word files, are shown in a different colour and are not tracked. The reading-zone arrow shows how sure it is: amber while following, blue while you are off script and it is holding your place, red when it has lost the place and is listening for the script anywhere, grey when paused. The status bar says the same in words. The view glides through each line as you read it, aiming 1.5 words ahead of the last word it heard so the next line is arriving as you finish this one; it stops the moment you stop. Settings are saved in `%AppData%\ScriptPrompter\settings.json` (`LookAheadWords` changes the lead). See the [project plan](https://claude.ai/artifact/N4PEojpzoydYMWKM8X32cP).
+
+**Text & layout** in the toolbar sets the font, its weight and the side margins, and mirrors the script for a teleprompter rig: left to right for the reflection in the glass, and upside down as well if the monitor lies face up under it. Only the script area is mirrored; the toolbar and status bar stay readable.
 
 ## Layout
 
