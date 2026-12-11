@@ -14,7 +14,8 @@ namespace ScriptPrompter.Core.Tracking;
 public sealed class TrackingSession : IAsyncDisposable
 {
     private readonly IRecognizer _recognizer;
-    private readonly StreamingAligner _aligner;
+    private readonly AlignerOptions? _options;
+    private StreamingAligner _aligner;
     private readonly Channel<float[]> _audio = Channel.CreateBounded<float[]>(
         new BoundedChannelOptions(200) { FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true });
     private readonly object _gate = new();
@@ -24,13 +25,14 @@ public sealed class TrackingSession : IAsyncDisposable
     public TrackingSession(ScriptDocument script, IRecognizer recognizer, AlignerOptions? options = null)
     {
         Script = script;
+        _options = options;
         _recognizer = recognizer;
         _aligner = new StreamingAligner(script, options);
         _recognizer.Recognized += OnRecognized;
         _worker = Task.Run(ProcessAudioAsync);
     }
 
-    public ScriptDocument Script { get; }
+    public ScriptDocument Script { get; private set; }
 
     /// <summary>Raised whenever the position or tracking state changes.</summary>
     public event EventHandler<AlignmentUpdate>? PositionChanged;
@@ -64,6 +66,23 @@ public sealed class TrackingSession : IAsyncDisposable
         AlignmentUpdate update;
         lock (_gate)
         {
+            _aligner.Reset(position);
+            update = new AlignmentUpdate(_aligner.Position, _aligner.State, IsTentative: false);
+        }
+        PositionChanged?.Invoke(this, update);
+    }
+
+    /// <summary>
+    /// Swaps in an edited script without reloading the recogniser, carrying on from
+    /// <paramref name="position"/> (a position in the new script; see <c>ScriptEditor.MapPosition</c>).
+    /// </summary>
+    public void ReplaceScript(ScriptDocument script, int position)
+    {
+        AlignmentUpdate update;
+        lock (_gate)
+        {
+            Script = script;
+            _aligner = new StreamingAligner(script, _options);
             _aligner.Reset(position);
             update = new AlignmentUpdate(_aligner.Position, _aligner.State, IsTentative: false);
         }

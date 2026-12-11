@@ -16,6 +16,7 @@ Every CI run on Windows publishes a ready-to-run build as the **ScriptPrompter-w
 | --- | --- |
 | Space | Start or pause |
 | Click a line | Move there; tracking carries on from that line |
+| Right-click a line, F2 | Edit that line (F2: the current line) without losing the place; Ctrl+S saves |
 | Up / Down, mouse wheel | Back or forward one line |
 | Page Up / Page Down | Back or forward five lines |
 | 1, 2, 3 | When lost, jump to a numbered suggested line |
@@ -45,6 +46,8 @@ Brackets or parentheses holding anything else are still stage directions, shown 
 **Recovery helper.** When the arrow turns red (lost the place), up to three lines where you might be are tinted and numbered: where the words you just said match the script, and the line after the last place it was sure of. Press 1, 2 or 3, or click a line, to go there; the highlights go as soon as it is following again. Nothing scrolls by itself.
 
 **Second screen.** With a monitor under teleprompter glass plugged in, press **Second screen** (Ctrl+D): the script and reading-zone arrow appear alone, full screen, on that display, while this window keeps the toolbar and status bar. It is drawn live from the main view, so it always matches it. Under Text & layout pick which display it uses and mirror or flip it on its own (it starts mirrored left to right, for glass); the main window's mirroring is separate. Keep this window open (not minimised) while the output is showing.
+
+**Live script edits.** Right-click any line (or press F2 for the line you are on) to fix it, even while listening. Tracking carries straight on: words before the change keep their place, and if you change the line you are reading, the place stays on the last word that is still there. Shift+Enter in the box splits a line in two. Ctrl+S saves: a .txt script is saved in place; anything else is saved as a new .txt file, so a Word file is never overwritten.
 
 **Rehearsal report.** Each run (from opening a script or pressing Home) is recorded on this computer only. When you pause at the end of the script, or press Ctrl+R at any time, a report shows the total time (pauses left out), your average pace in words per minute, lines you skipped, where you ad-libbed or it lost your place and for how long, and lines you read noticeably slower or faster than your typical pace. Click an entry to go to that line; the report can be copied or saved as text.
 
