@@ -54,6 +54,7 @@ public partial class MainWindow : Window
         HeardBox.IsChecked = _settings.ShowHeardWords;
         LoadMicrophones();
         LoadLayoutOptions();
+        InitRemote();
 
         _toolbarTimer.Tick += (_, _) =>
         {
@@ -70,6 +71,8 @@ public partial class MainWindow : Window
         // The options popup is its own little window; don't leave it floating over other apps.
         Deactivated += (_, _) => LayoutButton.IsChecked = false;
         LocationChanged += (_, _) => LayoutButton.IsChecked = false;
+        Deactivated += (_, _) => RemoteButton.IsChecked = false;
+        LocationChanged += (_, _) => RemoteButton.IsChecked = false;
         Loaded += (_, _) =>
         {
             if (_settings.LastScriptPath is { } last && File.Exists(last)) LoadScriptFile(last);
@@ -509,9 +512,7 @@ public partial class MainWindow : Window
     private void SeekToLine(int lineIndex)
     {
         if (_doc is null) return;
-        lineIndex = Math.Clamp(lineIndex, 0, _doc.Lines.Count - 1);
-        var first = _doc.Tokens.FirstOrDefault(t => t.LineIndex >= lineIndex);
-        SeekToPosition(first is null ? _doc.Tokens.Count - 1 : first.Index - 1);
+        SeekToPosition(ScriptNavigator.PositionForLine(_doc, lineIndex));
     }
 
     private void SeekToPosition(int position)
@@ -527,17 +528,14 @@ public partial class MainWindow : Window
     private void MoveLines(int delta)
     {
         if (_doc is null) return;
-        var spoken = _doc.Lines.Where(l => l.IsSpoken).Select(l => l.Index).ToList();
-        int current = spoken.IndexOf(_doc.LineOf(Math.Max(_position, 0)));
-        // When the current line has been fully read, "next line" is the one after it.
-        int target = Math.Clamp(current + delta, 0, spoken.Count - 1);
-        SeekToLine(spoken[target]);
+        SeekToPosition(ScriptNavigator.MoveLines(_doc, _position, delta));
     }
 
     // ---------------------------------------------------------------- status
 
     private void UpdateStatus(string? message = null)
     {
+        PublishRemote();
         if (message is not null)
         {
             StatusText.Text = message;
@@ -683,6 +681,7 @@ public partial class MainWindow : Window
     {
         _settings.FontSize = Math.Round(e.NewValue);
         if (IsInitialized && _doc is not null) ApplyStyle();
+        if (IsInitialized) PublishRemote();
     }
 
     private void OnThemeChanged(object sender, SelectionChangedEventArgs e)
@@ -782,6 +781,7 @@ public partial class MainWindow : Window
         _settings.Save();
         _mic?.Dispose();
         _mic = null;
+        await StopRemoteAsync();
         if (_session is not null)
         {
             var session = _session;
