@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/ScriptPrompter.App/ScriptPrompter.App.csproj" />
     <Project Path="src/ScriptPrompter.Core/ScriptPrompter.Core.csproj" />
     <Project Path="src/ScriptPrompter.Eval/ScriptPrompter.Eval.csproj" />
     <Project Path="src/ScriptPrompter.Speech/ScriptPrompter.Speech.csproj" />

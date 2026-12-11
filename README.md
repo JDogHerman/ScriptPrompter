@@ -2,7 +2,27 @@
 
 An offline Windows teleprompter that listens to you and follows along. It scrolls as you speak, stops when you pause or ad-lib, and picks up again when you get back to the script.
 
-**Status: M1, tracking proven on real audio.** Real offline speech recognition (sherpa-onnx) now drives the tracker. All 10 test scenarios pass, with the scroll about 0.2 s behind speech. No UI yet; that is M2. Model comparison: [docs/m1-model-comparison.md](docs/m1-model-comparison.md). See the [project plan](https://claude.ai/artifact/N4PEojpzoydYMWKM8X32cP).
+**Status: M2, first usable app.** A single-window WPF prompter listens to the microphone and keeps the line being read on the reading-zone marker. It runs fully offline. Tracking tests and model comparison: [docs/m1-model-comparison.md](docs/m1-model-comparison.md).
+
+## Using the app
+
+Every CI run on Windows publishes a ready-to-run build as the **ScriptPrompter-win-x64** artifact (open the run under Actions, scroll to Artifacts). Unzip it and run `ScriptPrompter.exe`. It needs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). The speech model is inside the folder, so nothing is downloaded at runtime.
+
+1. Open a script (Ctrl+O; .txt, .md or .docx), paste one (Ctrl+V) or drop a file on the window.
+2. Pick your microphone in the toolbar if it isn't the Windows default.
+3. Press **Space** and start reading. The toolbar hides; move the mouse to the top to bring it back.
+
+| Key or action | What it does |
+| --- | --- |
+| Space | Start or pause |
+| Click a line | Move there; tracking carries on from that line |
+| Up / Down, mouse wheel | Back or forward one line |
+| Page Up / Page Down | Back or forward five lines |
+| Home | Back to the first line |
+| Ctrl+Plus / Ctrl+Minus | Bigger or smaller text |
+| F11 | Full screen (Esc to leave) |
+
+Words already said turn grey. Stage directions in `[brackets]` or `(parentheses)`, and italic paragraphs in Word files, are shown in a different colour and are not tracked. The status bar shows whether it is following, holding your place while you are off script, or searching. Settings are saved in `%AppData%\ScriptPrompter\settings.json`. See the [project plan](https://claude.ai/artifact/N4PEojpzoydYMWKM8X32cP).
 
 ## Layout
 
@@ -10,6 +30,7 @@ An offline Windows teleprompter that listens to you and follows along. It scroll
 | --- | --- |
 | `src/ScriptPrompter.Core` | Script parsing, text normalisation, the aligner, fixture format, fake recogniser, evaluator. No UI, no audio; runs anywhere .NET 10 runs. |
 | `src/ScriptPrompter.Speech` | Offline speech: sherpa-onnx streaming recogniser, WAV reading and writing, text-to-speech fixture renderer. |
+| `src/ScriptPrompter.App` | The WPF prompter (Windows). Builds on Linux too, for CI. |
 | `src/ScriptPrompter.Eval` | `scriptprompter-eval` command-line tool: runs fixtures and prints a scorecard. |
 | `tests/ScriptPrompter.Core.Tests` | xUnit tests. |
 | `eval/scripts` | Sample scripts used for synthetic fixtures. |

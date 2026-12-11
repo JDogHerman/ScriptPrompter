@@ -77,3 +77,43 @@ jobs:
         with:
           name: real-audio-scorecard
           path: results/
+
+  windows-app:
+    # Builds and tests on Windows, then publishes the app with the speech model bundled,
+    # as a downloadable artifact to try on a real machine.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/cache@v4
+        with:
+          path: models
+          key: models-win-${{ hashFiles('eval/get-models.ps1') }}
+
+      - name: Download models (development and CI only)
+        shell: pwsh
+        run: eval/get-models.ps1
+
+      - name: Build
+        run: dotnet build --configuration Release
+
+      - name: Unit tests on Windows
+        run: dotnet test --configuration Release --no-build
+
+      - name: Publish app
+        run: dotnet publish src/ScriptPrompter.App --configuration Release --output publish/ScriptPrompter
+
+      - name: Check the model is bundled
+        shell: pwsh
+        run: |
+          if (-not (Test-Path publish/ScriptPrompter/models/asr/tokens.txt)) { throw "Speech model missing from publish output" }
+          if (-not (Test-Path publish/ScriptPrompter/ScriptPrompter.exe)) { throw "ScriptPrompter.exe missing" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ScriptPrompter-win-x64
+          path: publish/ScriptPrompter

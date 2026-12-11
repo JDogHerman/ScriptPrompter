@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>ScriptPrompter</AssemblyName>
+    <RootNamespace>ScriptPrompter.App</RootNamespace>
+    <!-- Lets the Windows-only app compile on Linux CI and dev containers too. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ScriptPrompter.Core\ScriptPrompter.Core.csproj" />
+    <ProjectReference Include="..\ScriptPrompter.Speech\ScriptPrompter.Speech.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NAudio.WinMM" Version="2.2.1" />
+  </ItemGroup>
+
+  <!-- Bundle the speech model when it has been downloaded (eval/get-models), so the app runs offline. -->
+  <ItemGroup Condition="Exists('..\..\models\asr\tokens.txt')">
+    <None Include="..\..\models\asr\*.onnx;..\..\models\asr\tokens.txt" Link="models\asr\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

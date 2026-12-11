@@ -48,6 +48,15 @@ public sealed record AlignerOptions
     /// <summary>Unmatched heard words in a row before the whole script is searched.</summary>
     public int SearchAfter { get; init; } = 3;
 
+    /// <summary>Silence between heard words (seconds) that counts as a pause.</summary>
+    public double PauseGap { get; init; } = 1.0;
+
+    /// <summary>
+    /// After a pause, how far ahead (in words) two matched words may resume, because recognisers
+    /// often drop the first word or two after silence.
+    /// </summary>
+    public int PauseResumeReach { get; init; } = 6;
+
     /// <summary>Unmatched heard words in a row before the state shows <see cref="TrackingState.Searching"/>.</summary>
     public int SearchingStateAfter { get; init; } = 15;
 }
@@ -62,6 +71,8 @@ public sealed class WordAligner
     private readonly IReadOnlyList<ScriptToken> _script;
     private readonly AlignerOptions _options;
     private readonly List<string> _evidence = []; // heard words since the last accepted move
+    private double? _lastHeardStart;
+    private bool _resumingAfterPause;
 
     public WordAligner(ScriptDocument script, AlignerOptions? options = null)
         : this(script.Tokens, options ?? new AlignerOptions())
@@ -94,6 +105,8 @@ public sealed class WordAligner
             State = State,
             UnmatchedRun = UnmatchedRun,
             BackwardJumps = BackwardJumps,
+            _lastHeardStart = _lastHeardStart,
+            _resumingAfterPause = _resumingAfterPause,
         };
         copy._evidence.AddRange(_evidence);
         return copy;
@@ -108,10 +121,21 @@ public sealed class WordAligner
         State = Position < 0 ? TrackingState.Waiting : TrackingState.Locked;
     }
 
-    /// <summary>Processes one heard (normalised) word. Returns true if the position moved.</summary>
-    public bool Accept(string word)
+    /// <summary>
+    /// Processes one heard (normalised) word. Returns true if the position moved.
+    /// </summary>
+    /// <param name="word">The normalised word.</param>
+    /// <param name="start">When the word began (seconds), if known. A gap of a second or more since the
+    /// previous word marks a resume after a pause, when recognisers often drop the first word or two.</param>
+    public bool Accept(string word, double? start = null)
     {
         if (_script.Count == 0 || word.Length == 0) return false;
+
+        if (start is double t)
+        {
+            if (_lastHeardStart is double prev && t - prev >= _options.PauseGap) _resumingAfterPause = true;
+            _lastHeardStart = t;
+        }
 
         _evidence.Add(word);
         if (_evidence.Count > _options.MaxEvidenceWords) _evidence.RemoveAt(0);
@@ -128,6 +152,7 @@ public sealed class WordAligner
 
         if (best >= 0)
         {
+            _resumingAfterPause = false;
             if (best < Position) BackwardJumps++;
             Position = best;
             UnmatchedRun = 0;
@@ -163,7 +188,8 @@ public sealed class WordAligner
 
             // Near the current position every matched word counts; for jumps, common short words
             // ("a", "of", "that") count half, so ad-libs full of them cannot fake a jump.
-            var (score, matches) = AlignAnchored(j, weighted: global || d < 1 || d > 3);
+            int nearLimit = _resumingAfterPause ? _options.PauseResumeReach : 3;
+            var (score, matches) = AlignAnchored(j, weighted: global || d < 1 || d > nearLimit);
             if (matches < required) continue;
 
             // The better alignment wins; between similar ones (repeated phrases) the nearest does,
@@ -214,6 +240,10 @@ public sealed class WordAligner
         {
             // Starting: the first three words of the script need little evidence, anywhere else needs more.
             return d <= 3 ? 1 : _options.NearJumpMatches;
+        }
+        if (_resumingAfterPause && d >= 4 && d <= _options.PauseResumeReach)
+        {
+            return _options.ResumeMatches; // words dropped at the start of speech after a pause
         }
         if (d is >= 1 and <= 3)
         {
