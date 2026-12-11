@@ -2,24 +2,26 @@
 
 An offline Windows teleprompter that listens to you and follows along. It scrolls as you speak, stops when you pause or ad-lib, and picks up again when you get back to the script.
 
-**Status: M0, fixtures and evaluation harness.** No speech engine or UI yet. This milestone builds the tracking core and the tooling that measures it, so the risky part (does it keep its place?) is proven on recordings before the app is built. See the [project plan](https://claude.ai/artifact/N4PEojpzoydYMWKM8X32cP).
+**Status: M1, tracking proven on real audio.** Real offline speech recognition (sherpa-onnx) now drives the tracker. All 10 test scenarios pass, with the scroll about 0.2 s behind speech. No UI yet; that is M2. Model comparison: [docs/m1-model-comparison.md](docs/m1-model-comparison.md). See the [project plan](https://claude.ai/artifact/N4PEojpzoydYMWKM8X32cP).
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
 | `src/ScriptPrompter.Core` | Script parsing, text normalisation, the aligner, fixture format, fake recogniser, evaluator. No UI, no audio; runs anywhere .NET 10 runs. |
+| `src/ScriptPrompter.Speech` | Offline speech: sherpa-onnx streaming recogniser, WAV reading and writing, text-to-speech fixture renderer. |
 | `src/ScriptPrompter.Eval` | `scriptprompter-eval` command-line tool: runs fixtures and prints a scorecard. |
 | `tests/ScriptPrompter.Core.Tests` | xUnit tests. |
 | `eval/scripts` | Sample scripts used for synthetic fixtures. |
 | `eval/thresholds.json` | Pass/fail targets for the evaluation gate. |
 | `fixtures/synthetic` | Generated fixtures (timings, no audio), one per test category. |
+| `eval/get-models.sh`, `eval/get-models.ps1` | Download the recogniser and text-to-speech models into `models/` (development and CI only; the app never downloads). |
 | `docs/recording-fixtures.md` | How to record real test fixtures. |
 
 ## How tracking works
 
 1. The script is parsed into display lines and normalised word tokens. Stage directions in `[brackets]` or `(parentheses)` and speaker labels like `HOST:` are shown but not tracked.
-2. A speech recogniser (a fake one for now; sherpa-onnx in M1) emits words as they are heard.
+2. A streaming speech recogniser emits words as they are heard: sherpa-onnx with the NeMo FastConformer 80 ms model, fully offline. A fake recogniser stands in for fast tests.
 3. `WordAligner` matches heard words against a window of the script with a fuzzy, anchored Smith-Waterman alignment. Words that do not match (ad-libs, filler) never move the position. Getting back on script needs one distinctive word or two matches; jumps further away need 3 to 5 matched words.
 4. `StreamingAligner` lets partial results move the view straight away, and commits on final results.
 
@@ -42,9 +44,14 @@ dotnet run --project src/ScriptPrompter.Eval -- trace --fixture fixtures/synthet
 
 # Regenerate synthetic fixtures after editing eval/scripts or the definitions in SyntheticSet.cs
 dotnet run --project src/ScriptPrompter.Eval -- synth
+
+# Real audio: download models, render the scenarios with text-to-speech, run the real recogniser
+eval/get-models.sh            # or eval\get-models.ps1 on Windows
+dotnet run --project src/ScriptPrompter.Eval -- tts-synth --voice models/voice
+dotnet run --project src/ScriptPrompter.Eval -- run --recognizer sherpa --model models/asr --fixtures fixtures-generated/tts
 ```
 
-Scorecards are written to `results/` as CSV and Markdown. CI runs both evaluations and posts the scorecards to the job summary.
+Scorecards are written to `results/` as CSV and Markdown. CI runs the fake-recogniser gate and, in a second job, the real-audio evaluation (report-only for now, because the text-to-speech voice varies a little between runs), and posts the scorecards to the job summary.
 
 ## Metrics
 

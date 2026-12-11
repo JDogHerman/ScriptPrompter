@@ -7,9 +7,11 @@ namespace ScriptPrompter.Eval;
 /// The built-in synthetic fixtures: each test-strategy category on each sample script.
 /// Regenerate with <c>scriptprompter-eval synth</c> after changing a script or a definition.
 /// </summary>
+internal sealed record SyntheticCase(Fixture Fixture, string ScriptText, IReadOnlyList<SpeechSegment> Segments, double WordsPerMinute);
+
 internal static class SyntheticSet
 {
-    public static IEnumerable<(Fixture Fixture, string ScriptText)> Build(string scriptsDir)
+    public static IEnumerable<SyntheticCase> Build(string scriptsDir)
     {
         var gala = File.ReadAllText(Path.Combine(scriptsDir, "gala-welcome.txt"));
         var song = File.ReadAllText(Path.Combine(scriptsDir, "song-chorus.txt"));
@@ -62,7 +64,7 @@ internal static class SyntheticSet
         }, wpm: 110);
     }
 
-    private static (Fixture, string) Make(string name, string description, string[] tags, string scriptText,
+    private static SyntheticCase Make(string name, string description, string[] tags, string scriptText,
         Action<SyntheticFixtureBuilder> define, double wpm = 150)
     {
         var builder = new SyntheticFixtureBuilder(ScriptParser.Parse(scriptText), wpm, seed: StableSeed(name));
@@ -74,7 +76,7 @@ internal static class SyntheticSet
             Tags = ["synthetic", .. tags],
             Words = builder.Words,
         };
-        return (fixture, scriptText);
+        return new SyntheticCase(fixture, scriptText, builder.Segments, wpm);
     }
 
     private static int StableSeed(string s)

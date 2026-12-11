@@ -119,6 +119,8 @@ public sealed class WordAligner
         int best = FindBestCandidate(Math.Max(0, Position - _options.WindowBack),
             Math.Min(_script.Count - 1, Position + _options.WindowAhead), global: false);
 
+        if (best < 0) best = FindJoinedMatch();
+
         if (best < 0 && UnmatchedRun + 1 >= _options.SearchAfter)
         {
             best = FindBestCandidate(0, _script.Count - 1, global: true);
@@ -179,6 +181,33 @@ public sealed class WordAligner
         return bestIndex;
     }
 
+    /// <summary>
+    /// Recognisers often merge or split words ("hold the lighthole" for "light hold", "to night" for
+    /// "tonight"). Just ahead of the position, try the heard word against two script words joined,
+    /// and the last two heard words joined against one script word. Skipped script words must be
+    /// covered by unmatched heard words, so this cannot jump.
+    /// </summary>
+    private int FindJoinedMatch()
+    {
+        if (Position < 0 && State == TrackingState.Waiting) return -1;
+        string word = _evidence[^1];
+        for (int j = Position + 1; j <= Math.Min(Position + 3, _script.Count - 2); j++)
+        {
+            if (j - Position - 1 > UnmatchedRun) break;
+            if (WordSimilarity.IsMatch(word, _script[j].Text + _script[j + 1].Text)) return j + 1;
+        }
+        if (_evidence.Count >= 2 && UnmatchedRun >= 1)
+        {
+            string joined = _evidence[^2] + word;
+            for (int j = Position + 1; j <= Math.Min(Position + 3, _script.Count - 1); j++)
+            {
+                if (j - Position - 1 > UnmatchedRun - 1) break;
+                if (WordSimilarity.IsMatch(joined, _script[j].Text)) return j;
+            }
+        }
+        return -1;
+    }
+
     private int RequiredMatches(int d)
     {
         if (Position < 0)
@@ -188,8 +217,8 @@ public sealed class WordAligner
         }
         if (d is >= 1 and <= 3)
         {
-            if (d == 1 && UnmatchedRun <= 1) return 1;               // next word, maybe after a filler
-            if (d == 1 && IsDistinctive(_script[Position + 1].Text)) return 1; // back on script after an ad-lib
+            if (d == 1 && UnmatchedRun == 0) return 1;                         // the next word
+            if (d == 1 && IsDistinctive(_script[Position + 1].Text)) return 1; // back on script after a filler or ad-lib
             if (UnmatchedRun == d - 1 && UnmatchedRun <= 2) return 1; // lockstep: words were mis-heard
             return _options.ResumeMatches;
         }

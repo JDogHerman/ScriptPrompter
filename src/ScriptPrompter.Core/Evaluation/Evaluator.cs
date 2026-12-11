@@ -4,7 +4,7 @@ using ScriptPrompter.Core.Recognition;
 
 namespace ScriptPrompter.Core.Evaluation;
 
-/// <summary>Tracking quality for one fixture run. Times in seconds, distances in display lines.</summary>
+/// <summary>Tracking quality for one fixture run. Times in seconds, distances in spoken lines (directions and blank lines skipped).</summary>
 public sealed record FixtureScore
 {
     public required string Fixture { get; init; }
@@ -33,6 +33,9 @@ public sealed record FixtureScore
 
     /// <summary>Times the pointer stayed more than one line wrong for over 5 s.</summary>
     public int LostEvents { get; init; }
+
+    /// <summary>Word error rate of the recogniser's final transcript against what was said (not gated).</summary>
+    public double? Wer { get; init; }
 
     /// <summary>Recogniser events processed.</summary>
     public int Events { get; init; }
@@ -139,7 +142,7 @@ public static class Evaluator
         bool lostCounted = false;
         for (double t = firstStart; t <= endTime; t += SampleStep)
         {
-            int lineError = doc.LineOf(PositionAt(t)) - doc.LineOf(fixture.TruthAt(t));
+            int lineError = doc.SpokenLineOf(PositionAt(t)) - doc.SpokenLineOf(fixture.TruthAt(t));
             samples++;
             if (Math.Abs(lineError) <= 1) within++;
 
@@ -167,7 +170,7 @@ public static class Evaluator
             int baseline = Math.Max(fixture.TruthAt(spanStart), PositionAt(spanStart));
             for (double t = spanStart; t < spanEnd; t += SampleStep)
             {
-                int ahead = doc.LineOf(PositionAt(t)) - doc.LineOf(baseline);
+                int ahead = doc.SpokenLineOf(PositionAt(t)) - doc.SpokenLineOf(baseline);
                 if (PositionAt(t) > baseline && ahead > maxDrift) maxDrift = ahead;
             }
         }
@@ -214,6 +217,29 @@ public static class Evaluator
             }
         }
         if (adLibStart is double tail) yield return (tail, words[^1].End + 3.0);
+    }
+
+    /// <summary>Word error rate of the final results against the fixture's spoken words.</summary>
+    public static double WordErrorRate(Fixture fixture, IReadOnlyList<RecognitionEvent> events)
+    {
+        var reference = fixture.Words.SelectMany(w => ScriptPrompter.Core.Script.TextNormalizer.Tokenize(w.Text)).ToArray();
+        var hypothesis = events.Where(e => e.IsFinal).SelectMany(e => e.Words).Select(w => w.Text).ToArray();
+        if (reference.Length == 0) return hypothesis.Length == 0 ? 0 : 1;
+
+        var prev = new int[hypothesis.Length + 1];
+        var cur = new int[hypothesis.Length + 1];
+        for (int j = 0; j <= hypothesis.Length; j++) prev[j] = j;
+        for (int i = 1; i <= reference.Length; i++)
+        {
+            cur[0] = i;
+            for (int j = 1; j <= hypothesis.Length; j++)
+            {
+                int cost = reference[i - 1] == hypothesis[j - 1] ? 0 : 1;
+                cur[j] = Math.Min(Math.Min(cur[j - 1] + 1, prev[j] + 1), prev[j - 1] + cost);
+            }
+            (prev, cur) = (cur, prev);
+        }
+        return (double)prev[hypothesis.Length] / reference.Length;
     }
 
     public static double Percentile(IReadOnlyList<double> values, double p)

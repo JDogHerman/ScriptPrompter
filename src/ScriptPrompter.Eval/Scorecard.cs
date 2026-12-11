@@ -6,7 +6,7 @@ namespace ScriptPrompter.Eval;
 internal static class Scorecard
 {
     private static readonly string[] Headers =
-        ["Fixture", "Tags", "Median lag s", "p95 lag s", "Within 1 line", "Resume s", "Jump s", "Drift lines", "Lost", "Missed", "Result"];
+        ["Fixture", "Tags", "Median lag s", "p95 lag s", "Within 1 line", "Resume s", "Jump s", "Drift lines", "Lost", "Missed", "WER", "Result"];
 
     private static string[] Cells((FixtureScore Score, IReadOnlyList<string> Failures) r) =>
     [
@@ -20,6 +20,7 @@ internal static class Scorecard
         r.Score.MaxDriftLines.ToString(),
         r.Score.LostEvents.ToString(),
         r.Score.MissedWords.ToString(),
+        r.Score.Wer?.ToString("P1") ?? "-",
         r.Failures.Count == 0 ? "pass" : "FAIL: " + string.Join("; ", r.Failures),
     ];
 
@@ -44,12 +45,13 @@ internal static class Scorecard
         return sb.ToString();
     }
 
-    public static string ToMarkdown(IReadOnlyList<(FixtureScore Score, IReadOnlyList<string> Failures)> rows, string recognizer)
+    public static string ToMarkdown(IReadOnlyList<(FixtureScore Score, IReadOnlyList<string> Failures)> rows, string recognizer, double? realTimeFactor = null)
     {
         var sb = new StringBuilder();
         sb.AppendLine("# Tracking scorecard");
         sb.AppendLine();
         sb.AppendLine($"Recogniser: {recognizer}");
+        if (realTimeFactor is double rtf) sb.AppendLine($"<br>Real-time factor: {rtf:0.000}");
         sb.AppendLine();
         sb.AppendLine("| " + string.Join(" | ", Headers) + " |");
         sb.AppendLine("|" + string.Concat(Enumerable.Repeat(" --- |", Headers.Length)));

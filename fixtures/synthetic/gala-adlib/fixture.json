@@ -50,952 +50,958 @@
       "scriptIndex": 6
     },
     {
-      "text": "25th",
+      "text": "twenty",
       "start": 3.709,
-      "end": 4.015,
+      "end": 4.061,
       "scriptIndex": 7
     },
     {
-      "text": "annual",
-      "start": 4.072,
-      "end": 4.457,
+      "text": "fifth",
+      "start": 4.118,
+      "end": 4.478,
       "scriptIndex": 8
     },
     {
-      "text": "riverside",
-      "start": 4.504,
-      "end": 4.962,
+      "text": "annual",
+      "start": 4.525,
+      "end": 4.907,
       "scriptIndex": 9
     },
     {
-      "text": "arts",
-      "start": 5.017,
-      "end": 5.304,
+      "text": "riverside",
+      "start": 4.962,
+      "end": 5.359,
       "scriptIndex": 10
     },
     {
-      "text": "gala",
-      "start": 5.361,
-      "end": 5.681,
+      "text": "arts",
+      "start": 5.415,
+      "end": 5.735,
       "scriptIndex": 11
     },
     {
-      "text": "tonight",
-      "start": 6.037,
-      "end": 6.417,
+      "text": "gala",
+      "start": 5.805,
+      "end": 6.105,
       "scriptIndex": 12
     },
     {
-      "text": "is",
-      "start": 6.461,
-      "end": 6.742,
+      "text": "tonight",
+      "start": 6.426,
+      "end": 6.833,
       "scriptIndex": 13
     },
     {
-      "text": "about",
-      "start": 6.794,
-      "end": 7.138,
+      "text": "is",
+      "start": 6.885,
+      "end": 7.156,
       "scriptIndex": 14
     },
     {
-      "text": "the",
-      "start": 7.209,
-      "end": 7.529,
+      "text": "about",
+      "start": 7.227,
+      "end": 7.599,
       "scriptIndex": 15
     },
     {
-      "text": "people",
-      "start": 7.597,
-      "end": 7.991,
+      "text": "the",
+      "start": 7.667,
+      "end": 7.983,
       "scriptIndex": 16
     },
     {
-      "text": "who",
-      "start": 8.054,
-      "end": 8.333,
+      "text": "people",
+      "start": 8.046,
+      "end": 8.394,
       "scriptIndex": 17
     },
     {
-      "text": "keep",
-      "start": 8.386,
-      "end": 8.686,
+      "text": "who",
+      "start": 8.448,
+      "end": 8.724,
       "scriptIndex": 18
     },
     {
-      "text": "the",
-      "start": 8.758,
-      "end": 9.065,
+      "text": "keep",
+      "start": 8.797,
+      "end": 9.128,
       "scriptIndex": 19
     },
     {
-      "text": "lights",
-      "start": 9.141,
-      "end": 9.51,
+      "text": "the",
+      "start": 9.205,
+      "end": 9.501,
       "scriptIndex": 20
     },
     {
-      "text": "on",
-      "start": 9.555,
-      "end": 9.847,
+      "text": "lights",
+      "start": 9.546,
+      "end": 9.942,
       "scriptIndex": 21
     },
     {
-      "text": "the",
-      "start": 9.894,
-      "end": 10.214,
+      "text": "on",
+      "start": 9.99,
+      "end": 10.283,
       "scriptIndex": 22
     },
     {
-      "text": "curtains",
-      "start": 10.274,
-      "end": 10.675,
+      "text": "the",
+      "start": 10.343,
+      "end": 10.627,
       "scriptIndex": 23
     },
     {
-      "text": "moving",
-      "start": 10.729,
-      "end": 11.101,
+      "text": "curtains",
+      "start": 10.681,
+      "end": 11.102,
       "scriptIndex": 24
     },
     {
-      "text": "and",
-      "start": 11.437,
-      "end": 11.742,
+      "text": "moving",
+      "start": 11.173,
+      "end": 11.508,
       "scriptIndex": 25
     },
     {
-      "text": "the",
-      "start": 11.801,
-      "end": 12.067,
+      "text": "and",
+      "start": 11.901,
+      "end": 12.166,
       "scriptIndex": 26
     },
     {
-      "text": "music",
-      "start": 12.147,
-      "end": 12.493,
+      "text": "the",
+      "start": 12.246,
+      "end": 12.544,
       "scriptIndex": 27
     },
     {
-      "text": "playing",
-      "start": 12.545,
-      "end": 12.919,
+      "text": "music",
+      "start": 12.595,
+      "end": 12.923,
       "scriptIndex": 28
     },
     {
-      "text": "long",
-      "start": 12.967,
-      "end": 13.267,
+      "text": "playing",
+      "start": 12.971,
+      "end": 13.339,
       "scriptIndex": 29
     },
     {
-      "text": "after",
-      "start": 13.34,
-      "end": 13.667,
+      "text": "long",
+      "start": 13.413,
+      "end": 13.716,
       "scriptIndex": 30
     },
     {
-      "text": "the",
-      "start": 13.732,
-      "end": 14,
+      "text": "after",
+      "start": 13.782,
+      "end": 14.093,
       "scriptIndex": 31
     },
     {
-      "text": "audience",
-      "start": 14.074,
-      "end": 14.447,
+      "text": "the",
+      "start": 14.168,
+      "end": 14.432,
       "scriptIndex": 32
     },
     {
-      "text": "has",
-      "start": 14.496,
-      "end": 14.785,
+      "text": "audience",
+      "start": 14.481,
+      "end": 14.889,
       "scriptIndex": 33
     },
     {
-      "text": "gone",
-      "start": 14.828,
-      "end": 15.118,
+      "text": "has",
+      "start": 14.932,
+      "end": 15.199,
       "scriptIndex": 34
     },
     {
-      "text": "home",
-      "start": 15.18,
-      "end": 15.486,
+      "text": "gone",
+      "start": 15.261,
+      "end": 15.568,
       "scriptIndex": 35
     },
     {
-      "text": "and",
-      "start": 15.846,
-      "end": 16.137
-    },
-    {
-      "text": "i",
-      "start": 16.189,
-      "end": 16.439
-    },
-    {
-      "text": "have",
-      "start": 16.501,
-      "end": 16.803
-    },
-    {
-      "text": "to",
-      "start": 16.878,
-      "end": 17.159
-    },
-    {
-      "text": "say",
-      "start": 17.215,
-      "end": 17.517
-    },
-    {
-      "text": "it",
-      "start": 17.589,
-      "end": 17.866
-    },
-    {
-      "text": "is",
-      "start": 17.916,
-      "end": 18.168
-    },
-    {
-      "text": "wonderful",
-      "start": 18.243,
-      "end": 18.686
-    },
-    {
-      "text": "to",
-      "start": 18.753,
-      "end": 18.998
-    },
-    {
-      "text": "see",
-      "start": 19.074,
-      "end": 19.374
-    },
-    {
-      "text": "so",
-      "start": 19.434,
-      "end": 19.679
-    },
-    {
-      "text": "many",
-      "start": 19.73,
-      "end": 20.044
-    },
-    {
-      "text": "familiar",
-      "start": 20.118,
-      "end": 20.517
-    },
-    {
-      "text": "faces",
-      "start": 20.594,
-      "end": 20.92
-    },
-    {
-      "text": "here",
-      "start": 20.997,
-      "end": 21.3
-    },
-    {
-      "text": "tonight",
-      "start": 21.361,
-      "end": 21.726
-    },
-    {
-      "text": "before",
-      "start": 21.996,
-      "end": 22.376,
+      "text": "home",
+      "start": 15.608,
+      "end": 15.922,
       "scriptIndex": 36
     },
     {
-      "text": "we",
-      "start": 22.417,
-      "end": 22.689,
-      "scriptIndex": 37
-    },
-    {
-      "text": "begin",
-      "start": 22.756,
-      "end": 23.129,
-      "scriptIndex": 38
-    },
-    {
-      "text": "a",
-      "start": 23.198,
-      "end": 23.42,
-      "scriptIndex": 39
-    },
-    {
-      "text": "few",
-      "start": 23.472,
-      "end": 23.765,
-      "scriptIndex": 40
-    },
-    {
-      "text": "quick",
-      "start": 23.822,
-      "end": 24.171,
-      "scriptIndex": 41
-    },
-    {
-      "text": "notes",
-      "start": 24.245,
-      "end": 24.578,
-      "scriptIndex": 42
-    },
-    {
-      "text": "please",
-      "start": 25.017,
-      "end": 25.369,
-      "scriptIndex": 43
-    },
-    {
-      "text": "silence",
-      "start": 25.444,
-      "end": 25.823,
-      "scriptIndex": 44
-    },
-    {
-      "text": "your",
-      "start": 25.864,
-      "end": 26.189,
-      "scriptIndex": 45
-    },
-    {
-      "text": "phones",
-      "start": 26.258,
-      "end": 26.622,
-      "scriptIndex": 46
-    },
-    {
       "text": "and",
-      "start": 26.678,
-      "end": 26.953,
-      "scriptIndex": 47
+      "start": 16.276,
+      "end": 16.576
     },
     {
-      "text": "if",
-      "start": 27.026,
-      "end": 27.308,
-      "scriptIndex": 48
+      "text": "i",
+      "start": 16.637,
+      "end": 16.871
     },
     {
-      "text": "you",
-      "start": 27.357,
-      "end": 27.639,
-      "scriptIndex": 49
-    },
-    {
-      "text": "need",
-      "start": 27.703,
-      "end": 28.04,
-      "scriptIndex": 50
-    },
-    {
-      "text": "assistance",
-      "start": 28.084,
-      "end": 28.511,
-      "scriptIndex": 51
-    },
-    {
-      "text": "look",
-      "start": 28.575,
-      "end": 28.918,
-      "scriptIndex": 52
-    },
-    {
-      "text": "for",
-      "start": 28.979,
-      "end": 29.252,
-      "scriptIndex": 53
-    },
-    {
-      "text": "anyone",
-      "start": 29.304,
-      "end": 29.696,
-      "scriptIndex": 54
-    },
-    {
-      "text": "in",
-      "start": 29.764,
-      "end": 30.023,
-      "scriptIndex": 55
-    },
-    {
-      "text": "a",
-      "start": 30.098,
-      "end": 30.333,
-      "scriptIndex": 56
-    },
-    {
-      "text": "green",
-      "start": 30.413,
-      "end": 30.762,
-      "scriptIndex": 57
-    },
-    {
-      "text": "lanyard",
-      "start": 30.828,
-      "end": 31.226,
-      "scriptIndex": 58
-    },
-    {
-      "text": "dinner",
-      "start": 31.643,
-      "end": 31.979,
-      "scriptIndex": 59
-    },
-    {
-      "text": "will",
-      "start": 32.057,
-      "end": 32.343,
-      "scriptIndex": 60
-    },
-    {
-      "text": "be",
-      "start": 32.419,
-      "end": 32.688,
-      "scriptIndex": 61
-    },
-    {
-      "text": "served",
-      "start": 32.75,
-      "end": 33.08,
-      "scriptIndex": 62
-    },
-    {
-      "text": "in",
-      "start": 33.129,
-      "end": 33.404,
-      "scriptIndex": 63
-    },
-    {
-      "text": "about",
-      "start": 33.459,
-      "end": 33.823,
-      "scriptIndex": 64
-    },
-    {
-      "text": "twenty",
-      "start": 33.871,
-      "end": 34.238,
-      "scriptIndex": 65
-    },
-    {
-      "text": "minutes",
-      "start": 34.306,
-      "end": 34.711,
-      "scriptIndex": 66
-    },
-    {
-      "text": "and",
-      "start": 34.778,
-      "end": 35.06,
-      "scriptIndex": 67
-    },
-    {
-      "text": "the",
-      "start": 35.12,
-      "end": 35.397,
-      "scriptIndex": 68
-    },
-    {
-      "text": "auction",
-      "start": 35.456,
-      "end": 35.811,
-      "scriptIndex": 69
-    },
-    {
-      "text": "closes",
-      "start": 35.877,
-      "end": 36.209,
-      "scriptIndex": 70
-    },
-    {
-      "text": "at",
-      "start": 36.288,
-      "end": 36.566,
-      "scriptIndex": 71
-    },
-    {
-      "text": "nine",
-      "start": 36.633,
-      "end": 36.968,
-      "scriptIndex": 72
-    },
-    {
-      "text": "thirty",
-      "start": 37.024,
-      "end": 37.388,
-      "scriptIndex": 73
-    },
-    {
-      "text": "this",
-      "start": 37.793,
-      "end": 38.09,
-      "scriptIndex": 74
-    },
-    {
-      "text": "year",
-      "start": 38.143,
-      "end": 38.458,
-      "scriptIndex": 75
-    },
-    {
-      "text": "we",
-      "start": 38.507,
-      "end": 38.782,
-      "scriptIndex": 76
-    },
-    {
-      "text": "raised",
-      "start": 38.854,
-      "end": 39.196,
-      "scriptIndex": 77
-    },
-    {
-      "text": "more",
-      "start": 39.261,
-      "end": 39.548,
-      "scriptIndex": 78
-    },
-    {
-      "text": "than",
-      "start": 39.624,
-      "end": 39.929,
-      "scriptIndex": 79
-    },
-    {
-      "text": "forty",
-      "start": 39.99,
-      "end": 40.359,
-      "scriptIndex": 80
-    },
-    {
-      "text": "eight",
-      "start": 40.4,
-      "end": 40.74,
-      "scriptIndex": 81
-    },
-    {
-      "text": "thousand",
-      "start": 40.812,
-      "end": 41.195,
-      "scriptIndex": 82
-    },
-    {
-      "text": "dollars",
-      "start": 41.259,
-      "end": 41.633,
-      "scriptIndex": 83
-    },
-    {
-      "text": "for",
-      "start": 41.685,
-      "end": 41.957,
-      "scriptIndex": 84
-    },
-    {
-      "text": "the",
-      "start": 42.013,
-      "end": 42.332,
-      "scriptIndex": 85
-    },
-    {
-      "text": "youth",
-      "start": 42.398,
-      "end": 42.735,
-      "scriptIndex": 86
-    },
-    {
-      "text": "theatre",
-      "start": 42.811,
-      "end": 43.164,
-      "scriptIndex": 87
-    },
-    {
-      "text": "program",
-      "start": 43.213,
-      "end": 43.626,
-      "scriptIndex": 88
-    },
-    {
-      "text": "give",
-      "start": 44.042,
-      "end": 44.371
-    },
-    {
-      "text": "yourselves",
-      "start": 44.447,
-      "end": 44.934
-    },
-    {
-      "text": "a",
-      "start": 45,
-      "end": 45.264
-    },
-    {
-      "text": "round",
-      "start": 45.306,
-      "end": 45.644
-    },
-    {
-      "text": "of",
-      "start": 45.688,
-      "end": 45.976
-    },
-    {
-      "text": "applause",
-      "start": 46.021,
-      "end": 46.462
-    },
-    {
-      "text": "for",
-      "start": 46.51,
-      "end": 46.807
-    },
-    {
-      "text": "that",
-      "start": 46.878,
-      "end": 47.17
-    },
-    {
-      "text": "which",
-      "start": 47.415,
-      "end": 47.785,
-      "scriptIndex": 89
-    },
-    {
-      "text": "means",
-      "start": 47.833,
-      "end": 48.199,
-      "scriptIndex": 90
-    },
-    {
-      "text": "two",
-      "start": 48.265,
-      "end": 48.575,
-      "scriptIndex": 91
-    },
-    {
-      "text": "hundred",
-      "start": 48.622,
-      "end": 49.006,
-      "scriptIndex": 92
-    },
-    {
-      "text": "young",
-      "start": 49.062,
-      "end": 49.424,
-      "scriptIndex": 93
-    },
-    {
-      "text": "people",
-      "start": 49.478,
-      "end": 49.866,
-      "scriptIndex": 94
-    },
-    {
-      "text": "will",
-      "start": 49.937,
-      "end": 50.268,
-      "scriptIndex": 95
-    },
-    {
-      "text": "spend",
-      "start": 50.338,
-      "end": 50.71,
-      "scriptIndex": 96
-    },
-    {
-      "text": "their",
-      "start": 50.782,
-      "end": 51.107,
-      "scriptIndex": 97
-    },
-    {
-      "text": "summer",
-      "start": 51.157,
-      "end": 51.529,
-      "scriptIndex": 98
-    },
-    {
-      "text": "on",
-      "start": 51.595,
-      "end": 51.843,
-      "scriptIndex": 99
-    },
-    {
-      "text": "a",
-      "start": 51.899,
-      "end": 52.147,
-      "scriptIndex": 100
-    },
-    {
-      "text": "stage",
-      "start": 52.217,
-      "end": 52.569,
-      "scriptIndex": 101
-    },
-    {
-      "text": "instead",
-      "start": 52.629,
-      "end": 53.013,
-      "scriptIndex": 102
-    },
-    {
-      "text": "of",
-      "start": 53.06,
-      "end": 53.318,
-      "scriptIndex": 103
-    },
-    {
-      "text": "a",
-      "start": 53.365,
-      "end": 53.603,
-      "scriptIndex": 104
-    },
-    {
-      "text": "screen",
-      "start": 53.679,
-      "end": 54.03,
-      "scriptIndex": 105
-    },
-    {
-      "text": "none",
-      "start": 54.366,
-      "end": 54.653,
-      "scriptIndex": 106
-    },
-    {
-      "text": "of",
-      "start": 54.731,
-      "end": 54.979,
-      "scriptIndex": 107
-    },
-    {
-      "text": "that",
-      "start": 55.052,
-      "end": 55.369,
-      "scriptIndex": 108
-    },
-    {
-      "text": "happens",
-      "start": 55.427,
-      "end": 55.807,
-      "scriptIndex": 109
-    },
-    {
-      "text": "without",
-      "start": 55.88,
-      "end": 56.272,
-      "scriptIndex": 110
-    },
-    {
-      "text": "our",
-      "start": 56.321,
-      "end": 56.625,
-      "scriptIndex": 111
-    },
-    {
-      "text": "volunteers",
-      "start": 56.679,
-      "end": 57.104,
-      "scriptIndex": 112
-    },
-    {
-      "text": "our",
-      "start": 57.15,
-      "end": 57.416,
-      "scriptIndex": 113
-    },
-    {
-      "text": "sponsors",
-      "start": 57.493,
-      "end": 57.891,
-      "scriptIndex": 114
-    },
-    {
-      "text": "and",
-      "start": 57.937,
-      "end": 58.228,
-      "scriptIndex": 115
-    },
-    {
-      "text": "our",
-      "start": 58.308,
-      "end": 58.603,
-      "scriptIndex": 116
-    },
-    {
-      "text": "crew",
-      "start": 58.667,
-      "end": 58.96,
-      "scriptIndex": 117
-    },
-    {
-      "text": "so",
-      "start": 59.334,
-      "end": 59.615,
-      "scriptIndex": 118
-    },
-    {
-      "text": "please",
-      "start": 59.666,
-      "end": 60,
-      "scriptIndex": 119
-    },
-    {
-      "text": "raise",
-      "start": 60.065,
-      "end": 60.437,
-      "scriptIndex": 120
-    },
-    {
-      "text": "a",
-      "start": 60.514,
-      "end": 60.756,
-      "scriptIndex": 121
-    },
-    {
-      "text": "glass",
-      "start": 60.834,
-      "end": 61.185,
-      "scriptIndex": 122
-    },
-    {
-      "text": "with",
-      "start": 61.262,
-      "end": 61.601,
-      "scriptIndex": 123
-    },
-    {
-      "text": "me",
-      "start": 61.647,
-      "end": 61.911,
-      "scriptIndex": 124
+      "text": "have",
+      "start": 16.946,
+      "end": 17.277
     },
     {
       "text": "to",
-      "start": 61.955,
-      "end": 62.207,
-      "scriptIndex": 125
+      "start": 17.333,
+      "end": 17.61
     },
     {
-      "text": "everyone",
-      "start": 62.276,
-      "end": 62.693,
-      "scriptIndex": 126
+      "text": "say",
+      "start": 17.682,
+      "end": 17.985
     },
     {
-      "text": "working",
-      "start": 62.735,
-      "end": 63.125,
-      "scriptIndex": 127
+      "text": "it",
+      "start": 18.035,
+      "end": 18.286
     },
     {
-      "text": "behind",
-      "start": 63.204,
-      "end": 63.542,
-      "scriptIndex": 128
+      "text": "is",
+      "start": 18.361,
+      "end": 18.633
     },
     {
-      "text": "the",
-      "start": 63.596,
-      "end": 63.859,
-      "scriptIndex": 129
+      "text": "wonderful",
+      "start": 18.7,
+      "end": 19.099
     },
     {
-      "text": "scenes",
-      "start": 63.91,
-      "end": 64.256,
-      "scriptIndex": 130
+      "text": "to",
+      "start": 19.175,
+      "end": 19.45
+    },
+    {
+      "text": "see",
+      "start": 19.51,
+      "end": 19.777
+    },
+    {
+      "text": "so",
+      "start": 19.828,
+      "end": 20.094
+    },
+    {
+      "text": "many",
+      "start": 20.169,
+      "end": 20.474
+    },
+    {
+      "text": "familiar",
+      "start": 20.552,
+      "end": 20.947
+    },
+    {
+      "text": "faces",
+      "start": 21.023,
+      "end": 21.349
+    },
+    {
+      "text": "here",
+      "start": 21.41,
+      "end": 21.708
     },
     {
       "text": "tonight",
-      "start": 64.298,
-      "end": 64.706,
-      "scriptIndex": 131
+      "start": 21.778,
+      "end": 22.183
     },
     {
-      "text": "now",
-      "start": 65.146,
-      "end": 65.44,
-      "scriptIndex": 132
+      "text": "before",
+      "start": 22.424,
+      "end": 22.793,
+      "scriptIndex": 37
     },
     {
-      "text": "without",
-      "start": 65.498,
-      "end": 65.91,
-      "scriptIndex": 133
+      "text": "we",
+      "start": 22.861,
+      "end": 23.154,
+      "scriptIndex": 38
     },
     {
-      "text": "further",
-      "start": 65.956,
-      "end": 66.346,
-      "scriptIndex": 134
+      "text": "begin",
+      "start": 23.224,
+      "end": 23.533,
+      "scriptIndex": 39
     },
     {
-      "text": "delay",
-      "start": 66.418,
-      "end": 66.735,
-      "scriptIndex": 135
+      "text": "a",
+      "start": 23.585,
+      "end": 23.829,
+      "scriptIndex": 40
     },
     {
-      "text": "let",
-      "start": 66.787,
-      "end": 67.061,
-      "scriptIndex": 136
+      "text": "few",
+      "start": 23.887,
+      "end": 24.186,
+      "scriptIndex": 41
     },
     {
-      "text": "me",
-      "start": 67.125,
-      "end": 67.381,
-      "scriptIndex": 137
+      "text": "quick",
+      "start": 24.26,
+      "end": 24.594,
+      "scriptIndex": 42
     },
     {
-      "text": "introduce",
-      "start": 67.431,
-      "end": 67.858,
-      "scriptIndex": 138
+      "text": "notes",
+      "start": 24.658,
+      "end": 25.02,
+      "scriptIndex": 43
     },
     {
-      "text": "our",
-      "start": 67.916,
-      "end": 68.193,
-      "scriptIndex": 139
+      "text": "please",
+      "start": 25.456,
+      "end": 25.811,
+      "scriptIndex": 44
     },
     {
-      "text": "first",
-      "start": 68.24,
-      "end": 68.599,
-      "scriptIndex": 140
+      "text": "silence",
+      "start": 25.852,
+      "end": 26.251,
+      "scriptIndex": 45
     },
     {
-      "text": "performer",
-      "start": 68.675,
-      "end": 69.071,
-      "scriptIndex": 141
+      "text": "your",
+      "start": 26.32,
+      "end": 26.636,
+      "scriptIndex": 46
     },
     {
-      "text": "of",
-      "start": 69.122,
-      "end": 69.378,
-      "scriptIndex": 142
+      "text": "phones",
+      "start": 26.692,
+      "end": 27.035,
+      "scriptIndex": 47
+    },
+    {
+      "text": "and",
+      "start": 27.108,
+      "end": 27.415,
+      "scriptIndex": 48
+    },
+    {
+      "text": "if",
+      "start": 27.464,
+      "end": 27.723,
+      "scriptIndex": 49
+    },
+    {
+      "text": "you",
+      "start": 27.786,
+      "end": 28.098,
+      "scriptIndex": 50
+    },
+    {
+      "text": "need",
+      "start": 28.142,
+      "end": 28.436,
+      "scriptIndex": 51
+    },
+    {
+      "text": "assistance",
+      "start": 28.5,
+      "end": 28.999,
+      "scriptIndex": 52
+    },
+    {
+      "text": "look",
+      "start": 29.06,
+      "end": 29.355,
+      "scriptIndex": 53
+    },
+    {
+      "text": "for",
+      "start": 29.407,
+      "end": 29.722,
+      "scriptIndex": 54
+    },
+    {
+      "text": "anyone",
+      "start": 29.79,
+      "end": 30.142,
+      "scriptIndex": 55
+    },
+    {
+      "text": "in",
+      "start": 30.216,
+      "end": 30.474,
+      "scriptIndex": 56
+    },
+    {
+      "text": "a",
+      "start": 30.554,
+      "end": 30.805,
+      "scriptIndex": 57
+    },
+    {
+      "text": "green",
+      "start": 30.87,
+      "end": 31.219,
+      "scriptIndex": 58
+    },
+    {
+      "text": "lanyard",
+      "start": 31.277,
+      "end": 31.683,
+      "scriptIndex": 59
+    },
+    {
+      "text": "dinner",
+      "start": 32.12,
+      "end": 32.449,
+      "scriptIndex": 60
+    },
+    {
+      "text": "will",
+      "start": 32.526,
+      "end": 32.843,
+      "scriptIndex": 61
+    },
+    {
+      "text": "be",
+      "start": 32.905,
+      "end": 33.148,
+      "scriptIndex": 62
+    },
+    {
+      "text": "served",
+      "start": 33.196,
+      "end": 33.571,
+      "scriptIndex": 63
+    },
+    {
+      "text": "in",
+      "start": 33.625,
+      "end": 33.912,
+      "scriptIndex": 64
+    },
+    {
+      "text": "about",
+      "start": 33.961,
+      "end": 34.303,
+      "scriptIndex": 65
+    },
+    {
+      "text": "twenty",
+      "start": 34.371,
+      "end": 34.751,
+      "scriptIndex": 66
+    },
+    {
+      "text": "minutes",
+      "start": 34.818,
+      "end": 35.193,
+      "scriptIndex": 67
+    },
+    {
+      "text": "and",
+      "start": 35.252,
+      "end": 35.53,
+      "scriptIndex": 68
     },
     {
       "text": "the",
-      "start": 69.418,
-      "end": 69.714,
+      "start": 35.589,
+      "end": 35.856,
+      "scriptIndex": 69
+    },
+    {
+      "text": "auction",
+      "start": 35.922,
+      "end": 36.276,
+      "scriptIndex": 70
+    },
+    {
+      "text": "closes",
+      "start": 36.355,
+      "end": 36.732,
+      "scriptIndex": 71
+    },
+    {
+      "text": "at",
+      "start": 36.8,
+      "end": 37.083,
+      "scriptIndex": 72
+    },
+    {
+      "text": "nine",
+      "start": 37.139,
+      "end": 37.456,
+      "scriptIndex": 73
+    },
+    {
+      "text": "thirty",
+      "start": 37.526,
+      "end": 37.894,
+      "scriptIndex": 74
+    },
+    {
+      "text": "this",
+      "start": 38.24,
+      "end": 38.554,
+      "scriptIndex": 75
+    },
+    {
+      "text": "year",
+      "start": 38.603,
+      "end": 38.928,
+      "scriptIndex": 76
+    },
+    {
+      "text": "we",
+      "start": 39,
+      "end": 39.252,
+      "scriptIndex": 77
+    },
+    {
+      "text": "raised",
+      "start": 39.317,
+      "end": 39.648,
+      "scriptIndex": 78
+    },
+    {
+      "text": "more",
+      "start": 39.723,
+      "end": 40.028,
+      "scriptIndex": 79
+    },
+    {
+      "text": "than",
+      "start": 40.089,
+      "end": 40.432,
+      "scriptIndex": 80
+    },
+    {
+      "text": "forty",
+      "start": 40.474,
+      "end": 40.813,
+      "scriptIndex": 81
+    },
+    {
+      "text": "eight",
+      "start": 40.885,
+      "end": 41.202,
+      "scriptIndex": 82
+    },
+    {
+      "text": "thousand",
+      "start": 41.265,
+      "end": 41.663,
+      "scriptIndex": 83
+    },
+    {
+      "text": "dollars",
+      "start": 41.715,
+      "end": 42.077,
+      "scriptIndex": 84
+    },
+    {
+      "text": "for",
+      "start": 42.132,
+      "end": 42.451,
+      "scriptIndex": 85
+    },
+    {
+      "text": "the",
+      "start": 42.517,
+      "end": 42.807,
+      "scriptIndex": 86
+    },
+    {
+      "text": "youth",
+      "start": 42.883,
+      "end": 43.192,
+      "scriptIndex": 87
+    },
+    {
+      "text": "theatre",
+      "start": 43.241,
+      "end": 43.654,
+      "scriptIndex": 88
+    },
+    {
+      "text": "program",
+      "start": 43.725,
+      "end": 44.123,
+      "scriptIndex": 89
+    },
+    {
+      "text": "give",
+      "start": 44.574,
+      "end": 44.909
+    },
+    {
+      "text": "yourselves",
+      "start": 44.975,
+      "end": 45.472
+    },
+    {
+      "text": "a",
+      "start": 45.514,
+      "end": 45.757
+    },
+    {
+      "text": "round",
+      "start": 45.801,
+      "end": 46.166
+    },
+    {
+      "text": "of",
+      "start": 46.211,
+      "end": 46.498
+    },
+    {
+      "text": "applause",
+      "start": 46.546,
+      "end": 46.965
+    },
+    {
+      "text": "for",
+      "start": 47.036,
+      "end": 47.306
+    },
+    {
+      "text": "that",
+      "start": 47.351,
+      "end": 47.695
+    },
+    {
+      "text": "which",
+      "start": 47.943,
+      "end": 48.309,
+      "scriptIndex": 90
+    },
+    {
+      "text": "means",
+      "start": 48.375,
+      "end": 48.735,
+      "scriptIndex": 91
+    },
+    {
+      "text": "two",
+      "start": 48.783,
+      "end": 49.072,
+      "scriptIndex": 92
+    },
+    {
+      "text": "hundred",
+      "start": 49.128,
+      "end": 49.541,
+      "scriptIndex": 93
+    },
+    {
+      "text": "young",
+      "start": 49.594,
+      "end": 49.957,
+      "scriptIndex": 94
+    },
+    {
+      "text": "people",
+      "start": 50.028,
+      "end": 50.409,
+      "scriptIndex": 95
+    },
+    {
+      "text": "will",
+      "start": 50.479,
+      "end": 50.825,
+      "scriptIndex": 96
+    },
+    {
+      "text": "spend",
+      "start": 50.897,
+      "end": 51.222,
+      "scriptIndex": 97
+    },
+    {
+      "text": "their",
+      "start": 51.272,
+      "end": 51.62,
+      "scriptIndex": 98
+    },
+    {
+      "text": "summer",
+      "start": 51.686,
+      "end": 52.023,
+      "scriptIndex": 99
+    },
+    {
+      "text": "on",
+      "start": 52.078,
+      "end": 52.351,
+      "scriptIndex": 100
+    },
+    {
+      "text": "a",
+      "start": 52.421,
+      "end": 52.674,
+      "scriptIndex": 101
+    },
+    {
+      "text": "stage",
+      "start": 52.734,
+      "end": 53.07,
+      "scriptIndex": 102
+    },
+    {
+      "text": "instead",
+      "start": 53.117,
+      "end": 53.491,
+      "scriptIndex": 103
+    },
+    {
+      "text": "of",
+      "start": 53.538,
+      "end": 53.8,
+      "scriptIndex": 104
+    },
+    {
+      "text": "a",
+      "start": 53.875,
+      "end": 54.111,
+      "scriptIndex": 105
+    },
+    {
+      "text": "screen",
+      "start": 54.182,
+      "end": 54.516,
+      "scriptIndex": 106
+    },
+    {
+      "text": "none",
+      "start": 54.949,
+      "end": 55.242,
+      "scriptIndex": 107
+    },
+    {
+      "text": "of",
+      "start": 55.315,
+      "end": 55.584,
+      "scriptIndex": 108
+    },
+    {
+      "text": "that",
+      "start": 55.641,
+      "end": 55.951,
+      "scriptIndex": 109
+    },
+    {
+      "text": "happens",
+      "start": 56.024,
+      "end": 56.416,
+      "scriptIndex": 110
+    },
+    {
+      "text": "without",
+      "start": 56.465,
+      "end": 56.869,
+      "scriptIndex": 111
+    },
+    {
+      "text": "our",
+      "start": 56.923,
+      "end": 57.193,
+      "scriptIndex": 112
+    },
+    {
+      "text": "volunteers",
+      "start": 57.24,
+      "end": 57.657,
+      "scriptIndex": 113
+    },
+    {
+      "text": "our",
+      "start": 57.734,
+      "end": 58.017,
+      "scriptIndex": 114
+    },
+    {
+      "text": "sponsors",
+      "start": 58.062,
+      "end": 58.473,
+      "scriptIndex": 115
+    },
+    {
+      "text": "and",
+      "start": 58.553,
+      "end": 58.849,
+      "scriptIndex": 116
+    },
+    {
+      "text": "our",
+      "start": 58.912,
+      "end": 59.183,
+      "scriptIndex": 117
+    },
+    {
+      "text": "crew",
+      "start": 59.262,
+      "end": 59.565,
+      "scriptIndex": 118
+    },
+    {
+      "text": "so",
+      "start": 59.926,
+      "end": 60.172,
+      "scriptIndex": 119
+    },
+    {
+      "text": "please",
+      "start": 60.237,
+      "end": 60.635,
+      "scriptIndex": 120
+    },
+    {
+      "text": "raise",
+      "start": 60.712,
+      "end": 61.049,
+      "scriptIndex": 121
+    },
+    {
+      "text": "a",
+      "start": 61.127,
+      "end": 61.379,
+      "scriptIndex": 122
+    },
+    {
+      "text": "glass",
+      "start": 61.456,
+      "end": 61.821,
+      "scriptIndex": 123
+    },
+    {
+      "text": "with",
+      "start": 61.867,
+      "end": 62.178,
+      "scriptIndex": 124
+    },
+    {
+      "text": "me",
+      "start": 62.222,
+      "end": 62.474,
+      "scriptIndex": 125
+    },
+    {
+      "text": "to",
+      "start": 62.544,
+      "end": 62.815,
+      "scriptIndex": 126
+    },
+    {
+      "text": "everyone",
+      "start": 62.856,
+      "end": 63.271,
+      "scriptIndex": 127
+    },
+    {
+      "text": "working",
+      "start": 63.35,
+      "end": 63.71,
+      "scriptIndex": 128
+    },
+    {
+      "text": "behind",
+      "start": 63.764,
+      "end": 64.092,
+      "scriptIndex": 129
+    },
+    {
+      "text": "the",
+      "start": 64.143,
+      "end": 64.421,
+      "scriptIndex": 130
+    },
+    {
+      "text": "scenes",
+      "start": 64.462,
+      "end": 64.845,
+      "scriptIndex": 131
+    },
+    {
+      "text": "tonight",
+      "start": 64.918,
+      "end": 65.328,
+      "scriptIndex": 132
+    },
+    {
+      "text": "now",
+      "start": 65.706,
+      "end": 66.016,
+      "scriptIndex": 133
+    },
+    {
+      "text": "without",
+      "start": 66.062,
+      "end": 66.453,
+      "scriptIndex": 134
+    },
+    {
+      "text": "further",
+      "start": 66.524,
+      "end": 66.886,
+      "scriptIndex": 135
+    },
+    {
+      "text": "delay",
+      "start": 66.938,
+      "end": 67.257,
+      "scriptIndex": 136
+    },
+    {
+      "text": "let",
+      "start": 67.321,
+      "end": 67.6,
+      "scriptIndex": 137
+    },
+    {
+      "text": "me",
+      "start": 67.65,
+      "end": 67.912,
+      "scriptIndex": 138
+    },
+    {
+      "text": "introduce",
+      "start": 67.971,
+      "end": 68.384,
+      "scriptIndex": 139
+    },
+    {
+      "text": "our",
+      "start": 68.431,
+      "end": 68.739,
+      "scriptIndex": 140
+    },
+    {
+      "text": "first",
+      "start": 68.816,
+      "end": 69.124,
+      "scriptIndex": 141
+    },
+    {
+      "text": "performer",
+      "start": 69.176,
+      "end": 69.591,
+      "scriptIndex": 142
+    },
+    {
+      "text": "of",
+      "start": 69.631,
+      "end": 69.903,
       "scriptIndex": 143
     },
     {
-      "text": "evening",
-      "start": 69.777,
-      "end": 70.127,
+      "text": "the",
+      "start": 69.966,
+      "end": 70.23,
       "scriptIndex": 144
+    },
+    {
+      "text": "evening",
+      "start": 70.276,
+      "end": 70.656,
+      "scriptIndex": 145
     }
   ]
 }

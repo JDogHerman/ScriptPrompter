@@ -39,3 +39,41 @@ jobs:
         with:
           name: scorecards
           path: results/
+
+  real-audio-eval:
+    # Text-to-speech audio through the real streaming recogniser. Report-only for now: the voice
+    # adds random variation, so results move a little between runs. Gate it once real recordings exist.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/cache@v4
+        with:
+          path: models
+          key: models-${{ hashFiles('eval/get-models.sh') }}
+
+      - name: Download models (development and CI only)
+        run: eval/get-models.sh
+
+      - name: Build
+        run: dotnet build --configuration Release
+
+      - name: Render text-to-speech fixtures
+        run: dotnet run --project src/ScriptPrompter.Eval --configuration Release --no-build -- tts-synth --voice models/voice
+
+      - name: Tracking evaluation on real audio (report only)
+        run: dotnet run --project src/ScriptPrompter.Eval --configuration Release --no-build -- run --recognizer sherpa --model models/asr --fixtures fixtures-generated/tts --no-gate --out results/real-audio
+
+      - name: Scorecard to job summary
+        if: always()
+        run: cat results/real-audio/scorecard.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-audio-scorecard
+          path: results/
