@@ -18,7 +18,8 @@ Every CI run on Windows publishes a ready-to-run build as the **ScriptPrompter-w
 | Click a line | Move there; tracking carries on from that line |
 | Up / Down, mouse wheel | Back or forward one line |
 | Page Up / Page Down | Back or forward five lines |
-| Home | Back to the first line |
+| Home | Back to the first line (starts a fresh rehearsal run) |
+| Ctrl+R or Report | Rehearsal report for this run |
 | Ctrl+M | Mirror the script left to right for teleprompter glass |
 | Ctrl+Plus / Ctrl+Minus | Bigger or smaller text |
 | F11 | Full screen (Esc to leave) |
@@ -26,6 +27,8 @@ Every CI run on Windows publishes a ready-to-run build as the **ScriptPrompter-w
 | F1 or About | Version, build number and commit (the title bar shows them too) |
 
 Words already said turn grey. Stage directions in `[brackets]` or `(parentheses)`, and italic paragraphs in Word files, are shown in a different colour and are not tracked. The reading-zone arrow shows how sure it is: amber while following, blue while you are off script and it is holding your place, red when it has lost the place and is listening for the script anywhere, grey when paused. The status bar says the same in words. The view glides through each line as you read it, aiming 2 words ahead of the last word it heard so the next line is arriving as you finish this one; it stops the moment you stop. Settings are saved in `%AppData%\ScriptPrompter\settings.json` (Ctrl+] and Ctrl+[ change how far ahead it aims). See the [project plan](https://claude.ai/artifact/N4PEojpzoydYMWKM8X32cP).
+
+**Rehearsal report.** Each run (from opening a script or pressing Home) is recorded on this computer only. When you pause at the end of the script, or press Ctrl+R at any time, a report shows the total time (pauses left out), your average pace in words per minute, lines you skipped, where you ad-libbed or it lost your place and for how long, and lines you read noticeably slower or faster than your typical pace. Click an entry to go to that line; the report can be copied or saved as text.
 
 **Text & layout** in the toolbar sets the font, its weight and the side margins, and mirrors the script for a teleprompter rig: left to right for the reflection in the glass, and upside down as well if the monitor lies face up under it. Only the script area is mirrored; the toolbar and status bar stay readable.
 

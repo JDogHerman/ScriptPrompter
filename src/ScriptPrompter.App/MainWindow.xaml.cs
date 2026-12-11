@@ -93,6 +93,7 @@ public partial class MainWindow : Window
 
     private void LoadScript(string text, string name)
     {
+        _recorder = null; // the old run ends without a report
         Pause();
         var doc = ScriptParser.Parse(text);
         if (doc.Tokens.Count == 0)
@@ -110,6 +111,7 @@ public partial class MainWindow : Window
         _follower.Reset(0);
         EmptyHint.Visibility = Visibility.Collapsed;
         BuildLines();
+        ResetRehearsal();
         Scroller.ScrollToVerticalOffset(0);
         _ = CreateSessionAsync(doc);
         UpdateStatus();
@@ -385,6 +387,7 @@ public partial class MainWindow : Window
     {
         _position = update.Position;
         _state = update.State;
+        RehearsalPosition(update);
         RenderHighlights();
         UpdateStatus();
     }
@@ -474,6 +477,7 @@ public partial class MainWindow : Window
         }
         _session.IsListening = true;
         _listening = true;
+        RehearsalStarted();
         StartButton.Content = "Pause (Space)";
         LayoutButton.IsChecked = false;
         Toolbar.Visibility = Visibility.Collapsed;
@@ -496,6 +500,7 @@ public partial class MainWindow : Window
     private void Pause()
     {
         _startWhenReady = false;
+        bool wasListening = _listening;
         if (_session is not null) _session.IsListening = false;
         if (_listening) _mic?.Stop();
         _listening = false;
@@ -503,6 +508,7 @@ public partial class MainWindow : Window
         StartButton.Content = "Start (Space)";
         Toolbar.Visibility = Visibility.Visible;
         UpdateStatus();
+        if (wasListening) RehearsalPaused();
     }
 
     /// <summary>Manual move: the session (if loaded) keeps tracking from the new place.</summary>
@@ -519,6 +525,7 @@ public partial class MainWindow : Window
         if (_doc is null) return;
         _position = Math.Clamp(position, -1, _doc.Tokens.Count - 1);
         _session?.Seek(_position);
+        RehearsalSeek(_position);
         RenderHighlights();
         UpdateStatus();
     }
@@ -580,7 +587,10 @@ public partial class MainWindow : Window
                 MoveLines(-5);
                 break;
             case Key.Home:
-                SeekToPosition(-1);
+                BackToTop();
+                break;
+            case Key.R when ctrl:
+                ShowReport();
                 break;
             case Key.F1:
                 ShowAbout();
@@ -672,7 +682,14 @@ public partial class MainWindow : Window
         _settings.LastScriptPath = null;
     }
 
-    private void OnRestart(object sender, RoutedEventArgs e) => SeekToPosition(-1);
+    private void OnRestart(object sender, RoutedEventArgs e) => BackToTop();
+
+    /// <summary>Back to the first line; also starts a fresh rehearsal run.</summary>
+    private void BackToTop()
+    {
+        SeekToPosition(-1);
+        ResetRehearsal();
+    }
 
     private void OnDrop(object sender, DragEventArgs e)
     {
