@@ -21,6 +21,9 @@ public sealed class AppSettings
     /// <summary>Where the line being read sits, as a fraction of the window height from the top.</summary>
     public double ReadingZone { get; set; } = 0.33;
 
+    /// <summary>Words ahead of the last heard word that the view aims for, to cover recogniser delay.</summary>
+    public double LookAheadWords { get; set; } = 1.5;
+
     public PrompterTheme Theme { get; set; } = PrompterTheme.Dark;
 
     /// <summary>WinMM device number; -1 is the Windows default input.</summary>
