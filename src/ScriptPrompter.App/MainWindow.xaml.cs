@@ -54,6 +54,7 @@ public partial class MainWindow : Window
         HeardBox.IsChecked = _settings.ShowHeardWords;
         LoadMicrophones();
         LoadLayoutOptions();
+        LoadOutputOptions();
 
         _toolbarTimer.Tick += (_, _) =>
         {
@@ -222,6 +223,7 @@ public partial class MainWindow : Window
     {
         var (background, _, _, _) = Palette();
         Background = new SolidColorBrush(background);
+        _output?.SetBackground(background);
         double size = _settings.FontSize;
         var family = new FontFamily(PrompterLayout.ResolveFontFamily(_settings.FontFamily, InstalledFonts()));
         var weight = WeightOf(_settings.FontWeight);
@@ -619,6 +621,9 @@ public partial class MainWindow : Window
                 if (WindowStyle == WindowStyle.None) ToggleFullScreen();
                 else Pause();
                 break;
+            case Key.D when ctrl:
+                ToggleOutput();
+                break;
             case Key.O when ctrl:
                 OnOpen(this, new RoutedEventArgs());
                 break;
@@ -808,6 +813,7 @@ public partial class MainWindow : Window
     private async void OnClosing(object? sender, CancelEventArgs e)
     {
         CompositionTarget.Rendering -= OnRendering;
+        _output?.Close();
         _settings.Save();
         _mic?.Dispose();
         _mic = null;

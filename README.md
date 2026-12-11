@@ -21,6 +21,7 @@ Every CI run on Windows publishes a ready-to-run build as the **ScriptPrompter-w
 | 1, 2, 3 | When lost, jump to a numbered suggested line |
 | Home | Back to the first line (starts a fresh rehearsal run) |
 | Ctrl+R or Report | Rehearsal report for this run |
+| Ctrl+D | Second-screen output on or off |
 | Ctrl+M | Mirror the script left to right for teleprompter glass |
 | Ctrl+Plus / Ctrl+Minus | Bigger or smaller text |
 | F11 | Full screen (Esc to leave) |
@@ -42,6 +43,8 @@ Words already said turn grey. Stage directions in `[brackets]` or `(parentheses)
 Brackets or parentheses holding anything else are still stage directions, shown in the direction colour. A cue can be on its own line or inside a line.
 
 **Recovery helper.** When the arrow turns red (lost the place), up to three lines where you might be are tinted and numbered: where the words you just said match the script, and the line after the last place it was sure of. Press 1, 2 or 3, or click a line, to go there; the highlights go as soon as it is following again. Nothing scrolls by itself.
+
+**Second screen.** With a monitor under teleprompter glass plugged in, press **Second screen** (Ctrl+D): the script and reading-zone arrow appear alone, full screen, on that display, while this window keeps the toolbar and status bar. It is drawn live from the main view, so it always matches it. Under Text & layout pick which display it uses and mirror or flip it on its own (it starts mirrored left to right, for glass); the main window's mirroring is separate. Keep this window open (not minimised) while the output is showing.
 
 **Rehearsal report.** Each run (from opening a script or pressing Home) is recorded on this computer only. When you pause at the end of the script, or press Ctrl+R at any time, a report shows the total time (pauses left out), your average pace in words per minute, lines you skipped, where you ad-libbed or it lost your place and for how long, and lines you read noticeably slower or faster than your typical pace. Click an entry to go to that line; the report can be copied or saved as text.
 

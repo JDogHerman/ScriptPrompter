@@ -7,7 +7,7 @@ Offline Windows teleprompter that follows the speaker's voice. .NET 10. Plan: ht
 - Fully offline: no network calls at runtime; models ship with the installer. No cloud speech engines.
 - English only.
 - Single user: the speaker presses start and the software follows; no operator.
-- One window on the computer's own screen; audio from an input on the same computer.
+- One window on the computer's own screen; audio from an input on the same computer. The optional second-screen output (`OutputWindow`) only shows the prompter on another display attached to the same computer; all controls stay in the main window.
 - Scrolling is driven only by matched script words, never by a timer. Pauses and ad-libs must not move the pointer.
 
 ## Working in this repo

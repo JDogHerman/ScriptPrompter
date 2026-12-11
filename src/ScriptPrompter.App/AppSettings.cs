@@ -50,6 +50,14 @@ public sealed class AppSettings
 
     public bool Countdown { get; set; }
 
+    /// <summary>Display for the second-screen output (system name, e.g. \\.\DISPLAY2); null picks the first non-main display.</summary>
+    public string? OutputDisplayId { get; set; }
+
+    /// <summary>Mirror the second-screen output left to right; on by default since it usually feeds glass.</summary>
+    public bool OutputMirrorHorizontal { get; set; } = true;
+
+    public bool OutputMirrorVertical { get; set; }
+
     /// <summary>Target length of a run in seconds, for the "running long" cue; null for none.</summary>
     public double? TargetSeconds { get; set; }
 
