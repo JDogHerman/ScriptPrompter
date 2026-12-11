@@ -41,7 +41,10 @@ public static partial class ScriptImporter
         return sb.ToString();
     }
 
-    /// <summary>Strips Markdown markup (headings, emphasis, links, list markers), keeping the words.</summary>
+    /// <summary>
+    /// Strips Markdown markup (headings, links, list markers, code), keeping the words. Emphasis is kept
+    /// as delivery-mark notation: <c>**strong**</c> and <c>*em*</c> stay, <c>__x__</c> and <c>_x_</c> become them.
+    /// </summary>
     public static string FromMarkdown(string markdown)
     {
         var lines = markdown.Replace("\r\n", "\n").Split('\n').Select(line =>
@@ -49,8 +52,8 @@ public static partial class ScriptImporter
             line = Heading().Replace(line, "");
             line = ListMarker().Replace(line, "");
             line = Link().Replace(line, "$1");
-            line = line.Replace("**", "").Replace("__", "").Replace("`", "");
-            line = Emphasis().Replace(line, "$1");
+            line = line.Replace("__", "**").Replace("`", "");
+            line = Underscore().Replace(line, "*$1*");
             return line;
         });
         return string.Join('\n', lines);
@@ -65,6 +68,6 @@ public static partial class ScriptImporter
     [GeneratedRegex(@"\[([^\]]+)\]\([^)]*\)")]
     private static partial Regex Link();
 
-    [GeneratedRegex(@"(?<![\w*])[*_]([^*_]+)[*_](?![\w*])")]
-    private static partial Regex Emphasis();
+    [GeneratedRegex(@"(?<![\w*])_([^_]+)_(?![\w*])")]
+    private static partial Regex Underscore();
 }

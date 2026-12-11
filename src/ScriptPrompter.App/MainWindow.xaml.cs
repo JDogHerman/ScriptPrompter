@@ -305,7 +305,7 @@ public partial class MainWindow : Window
             block.Inlines.Clear();
             if (!line.IsSpoken)
             {
-                block.Inlines.Add(new Run(line.Text) { Foreground = directionBrush });
+                AddDirectionLine(block, line.Text, directionBrush);
                 continue;
             }
 
@@ -315,8 +315,7 @@ public partial class MainWindow : Window
             {
                 saidChars = Math.Max(saidChars, token.CharStart + token.CharLength);
             }
-            if (saidChars > 0) block.Inlines.Add(new Run(line.Text[..saidChars]) { Foreground = saidBrush });
-            if (saidChars < line.Text.Length) block.Inlines.Add(new Run(line.Text[saidChars..]) { Foreground = upcomingBrush });
+            AddMarkedLine(block, line.Text, saidChars, saidBrush, upcomingBrush, directionBrush);
         }
         _renderedPosition = _position;
     }

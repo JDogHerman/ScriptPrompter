@@ -28,6 +28,18 @@ Every CI run on Windows publishes a ready-to-run build as the **ScriptPrompter-w
 
 Words already said turn grey. Stage directions in `[brackets]` or `(parentheses)`, and italic paragraphs in Word files, are shown in a different colour and are not tracked. The reading-zone arrow shows how sure it is: amber while following, blue while you are off script and it is holding your place, red when it has lost the place and is listening for the script anywhere, grey when paused. The status bar says the same in words. The view glides through each line as you read it, aiming 2 words ahead of the last word it heard so the next line is arriving as you finish this one; it stops the moment you stop. Settings are saved in `%AppData%\ScriptPrompter\settings.json` (Ctrl+] and Ctrl+[ change how far ahead it aims). See the [project plan](https://claude.ai/artifact/N4PEojpzoydYMWKM8X32cP).
 
+**Delivery marks.** Write cues into the script and they show up as small coloured markers while you read; they are never tracked, so they cannot move your place:
+
+| Write | Shows |
+| --- | --- |
+| `[pause]`, `[beat]`, `[breathe]`, `[long pause]` | ⏸ PAUSE, ◦ BREATHE … |
+| `[slow]`, `[slow down]`, `[faster]`, `[pick up]` | ▼ SLOW, ▲ FASTER … |
+| `[smile]`, `[look up]`, `[to camera]`, `[louder]`, `[softer]` | ☺ SMILE, ↑ LOOK UP … |
+| `//`, or a lone `/` between words | ⏸ PAUSE |
+| `*word*` or `**several words**` (or bold in Markdown) | the words in bold, underlined |
+
+Brackets or parentheses holding anything else are still stage directions, shown in the direction colour. A cue can be on its own line or inside a line.
+
 **Rehearsal report.** Each run (from opening a script or pressing Home) is recorded on this computer only. When you pause at the end of the script, or press Ctrl+R at any time, a report shows the total time (pauses left out), your average pace in words per minute, lines you skipped, where you ad-libbed or it lost your place and for how long, and lines you read noticeably slower or faster than your typical pace. Click an entry to go to that line; the report can be copied or saved as text.
 
 **Pace and time cues.** The right of the status bar shows your pace in words per minute and the time left to the end of the script at that pace, measured from your last 45 seconds or so of reading (until then it estimates at 150 wpm). Set a **Target length** under Text & layout (for example `5` or `4:30`) and the same spot turns amber with "over target" when your pace says you will run long, blue when you will finish well early, and green when you are on time. It never moves the script: scrolling still follows only the words you say.
