@@ -79,10 +79,10 @@ public class TrackingSessionTests
 public class ScriptImporterTests
 {
     [Fact]
-    public void Markdown_markup_is_removed()
+    public void Markdown_markup_is_removed_and_emphasis_kept_as_delivery_marks()
     {
         var text = ScriptImporter.FromMarkdown("# Welcome\n\n- **Good** evening, _everyone_.\n1. See [our site](https://example.com)");
-        Assert.Equal("Welcome\n\nGood evening, everyone.\nSee our site", text);
+        Assert.Equal("Welcome\n\n**Good** evening, *everyone*.\nSee our site", text);
     }
 
     [Fact]
