@@ -23,6 +23,8 @@
                 <TextBlock Text="Text size" Foreground="#FFCCCCCC" VerticalAlignment="Center" Margin="16,0,6,0" />
                 <Slider x:Name="FontSlider" Width="140" Minimum="20" Maximum="140" VerticalAlignment="Center" Focusable="False"
                         ValueChanged="OnFontSizeChanged" ToolTip="Ctrl+Plus / Ctrl+Minus" />
+                <ToggleButton x:Name="LayoutButton" Content="Text &amp; layout ▾" Style="{StaticResource ToolButton}" Margin="12,0,0,0"
+                              ToolTip="Font, side margins and mirroring for teleprompter glass" />
                 <ComboBox x:Name="ThemeBox" Width="130" Margin="16,0,0,0" VerticalAlignment="Center" Focusable="False"
                           SelectionChanged="OnThemeChanged" />
                 <ComboBox x:Name="MicBox" Width="240" Margin="8,0,0,0" VerticalAlignment="Center" Focusable="False"
@@ -34,7 +36,58 @@
             </DockPanel>
         </Border>
 
-        <Grid Grid.Row="1" x:Name="PrompterArea" ClipToBounds="True">
+        <!-- Text and layout options. Outside the prompter area, so they are never mirrored. -->
+        <Popup x:Name="LayoutPopup" PlacementTarget="{Binding ElementName=LayoutButton}" Placement="Bottom" StaysOpen="True"
+               IsOpen="{Binding IsChecked, ElementName=LayoutButton}" AllowsTransparency="False">
+            <Border Background="#FF2A2A2A" BorderBrush="#FF555555" BorderThickness="1" Padding="14,10">
+                <Grid>
+                    <Grid.Resources>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="#FFCCCCCC" />
+                            <Setter Property="VerticalAlignment" Value="Center" />
+                            <Setter Property="Margin" Value="0,6,12,6" />
+                        </Style>
+                        <Style TargetType="CheckBox">
+                            <Setter Property="Foreground" Value="#FFCCCCCC" />
+                            <Setter Property="Margin" Value="0,6" />
+                            <Setter Property="Focusable" Value="False" />
+                        </Style>
+                    </Grid.Resources>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="240" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="Font" />
+                    <ComboBox x:Name="FontBox" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" VerticalAlignment="Center" Focusable="False"
+                              MaxDropDownHeight="400" SelectionChanged="OnFontChanged" />
+
+                    <TextBlock Grid.Row="1" Text="Weight" />
+                    <ComboBox x:Name="WeightBox" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" VerticalAlignment="Center" Focusable="False"
+                              SelectionChanged="OnFontChanged" />
+
+                    <TextBlock Grid.Row="2" Text="Side margins" />
+                    <Slider x:Name="MarginSlider" Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="0.3" SmallChange="0.01" LargeChange="0.05"
+                            VerticalAlignment="Center" Focusable="False" ValueChanged="OnMarginChanged" />
+                    <TextBlock x:Name="MarginText" Grid.Row="2" Grid.Column="2" Margin="10,6,0,6" MinWidth="36" />
+
+                    <CheckBox x:Name="MirrorHBox" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Click="OnMirrorChanged"
+                              Content="Mirror left to right (for teleprompter glass, Ctrl+M)" />
+                    <CheckBox x:Name="MirrorVBox" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3" Click="OnMirrorChanged"
+                              Content="Flip upside down (monitor lying face up under the glass)" />
+                </Grid>
+            </Border>
+        </Popup>
+
+        <Grid Grid.Row="1" x:Name="PrompterArea" ClipToBounds="True" RenderTransformOrigin="0.5,0.5">
             <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled"
                           CanContentScroll="False" Focusable="False" PreviewMouseWheel="OnMouseWheel">
                 <StackPanel x:Name="LinesPanel" TextOptions.TextHintingMode="Animated" TextOptions.TextFormattingMode="Ideal" />
