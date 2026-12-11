@@ -38,7 +38,7 @@ static int Help()
           scriptprompter-eval run   [--fixtures DIR] [--out DIR] [--thresholds FILE] [--no-gate] RECOGNISER
           scriptprompter-eval trace --fixture DIR RECOGNISER
           scriptprompter-eval synth [--scripts DIR] [--out DIR]
-          scriptprompter-eval tts-synth --voice DIR [--scripts DIR] [--out DIR]
+          scriptprompter-eval tts-synth --voice DIR [--scripts DIR] [--out DIR] [--only NAME]
 
         RECOGNISER is one of:
           --recognizer fake   (default) [--latency S] [--sub RATE] [--del RATE] [--ins RATE] [--seed N] [--no-partials]
@@ -114,7 +114,8 @@ static int TtsSynth(Dictionary<string, string> o)
     string outDir = o.GetValueOrDefault("out", "fixtures-generated/tts");
     using var renderer = new TtsFixtureRenderer(voice);
     int count = 0;
-    foreach (var c in SyntheticSet.Build(scriptsDir))
+    var only = o.GetValueOrDefault("only");
+    foreach (var c in SyntheticSet.Build(scriptsDir).Where(c => only is null || c.Fixture.Name == only))
     {
         var (audio, words) = renderer.Render(c.Segments, speed: (float)(c.WordsPerMinute / 150.0));
         var name = "tts-" + c.Fixture.Name;

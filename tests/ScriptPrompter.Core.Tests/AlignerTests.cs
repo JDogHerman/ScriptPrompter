@@ -146,6 +146,34 @@ public class WordAlignerTests
     }
 
     [Fact]
+    public void Resumes_after_a_pause_when_the_first_words_were_not_heard()
+    {
+        var a = new WordAligner(Doc);
+        double t = 0;
+        foreach (var w in TextNormalizer.Tokenize("good evening everyone and welcome to the annual riverside arts gala"))
+        {
+            a.Accept(w, t);
+            t += 0.3;
+        }
+        t += 6; // applause
+        // "tonight is about" were lost by the recogniser.
+        foreach (var w in TextNormalizer.Tokenize("the people"))
+        {
+            a.Accept(w, t);
+            t += 0.3;
+        }
+        Assert.Equal(IndexOf("people"), a.Position);
+    }
+
+    [Fact]
+    public void Without_a_pause_the_same_words_need_more_evidence()
+    {
+        var a = Feed("good evening everyone and welcome to the annual riverside arts gala");
+        Feed("the people", a);
+        Assert.Equal(IndexOf("gala"), a.Position);
+    }
+
+    [Fact]
     public void Silence_never_moves_the_pointer()
     {
         var a = Feed("good evening everyone");
