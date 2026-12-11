@@ -106,6 +106,8 @@ public partial class MainWindow : Window
         _doc = doc;
         _tokensByLine = doc.Tokens.ToLookup(t => t.LineIndex);
         _scriptName = name;
+        _scriptLoads++;
+        _scriptEdited = false;
         _position = -1;
         _renderedPosition = -2;
         _state = TrackingState.Waiting;
@@ -120,6 +122,7 @@ public partial class MainWindow : Window
 
     private async Task CreateSessionAsync(ScriptDocument doc)
     {
+        int load = _scriptLoads;
         var old = _session;
         _session = null;
         if (old is not null) await old.DisposeAsync();
@@ -152,13 +155,14 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (session is null || !ReferenceEquals(doc, _doc))
+        if (session is null || load != _scriptLoads)
         {
             if (session is not null) await session.DisposeAsync(); // the script changed while loading
             return;
         }
 
         _session = session;
+        if (!ReferenceEquals(doc, _doc)) _session.ReplaceScript(_doc!, _position); // edited while the model loaded
         _session.Seek(_position);
         _session.PositionChanged += (_, u) => Dispatcher.BeginInvoke(() => OnPositionChanged(u));
         _session.Heard += (_, e) =>
@@ -212,6 +216,7 @@ public partial class MainWindow : Window
                 Cursor = Cursors.Hand,
             };
             block.MouseLeftButtonUp += OnLineClicked;
+            block.MouseRightButtonUp += OnLineRightClicked;
             _lineBlocks.Add(block);
             LinesPanel.Children.Add(block);
         }
@@ -620,6 +625,12 @@ public partial class MainWindow : Window
             case Key.Escape:
                 if (WindowStyle == WindowStyle.None) ToggleFullScreen();
                 else Pause();
+                break;
+            case Key.F2:
+                EditLine(_doc is null ? 0 : _doc.LineOf(Math.Max(_position, 0)));
+                break;
+            case Key.S when ctrl:
+                SaveScript();
                 break;
             case Key.D when ctrl:
                 ToggleOutput();
