@@ -19,12 +19,15 @@
                 <ToggleButton x:Name="RemoteButton" Content="Phone remote ▾" Style="{StaticResource ToolButton}" DockPanel.Dock="Right"
                               ToolTip="Control the prompter from a phone on the same Wi-Fi" />
                 <Button x:Name="StartButton" Content="Start (Space)" Click="OnStartPause" Style="{StaticResource ToolButton}" FontWeight="SemiBold" />
-                <Button Content="Open…" Click="OnOpen" Style="{StaticResource ToolButton}" ToolTip="Open a .txt, .md or .docx script (Ctrl+O)" />
+                <Button Content="Open…" Click="OnOpen" Style="{StaticResource ToolButton}" ToolTip="Open a script: .txt, .md, Word, PDF, rich text, or a Google Docs download (Ctrl+O)" />
                 <Button Content="Paste" Click="OnPaste" Style="{StaticResource ToolButton}" ToolTip="Use the text on the clipboard as the script (Ctrl+V)" />
-                <Button Content="Back to top" Click="OnRestart" Style="{StaticResource ToolButton}" ToolTip="Go back to the first line (Home)" />
+                <Button Content="Back to top" Click="OnRestart" Style="{StaticResource ToolButton}" ToolTip="Go back to the first line and start a fresh run (Home)" />
+                <Button Content="Report" Click="OnReport" Style="{StaticResource ToolButton}" ToolTip="Rehearsal report: time, pace, skipped lines and ad-libs (Ctrl+R)" />
                 <TextBlock Text="Text size" Foreground="#FFCCCCCC" VerticalAlignment="Center" Margin="16,0,6,0" />
                 <Slider x:Name="FontSlider" Width="140" Minimum="20" Maximum="140" VerticalAlignment="Center" Focusable="False"
                         ValueChanged="OnFontSizeChanged" ToolTip="Ctrl+Plus / Ctrl+Minus" />
+                <ToggleButton x:Name="OutputButton" Content="Second screen" Click="OnOutputToggle" Style="{StaticResource ToolButton}" Margin="12,0,0,0"
+                              ToolTip="Show the script alone on another display, for teleprompter glass (Ctrl+D). Pick the display and mirroring under Text &amp; layout." />
                 <ToggleButton x:Name="LayoutButton" Content="Text &amp; layout ▾" Style="{StaticResource ToolButton}" Margin="12,0,0,0"
                               ToolTip="Font, side margins and mirroring for teleprompter glass" />
                 <ComboBox x:Name="ThemeBox" Width="130" Margin="16,0,0,0" VerticalAlignment="Center" Focusable="False"
@@ -66,6 +69,9 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
                     <TextBlock Grid.Row="0" Text="Font" />
@@ -85,6 +91,19 @@
                               Content="Mirror left to right (for teleprompter glass, Ctrl+M)" />
                     <CheckBox x:Name="MirrorVBox" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3" Click="OnMirrorChanged"
                               Content="Flip upside down (monitor lying face up under the glass)" />
+
+                    <TextBlock Grid.Row="5" Text="Target length" />
+                    <TextBox x:Name="TargetBox" Grid.Row="5" Grid.Column="1" VerticalAlignment="Center" Margin="0,6"
+                             LostKeyboardFocus="OnTargetChanged" KeyDown="OnTargetKeyDown"
+                             ToolTip="How long the whole script should take, e.g. 5 or 4:30. Blank for none. You get a gentle cue in the status bar when your pace says you will run long." />
+
+                    <TextBlock Grid.Row="6" Text="Second screen" />
+                    <ComboBox x:Name="OutputScreenBox" Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="2" VerticalAlignment="Center" Focusable="False"
+                              SelectionChanged="OnOutputScreenChanged" DropDownOpened="OnOutputScreensOpening" />
+                    <StackPanel Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal">
+                        <CheckBox x:Name="OutputMirrorHBox" Content="Mirror left to right" Click="OnOutputMirrorChanged" Margin="0,6,16,6" />
+                        <CheckBox x:Name="OutputMirrorVBox" Content="Flip upside down" Click="OnOutputMirrorChanged" />
+                    </StackPanel>
                 </Grid>
             </Border>
         </Popup>
@@ -109,6 +128,8 @@
         </Popup>
 
         <Grid Grid.Row="1" x:Name="PrompterArea" ClipToBounds="True" RenderTransformOrigin="0.5,0.5">
+            <!-- Everything the second-screen output shows; mirroring is applied outside it. -->
+            <Grid x:Name="PrompterContent">
             <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled"
                           CanContentScroll="False" Focusable="False" PreviewMouseWheel="OnMouseWheel">
                 <StackPanel x:Name="LinesPanel" TextOptions.TextHintingMode="Animated" TextOptions.TextFormattingMode="Ideal" />
@@ -121,6 +142,7 @@
 
             <TextBlock x:Name="CountdownText" FontSize="160" FontWeight="Bold" Foreground="#FFE8B33C"
                        HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" IsHitTestVisible="False" />
+            </Grid>
 
             <TextBlock x:Name="EmptyHint" Foreground="#FF888888" FontSize="24" TextAlignment="Center" TextWrapping="Wrap"
                        HorizontalAlignment="Center" VerticalAlignment="Center" Margin="40"
@@ -132,6 +154,8 @@
                 <Border DockPanel.Dock="Right" Width="120" Height="8" Background="#FF333333" VerticalAlignment="Center" ToolTip="Microphone level">
                     <Border x:Name="LevelBar" HorizontalAlignment="Left" Width="0" Background="#FF4CAF50" />
                 </Border>
+                <TextBlock x:Name="PaceText" DockPanel.Dock="Right" Foreground="#FFCCCCCC" Margin="0,0,16,0" VerticalAlignment="Center"
+                           ToolTip="Your pace and the time left at that pace. Set a target length under Text &amp; layout." />
                 <TextBlock x:Name="StatusText" Foreground="#FFCCCCCC" VerticalAlignment="Center" Text="No script loaded" />
                 <TextBlock x:Name="HeardText" Foreground="#FF888888" Margin="24,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </DockPanel>

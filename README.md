@@ -8,7 +8,7 @@ An offline Windows teleprompter that listens to you and follows along. It scroll
 
 Every CI run on Windows publishes a ready-to-run build as the **ScriptPrompter-win-x64** artifact (open the run under Actions, scroll to Artifacts). Unzip it and run `ScriptPrompter.exe`. It needs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). The speech model is inside the folder, so nothing is downloaded at runtime.
 
-1. Open a script (Ctrl+O; .txt, .md or .docx), paste one (Ctrl+V) or drop a file on the window.
+1. Open a script (Ctrl+O; .txt, .md, .docx, .pdf, .rtf or .html), paste one (Ctrl+V) or drop a file on the window.
 2. Pick your microphone in the toolbar if it isn't the Windows default.
 3. Press **Space** and start reading. The toolbar hides; move the mouse to the top to bring it back.
 
@@ -16,9 +16,13 @@ Every CI run on Windows publishes a ready-to-run build as the **ScriptPrompter-w
 | --- | --- |
 | Space | Start or pause |
 | Click a line | Move there; tracking carries on from that line |
+| Right-click a line, F2 | Edit that line (F2: the current line) without losing the place; Ctrl+S saves |
 | Up / Down, mouse wheel | Back or forward one line |
 | Page Up / Page Down | Back or forward five lines |
-| Home | Back to the first line |
+| 1, 2, 3 | When lost, jump to a numbered suggested line |
+| Home | Back to the first line (starts a fresh rehearsal run) |
+| Ctrl+R or Report | Rehearsal report for this run |
+| Ctrl+D | Second-screen output on or off |
 | Ctrl+M | Mirror the script left to right for teleprompter glass |
 | Ctrl+Plus / Ctrl+Minus | Bigger or smaller text |
 | F11 | Full screen (Esc to leave) |
@@ -27,6 +31,30 @@ Every CI run on Windows publishes a ready-to-run build as the **ScriptPrompter-w
 | F1 or About | Version, build number and commit (the title bar shows them too) |
 
 You can see past, present and future at a glance: words already said turn grey, the word just heard is marked in the accent colour with a band behind its line, and words still to come stay bright (Ctrl+H switches between word and line, word only, line only, or off). Stage directions in `[brackets]` or `(parentheses)`, and italic paragraphs in Word files, are shown in a different colour and are not tracked. The reading-zone arrow shows how sure it is: amber while following, blue while you are off script and it is holding your place, red when it has lost the place and is listening for the script anywhere, grey when paused. The status bar says the same in words. The view glides through each line as you read it, aiming 2 words ahead of the last word it heard so the next line is arriving as you finish this one; it stops the moment you stop. Settings are saved in `%AppData%\ScriptPrompter\settings.json` (Ctrl+] and Ctrl+[ change how far ahead it aims). See the [project plan](https://claude.ai/artifact/N4PEojpzoydYMWKM8X32cP).
+
+**Delivery marks.** Write cues into the script and they show up as small coloured markers while you read; they are never tracked, so they cannot move your place:
+
+| Write | Shows |
+| --- | --- |
+| `[pause]`, `[beat]`, `[breathe]`, `[long pause]` | ⏸ PAUSE, ◦ BREATHE … |
+| `[slow]`, `[slow down]`, `[faster]`, `[pick up]` | ▼ SLOW, ▲ FASTER … |
+| `[smile]`, `[look up]`, `[to camera]`, `[louder]`, `[softer]` | ☺ SMILE, ↑ LOOK UP … |
+| `//`, or a lone `/` between words | ⏸ PAUSE |
+| `*word*` or `**several words**` (or bold in Markdown) | the words in bold, underlined |
+
+Brackets or parentheses holding anything else are still stage directions, shown in the direction colour. A cue can be on its own line or inside a line.
+
+**Recovery helper.** When the arrow turns red (lost the place), up to three lines where you might be are tinted and numbered: where the words you just said match the script, and the line after the last place it was sure of. Press 1, 2 or 3, or click a line, to go there; the highlights go as soon as it is following again. Nothing scrolls by itself.
+
+**Second screen.** With a monitor under teleprompter glass plugged in, press **Second screen** (Ctrl+D): the script and reading-zone arrow appear alone, full screen, on that display, while this window keeps the toolbar and status bar. It is drawn live from the main view, so it always matches it. Under Text & layout pick which display it uses and mirror or flip it on its own (it starts mirrored left to right, for glass); the main window's mirroring is separate. Keep this window open (not minimised) while the output is showing.
+
+**Live script edits.** Right-click any line (or press F2 for the line you are on) to fix it, even while listening. Tracking carries straight on: words before the change keep their place, and if you change the line you are reading, the place stays on the last word that is still there. Shift+Enter in the box splits a line in two. Ctrl+S saves: a .txt script is saved in place; anything else is saved as a new .txt file, so a Word file is never overwritten.
+
+**Importing from Word, PDF and Google Docs.** Word (.docx), PDF, rich text (.rtf), web pages (.html) and Markdown are read on this computer, one line per paragraph. Formatting carries over as delivery marks: **bold** or underlined words become emphasis, paragraphs wholly in italics become stage directions, and a fully bold paragraph (a heading) stays plain. PDF lines wrapped by the page are joined back into paragraphs. For a Google Doc, use File > Download in Google Docs and open the downloaded file: Microsoft Word (.docx), PDF, Rich text (.rtf), or Web page (.html, zipped; open the .zip as it is). The app never connects to Google. A scanned PDF has no text in it, so it cannot be followed.
+
+**Rehearsal report.** Each run (from opening a script or pressing Home) is recorded on this computer only. When you pause at the end of the script, or press Ctrl+R at any time, a report shows the total time (pauses left out), your average pace in words per minute, lines you skipped, where you ad-libbed or it lost your place and for how long, and lines you read noticeably slower or faster than your typical pace. Click an entry to go to that line; the report can be copied or saved as text.
+
+**Pace and time cues.** The right of the status bar shows your pace in words per minute and the time left to the end of the script at that pace, measured from your last 45 seconds or so of reading (until then it estimates at 150 wpm). Set a **Target length** under Text & layout (for example `5` or `4:30`) and the same spot turns amber with "over target" when your pace says you will run long, blue when you will finish well early, and green when you are on time. It never moves the script: scrolling still follows only the words you say.
 
 **Text & layout** in the toolbar sets the font, its weight and the side margins, and mirrors the script for a teleprompter rig: left to right for the reflection in the glass, and upside down as well if the monitor lies face up under it. Only the script area is mirrored; the toolbar and status bar stay readable.
 
