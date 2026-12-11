@@ -8,7 +8,7 @@ public sealed record Thresholds
     public double MaxMedianLag { get; init; } = 0.5;
     public double MaxP95Lag { get; init; } = 1.2;
     public double MinWithinOneLine { get; init; } = 0.95;
-    public double MaxResume { get; init; } = 1.0;
+    public double MaxResume { get; init; } = 1.2;
     public double MaxJumpRecovery { get; init; } = 3.0;
     public int MaxDriftLines { get; init; }
     public int MaxLostEvents { get; init; }

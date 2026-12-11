@@ -17,7 +17,8 @@ Offline Windows teleprompter that follows the speaker's voice. .NET 10. Plan: ht
 - Synthetic fixtures are generated: edit `src/ScriptPrompter.Eval/SyntheticSet.cs` or `eval/scripts`, then run `synth`. Do not hand-edit `fixtures/synthetic`.
 - `eval/thresholds.json` `knownIssues` lists fixtures that are reported but do not fail the gate; remove an entry when it is fixed.
 - Warnings are errors (Directory.Build.props).
-- Real-audio check after aligner changes: `eval/get-models.sh`, `tts-synth --voice models/voice`, then `run --recognizer sherpa --model models/asr --fixtures fixtures-generated/tts`. Default model: NeMo FastConformer 80 ms (see docs/m1-model-comparison.md).
+- Real-audio check after aligner changes: `eval/get-models.sh`, `tts-synth --voice models/voice`, then `run --recognizer sherpa --model models/asr --fixtures fixtures-generated/tts`. Default model: NeMo FastConformer 80 ms (see docs/m1-model-comparison.md). For noise robustness also run `degrade` and the same `run` on `fixtures-generated/tts-noisy`.
+- `SherpaRecognizer` does its own endpointing for silence and long utterances; sherpa rules 1 and 3 are disabled because a reset as speech restarts drops the first words.
 - `models/`, `fixtures-generated/` and `results/` are git-ignored; never commit model files.
 - The WPF app (`src/ScriptPrompter.App`) compiles anywhere (EnableWindowsTargeting) but only runs on Windows. Keep tracking logic in Core (`Tracking/TrackingSession`) where it is unit tested; the window should only render and route input.
 - The app bundles `models/asr` at build time when it exists; it must never download at runtime.
