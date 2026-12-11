@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test-eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: dotnet build --configuration Release
+
+      - name: Unit tests
+        run: dotnet test --configuration Release --no-build
+
+      - name: Tracking evaluation (gate)
+        run: dotnet run --project src/ScriptPrompter.Eval --configuration Release --no-build -- run --out results/perfect
+
+      - name: Tracking evaluation with recogniser errors (report only)
+        run: dotnet run --project src/ScriptPrompter.Eval --configuration Release --no-build -- run --sub 0.1 --del 0.05 --ins 0.05 --no-gate --out results/noisy
+
+      - name: Scorecards to job summary
+        if: always()
+        run: |
+          for f in results/*/scorecard.md; do cat "$f" >> "$GITHUB_STEP_SUMMARY"; echo >> "$GITHUB_STEP_SUMMARY"; done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scorecards
+          path: results/
