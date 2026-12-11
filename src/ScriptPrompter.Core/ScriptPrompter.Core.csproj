@@ -7,6 +7,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The phone remote page, served by RemoteServer; bundled so nothing is fetched from the internet. -->
+    <EmbeddedResource Include="Remote\remote.html" LogicalName="ScriptPrompter.Core.Remote.remote.html" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="DocumentFormat.OpenXml" Version="3.5.1" />
     <PackageReference Include="PdfPig" Version="0.1.16" />
   </ItemGroup>
