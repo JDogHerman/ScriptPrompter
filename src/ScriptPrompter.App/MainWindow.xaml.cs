@@ -7,6 +7,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Win32;
+using ScriptPrompter.Core;
 using ScriptPrompter.Core.Alignment;
 using ScriptPrompter.Core.Script;
 using ScriptPrompter.Core.Tracking;
@@ -34,13 +35,16 @@ public partial class MainWindow : Window
     private TrackingState _state = TrackingState.Waiting;
     private bool _listening;
     private bool _startWhenReady;
-    private double _offset;
+    private readonly ScrollFollower _follower = new();
+    private static readonly BuildInfo Build = BuildInfo.FromAssembly(typeof(MainWindow).Assembly);
+    private volatile string? _modelName;
     private TimeSpan _lastFrame;
     private WindowState _stateBeforeFullScreen;
 
     public MainWindow()
     {
         InitializeComponent();
+        Title = $"ScriptPrompter {Build.Display}";
 
         FontSlider.Value = _settings.FontSize;
         ThemeBox.ItemsSource = new[] { "Dark", "Light", "High contrast" };
@@ -94,7 +98,7 @@ public partial class MainWindow : Window
         _position = -1;
         _renderedPosition = -2;
         _state = TrackingState.Waiting;
-        _offset = 0;
+        _follower.Reset(0);
         EmptyHint.Visibility = Visibility.Collapsed;
         BuildLines();
         Scroller.ScrollToVerticalOffset(0);
@@ -120,6 +124,7 @@ public partial class MainWindow : Window
         _sessionLoading = Task.Run(() =>
         {
             var recognizer = new SherpaRecognizer(new SherpaModelOptions { ModelDirectory = modelDir, NumThreads = 2 });
+            _modelName = recognizer.ModelName;
             return (TrackingSession?)new TrackingSession(doc, recognizer);
         });
 
@@ -155,6 +160,23 @@ public partial class MainWindow : Window
             _startWhenReady = false;
             StartListening();
         }
+    }
+
+    private void OnAbout(object sender, RoutedEventArgs e) => ShowAbout();
+
+    /// <summary>Version, build and model details; the text can be copied with Ctrl+C.</summary>
+    private void ShowAbout()
+    {
+        var lines = new List<string>
+        {
+            $"ScriptPrompter {Build.Display}",
+        };
+        if (Build.BuildDate is not null) lines.Add($"Built {Build.BuildDate}");
+        lines.Add($"Speech model: {_modelName ?? "not loaded yet"}");
+        lines.Add($".NET {Environment.Version}");
+        lines.Add("");
+        lines.Add("Runs fully offline. Nothing you say leaves this computer.");
+        MessageBox.Show(this, string.Join("\n", lines), "About ScriptPrompter", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     // ---------------------------------------------------------------- rendering the script
@@ -266,7 +288,7 @@ public partial class MainWindow : Window
         ZoneArrow.Visibility = side > 30 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    /// <summary>Eases the scroll offset toward the line being read, every frame.</summary>
+    /// <summary>Glides the scroll offset toward the reading position, every frame.</summary>
     private void OnRendering(object? sender, EventArgs e)
     {
         if (_doc is null || _lineBlocks.Count == 0 || e is not RenderingEventArgs args) return;
@@ -275,34 +297,44 @@ public partial class MainWindow : Window
         if (dt <= 0) return;
 
         double target = TargetOffset();
-        double distance = target - _offset;
-        if (Math.Abs(distance) < 0.3) return;
-        double tau = Math.Abs(distance) > PrompterArea.ActualHeight ? 0.08 : 0.2; // long jumps move faster
-        _offset += distance * (1 - Math.Exp(-dt / tau));
-        Scroller.ScrollToVerticalOffset(Math.Max(0, _offset));
+        if (Math.Abs(target - _follower.Offset) < 0.05 && _follower.Velocity == 0) return;
+        double offset = _follower.Step(target, dt, jumpDistance: PrompterArea.ActualHeight);
+        Scroller.ScrollToVerticalOffset(Math.Max(0, offset));
     }
 
     /// <summary>
-    /// Scroll offset that puts the row being read on the reading-zone marker. Inside a line that
-    /// wraps onto several rows, progress through its words moves the view row by row.
+    /// Scroll offset for the current word: the line being read sits on the reading-zone marker
+    /// and the view moves smoothly toward the next spoken line as its words are said.
     /// </summary>
     private double TargetOffset()
     {
         int tokenIndex = Math.Max(_position, 0);
         int lineIndex = _doc!.LineOf(tokenIndex);
-        var block = _lineBlocks[lineIndex];
-        if (!block.IsLoaded || block.ActualHeight <= 0) return _offset;
+        double? start = ReadingPosition(lineIndex);
+        if (start is null) return _follower.Offset;
 
+        // The next line with words to track; stage directions in between are glided past.
+        int next = lineIndex + 1;
+        while (next < _doc.Lines.Count && !_tokensByLine[next].Any()) next++;
+        double nextStart = next < _doc.Lines.Count
+            ? ReadingPosition(next) ?? start.Value
+            : start.Value + _lineBlocks[lineIndex].ActualHeight;
+
+        var lineTokens = _tokensByLine[lineIndex];
+        int said = _position < 0 ? 0 : lineTokens.Count(t => t.Index <= _position);
+        // LinesPanel's top margin equals the zone height, so scrolling by a row's centre
+        // (measured inside the panel) puts that centre level with the marker.
+        return ScrollFollower.LineTarget(start.Value, nextStart, said, lineTokens.Count(), _settings.LookAheadWords);
+    }
+
+    /// <summary>Centre of a line's first row, inside the lines panel; null before layout.</summary>
+    private double? ReadingPosition(int lineIndex)
+    {
+        var block = _lineBlocks[lineIndex];
+        if (!block.IsLoaded || block.ActualHeight <= 0) return null;
         double top = block.TranslatePoint(new Point(0, 0), LinesPanel).Y;
         double row = block.LineHeight > 0 ? block.LineHeight : block.FontSize * 1.3;
-        var lineTokens = _tokensByLine[lineIndex].ToList();
-        double fraction = _position < 0 || lineTokens.Count == 0
-            ? 0
-            : (double)(lineTokens.Count(t => t.Index <= _position) - 1) / Math.Max(1, lineTokens.Count - 1);
-        double rowCenter = top + Math.Max(0, block.ActualHeight - row) * fraction + row / 2;
-        // LinesPanel's top margin equals the zone height, so scrolling by the row's centre
-        // (measured inside the panel) puts that centre level with the marker.
-        return rowCenter;
+        return top + row / 2;
     }
 
     // ---------------------------------------------------------------- tracking
@@ -506,6 +538,9 @@ public partial class MainWindow : Window
                 break;
             case Key.Home:
                 SeekToPosition(-1);
+                break;
+            case Key.F1:
+                ShowAbout();
                 break;
             case Key.F11:
                 ToggleFullScreen();
