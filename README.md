@@ -2,7 +2,7 @@
 
 An offline Windows teleprompter that listens to you and follows along. It scrolls as you speak, stops when you pause or ad-lib, and picks up again when you get back to the script.
 
-**Status: M2, first usable app.** A single-window WPF prompter listens to the microphone and keeps the line being read on the reading-zone marker. It runs fully offline. Tracking tests and model comparison: [docs/m1-model-comparison.md](docs/m1-model-comparison.md).
+**Status: M3, robustness.** A single-window WPF prompter listens to the microphone and keeps the line being read on the reading-zone marker. Tracking is tested on clean and noisy audio (crowd babble, pink noise, reverb). It runs fully offline. Tracking tests and model comparison: [docs/m1-model-comparison.md](docs/m1-model-comparison.md).
 
 ## Using the app
 
@@ -22,7 +22,7 @@ Every CI run on Windows publishes a ready-to-run build as the **ScriptPrompter-w
 | Ctrl+Plus / Ctrl+Minus | Bigger or smaller text |
 | F11 | Full screen (Esc to leave) |
 
-Words already said turn grey. Stage directions in `[brackets]` or `(parentheses)`, and italic paragraphs in Word files, are shown in a different colour and are not tracked. The status bar shows whether it is following, holding your place while you are off script, or searching. Settings are saved in `%AppData%\ScriptPrompter\settings.json`. See the [project plan](https://claude.ai/artifact/N4PEojpzoydYMWKM8X32cP).
+Words already said turn grey. Stage directions in `[brackets]` or `(parentheses)`, and italic paragraphs in Word files, are shown in a different colour and are not tracked. The reading-zone arrow shows how sure it is: amber while following, blue while you are off script and it is holding your place, red when it has lost the place and is listening for the script anywhere, grey when paused. The status bar says the same in words. Settings are saved in `%AppData%\ScriptPrompter\settings.json`. See the [project plan](https://claude.ai/artifact/N4PEojpzoydYMWKM8X32cP).
 
 ## Layout
 
@@ -70,6 +70,10 @@ dotnet run --project src/ScriptPrompter.Eval -- synth
 eval/get-models.sh            # or eval\get-models.ps1 on Windows
 dotnet run --project src/ScriptPrompter.Eval -- tts-synth --voice models/voice
 dotnet run --project src/ScriptPrompter.Eval -- run --recognizer sherpa --model models/asr --fixtures fixtures-generated/tts
+
+# Noisy copies of those fixtures (pink noise, crowd babble, babble plus reverb), then the same run
+dotnet run --project src/ScriptPrompter.Eval -- degrade
+dotnet run --project src/ScriptPrompter.Eval -- run --recognizer sherpa --model models/asr --fixtures fixtures-generated/tts-noisy
 ```
 
 Scorecards are written to `results/` as CSV and Markdown. CI runs the fake-recogniser gate and, in a second job, the real-audio evaluation (report-only for now, because the text-to-speech voice varies a little between runs), and posts the scorecards to the job summary.

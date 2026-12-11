@@ -34,6 +34,11 @@ public sealed class SherpaRecognizer : IRecognizer
     private readonly OnlineStream _stream;
     private long _samplesFed;
     private double _segmentStart;
+    private double _textStart;
+    private double _lastLoud;
+    private readonly float _maxUtterance;
+    private const double QuietLevel = 0.01;
+    private const double IdleResetSeconds = 20;
     private string _lastText = "";
 
     public SherpaRecognizer(SherpaModelOptions options)
@@ -57,9 +62,13 @@ public sealed class SherpaRecognizer : IRecognizer
         config.ModelConfig.Debug = 0;
         config.DecodingMethod = "greedy_search";
         config.EnableEndpoint = 1;
-        config.Rule1MinTrailingSilence = 2.4f;
+        // No endpoint on silence alone: a reset that lands as speech starts loses the first words.
+        config.Rule1MinTrailingSilence = 600f;
         config.Rule2MinTrailingSilence = options.EndpointSilence;
-        config.Rule3MinUtteranceLength = options.MaxUtterance;
+        // Long utterances are cut here, from when words start, not by sherpa's rule 3, which counts
+        // silence too and can fire just as the speaker starts again.
+        config.Rule3MinUtteranceLength = 600f;
+        _maxUtterance = options.MaxUtterance;
 
         var dir = new DirectoryInfo(Path.TrimEndingDirectorySeparator(options.ModelDirectory));
         ModelName = (dir.ResolveLinkTarget(returnFinalTarget: true)?.Name ?? dir.Name)
@@ -78,6 +87,9 @@ public sealed class SherpaRecognizer : IRecognizer
 
     public void AcceptSamples(ReadOnlySpan<float> samples)
     {
+        double energy = 0;
+        foreach (var x in samples) energy += x * x;
+        if (samples.Length > 0 && Math.Sqrt(energy / samples.Length) > QuietLevel) _lastLoud = AudioTime + (double)samples.Length / WavFile.SpeechSampleRate;
         _stream.AcceptWaveform(WavFile.SpeechSampleRate, samples.ToArray());
         _samplesFed += samples.Length;
         DecodeAvailable();
@@ -98,9 +110,24 @@ public sealed class SherpaRecognizer : IRecognizer
         while (_recognizer.IsReady(_stream)) _recognizer.Decode(_stream);
 
         var result = _recognizer.GetResult(_stream);
-        if (result.Text != _lastText) Emit(result, isFinal: false);
+        if (result.Text != _lastText)
+        {
+            if (_lastText.Length == 0) _textStart = AudioTime;
+            Emit(result, isFinal: false);
+        }
 
-        if (_recognizer.IsEndpoint(_stream))
+        bool hasText = result.Text.Trim().Length > 0;
+        bool tooLong = hasText && AudioTime - _textStart > _maxUtterance;
+        if (!hasText && AudioTime - _segmentStart > IdleResetSeconds && AudioTime - _lastLoud > 1.0)
+        {
+            // Long silence: start a fresh stream while it is quiet, so timestamps and buffers stay small.
+            _recognizer.Reset(_stream);
+            _segmentStart = AudioTime;
+            _lastText = "";
+            return;
+        }
+
+        if (tooLong || _recognizer.IsEndpoint(_stream))
         {
             Emit(result, isFinal: true);
             _recognizer.Reset(_stream);

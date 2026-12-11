@@ -20,6 +20,7 @@ try
         "synth" => Synth(options),
         "trace" => Trace(options),
         "tts-synth" => TtsSynth(options),
+        "degrade" => Degrade(options),
         _ => Help(),
     };
 }
@@ -39,6 +40,7 @@ static int Help()
           scriptprompter-eval trace --fixture DIR RECOGNISER
           scriptprompter-eval synth [--scripts DIR] [--out DIR]
           scriptprompter-eval tts-synth --voice DIR [--scripts DIR] [--out DIR] [--only NAME]
+          scriptprompter-eval degrade   [--in DIR] [--out DIR] [--conditions pink:10,babble:10,babble:5+reverb:0.6]
 
         RECOGNISER is one of:
           --recognizer fake   (default) [--latency S] [--sub RATE] [--del RATE] [--ins RATE] [--seed N] [--no-partials]
@@ -50,6 +52,7 @@ static int Help()
         trace      Prints the pointer after every recogniser event for one fixture.
         synth      Regenerates the synthetic fixtures (timings only) from eval/scripts.
         tts-synth  Renders the same synthetic set as audio with an offline text-to-speech voice.
+        degrade    Copies audio fixtures with background noise (pink, crowd babble) and reverb added.
         """);
     return 0;
 }
@@ -135,6 +138,70 @@ static int TtsSynth(Dictionary<string, string> o)
         count++;
     }
     Console.WriteLine($"Wrote {count} text-to-speech fixtures to {outDir}");
+    return 0;
+}
+
+static int Degrade(Dictionary<string, string> o)
+{
+    string inDir = o.GetValueOrDefault("in", "fixtures-generated/tts");
+    string outDir = o.GetValueOrDefault("out", "fixtures-generated/tts-noisy");
+    var conditions = o.GetValueOrDefault("conditions", "pink:10,babble:10,babble:5+reverb:0.6")
+        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    var fixtures = Fixture.LoadAll(inDir).Where(f => f.Audio is not null).ToList();
+    if (fixtures.Count < 2) throw new ArgumentException($"Need at least two audio fixtures under {inDir} (babble is made from the others)");
+    var audio = fixtures.ToDictionary(f => f.Name, f => WavFile.ReadMono16k(Path.Combine(f.Folder, f.Audio!)));
+    int seed = 1;
+
+    foreach (var f in fixtures)
+    {
+        // Babble comes from fixtures of other scripts, so it holds real words that are not this script's.
+        var others = fixtures.Where(x => x.Script != f.Script || File.ReadAllText(Path.Combine(x.Folder, x.Script)) != File.ReadAllText(Path.Combine(f.Folder, f.Script)))
+            .SelectMany(x => audio[x.Name]).ToArray();
+
+        foreach (var condition in conditions)
+        {
+            var clean = audio[f.Name];
+            float[] result = clean;
+            var tags = new List<string>();
+            foreach (var part in condition.Split('+'))
+            {
+                var kv = part.Split(':');
+                double value = double.Parse(kv.ElementAtOrDefault(1) ?? "10", CultureInfo.InvariantCulture);
+                switch (kv[0])
+                {
+                    case "pink":
+                        result = AudioDegrader.MixAtSnr(result, AudioDegrader.PinkNoise(result.Length, seed++), value);
+                        tags.Add($"pink{value:0}");
+                        break;
+                    case "babble":
+                        result = AudioDegrader.MixAtSnr(result, AudioDegrader.Babble(others, result.Length, voices: 4, seed++), value);
+                        tags.Add($"babble{value:0}");
+                        break;
+                    case "reverb":
+                        result = AudioDegrader.Reverb(result, value, wet: 0.35, seed++);
+                        tags.Add($"reverb{value * 10:0}");
+                        break;
+                    default:
+                        throw new ArgumentException($"Unknown condition '{kv[0]}' (use pink:SNR, babble:SNR, reverb:RT60)");
+                }
+            }
+
+            var suffix = string.Join('-', tags);
+            var name = $"{f.Name}-{suffix}";
+            var copy = new Fixture
+            {
+                Name = name,
+                Description = $"{f.Description} Degraded: {condition.Replace("+", ", ")} (SNR in dB, RT60 in seconds).",
+                Tags = [.. f.Tags, "noisy", .. tags],
+                Audio = "audio.wav",
+                Words = f.Words,
+            };
+            var folder = Path.Combine(outDir, name);
+            copy.Save(folder, File.ReadAllText(Path.Combine(f.Folder, f.Script)));
+            WavFile.WriteMono16(Path.Combine(folder, "audio.wav"), result, WavFile.SpeechSampleRate);
+        }
+        Console.WriteLine($"{f.Name}: {conditions.Length} degraded copies");
+    }
     return 0;
 }
 

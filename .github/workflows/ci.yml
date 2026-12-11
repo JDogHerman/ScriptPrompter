@@ -68,9 +68,15 @@ jobs:
       - name: Tracking evaluation on real audio (report only)
         run: dotnet run --project src/ScriptPrompter.Eval --configuration Release --no-build -- run --recognizer sherpa --model models/asr --fixtures fixtures-generated/tts --no-gate --out results/real-audio
 
+      - name: Tracking evaluation on noisy real audio (report only)
+        run: |
+          dotnet run --project src/ScriptPrompter.Eval --configuration Release --no-build -- degrade --conditions babble:10,babble:5+reverb:0.6
+          dotnet run --project src/ScriptPrompter.Eval --configuration Release --no-build -- run --recognizer sherpa --model models/asr --fixtures fixtures-generated/tts-noisy --no-gate --out results/real-audio-noisy
+
       - name: Scorecard to job summary
         if: always()
-        run: cat results/real-audio/scorecard.md >> "$GITHUB_STEP_SUMMARY" || true
+        run: |
+          for f in results/*/scorecard.md; do cat "$f" >> "$GITHUB_STEP_SUMMARY"; echo >> "$GITHUB_STEP_SUMMARY"; done
 
       - uses: actions/upload-artifact@v4
         if: always()

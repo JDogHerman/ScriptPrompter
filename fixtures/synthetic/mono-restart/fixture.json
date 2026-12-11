@@ -1,0 +1,1202 @@
+{
+  "name": "mono-restart",
+  "description": "Gets six lines in, then starts again from the top. Synthetic: generated timings, no audio.",
+  "tags": [
+    "synthetic",
+    "jump-back"
+  ],
+  "script": "script.txt",
+  "words": [
+    {
+      "text": "you",
+      "start": 1,
+      "end": 1.313,
+      "scriptIndex": 0
+    },
+    {
+      "text": "think",
+      "start": 1.384,
+      "end": 1.718,
+      "scriptIndex": 1
+    },
+    {
+      "text": "i",
+      "start": 1.784,
+      "end": 2.039,
+      "scriptIndex": 2
+    },
+    {
+      "text": "dont",
+      "start": 2.099,
+      "end": 2.445,
+      "scriptIndex": 3
+    },
+    {
+      "text": "remember",
+      "start": 2.52,
+      "end": 2.965,
+      "scriptIndex": 4
+    },
+    {
+      "text": "i",
+      "start": 3.035,
+      "end": 3.27,
+      "scriptIndex": 5
+    },
+    {
+      "text": "remember",
+      "start": 3.317,
+      "end": 3.721,
+      "scriptIndex": 6
+    },
+    {
+      "text": "everything",
+      "start": 3.794,
+      "end": 4.269,
+      "scriptIndex": 7
+    },
+    {
+      "text": "the",
+      "start": 4.667,
+      "end": 4.931,
+      "scriptIndex": 8
+    },
+    {
+      "text": "kitchen",
+      "start": 4.974,
+      "end": 5.365,
+      "scriptIndex": 9
+    },
+    {
+      "text": "with",
+      "start": 5.407,
+      "end": 5.738,
+      "scriptIndex": 10
+    },
+    {
+      "text": "the",
+      "start": 5.786,
+      "end": 6.061,
+      "scriptIndex": 11
+    },
+    {
+      "text": "yellow",
+      "start": 6.126,
+      "end": 6.459,
+      "scriptIndex": 12
+    },
+    {
+      "text": "curtains",
+      "start": 6.51,
+      "end": 6.937,
+      "scriptIndex": 13
+    },
+    {
+      "text": "the",
+      "start": 6.993,
+      "end": 7.306,
+      "scriptIndex": 14
+    },
+    {
+      "text": "clock",
+      "start": 7.363,
+      "end": 7.719,
+      "scriptIndex": 15
+    },
+    {
+      "text": "that",
+      "start": 7.785,
+      "end": 8.132,
+      "scriptIndex": 16
+    },
+    {
+      "text": "ran",
+      "start": 8.205,
+      "end": 8.481,
+      "scriptIndex": 17
+    },
+    {
+      "text": "five",
+      "start": 8.521,
+      "end": 8.834,
+      "scriptIndex": 18
+    },
+    {
+      "text": "minutes",
+      "start": 8.886,
+      "end": 9.262,
+      "scriptIndex": 19
+    },
+    {
+      "text": "fast",
+      "start": 9.331,
+      "end": 9.63,
+      "scriptIndex": 20
+    },
+    {
+      "text": "because",
+      "start": 10.099,
+      "end": 10.473,
+      "scriptIndex": 21
+    },
+    {
+      "text": "your",
+      "start": 10.539,
+      "end": 10.862,
+      "scriptIndex": 22
+    },
+    {
+      "text": "father",
+      "start": 10.937,
+      "end": 11.276,
+      "scriptIndex": 23
+    },
+    {
+      "text": "said",
+      "start": 11.344,
+      "end": 11.687,
+      "scriptIndex": 24
+    },
+    {
+      "text": "it",
+      "start": 11.764,
+      "end": 12.056,
+      "scriptIndex": 25
+    },
+    {
+      "text": "made",
+      "start": 12.098,
+      "end": 12.385,
+      "scriptIndex": 26
+    },
+    {
+      "text": "him",
+      "start": 12.43,
+      "end": 12.725,
+      "scriptIndex": 27
+    },
+    {
+      "text": "early",
+      "start": 12.773,
+      "end": 13.081,
+      "scriptIndex": 28
+    },
+    {
+      "text": "for",
+      "start": 13.147,
+      "end": 13.423,
+      "scriptIndex": 29
+    },
+    {
+      "text": "work",
+      "start": 13.474,
+      "end": 13.789,
+      "scriptIndex": 30
+    },
+    {
+      "text": "and",
+      "start": 13.83,
+      "end": 14.113,
+      "scriptIndex": 31
+    },
+    {
+      "text": "it",
+      "start": 14.176,
+      "end": 14.445,
+      "scriptIndex": 32
+    },
+    {
+      "text": "never",
+      "start": 14.502,
+      "end": 14.809,
+      "scriptIndex": 33
+    },
+    {
+      "text": "did",
+      "start": 14.867,
+      "end": 15.132,
+      "scriptIndex": 34
+    },
+    {
+      "text": "i",
+      "start": 15.54,
+      "end": 15.794,
+      "scriptIndex": 35
+    },
+    {
+      "text": "remember",
+      "start": 15.867,
+      "end": 16.305,
+      "scriptIndex": 36
+    },
+    {
+      "text": "the",
+      "start": 16.38,
+      "end": 16.658,
+      "scriptIndex": 37
+    },
+    {
+      "text": "winter",
+      "start": 16.733,
+      "end": 17.132,
+      "scriptIndex": 38
+    },
+    {
+      "text": "the",
+      "start": 17.191,
+      "end": 17.478,
+      "scriptIndex": 39
+    },
+    {
+      "text": "pipes",
+      "start": 17.538,
+      "end": 17.892,
+      "scriptIndex": 40
+    },
+    {
+      "text": "froze",
+      "start": 17.969,
+      "end": 18.308,
+      "scriptIndex": 41
+    },
+    {
+      "text": "and",
+      "start": 18.38,
+      "end": 18.677,
+      "scriptIndex": 42
+    },
+    {
+      "text": "we",
+      "start": 18.756,
+      "end": 19.033,
+      "scriptIndex": 43
+    },
+    {
+      "text": "boiled",
+      "start": 19.1,
+      "end": 19.486,
+      "scriptIndex": 44
+    },
+    {
+      "text": "snow",
+      "start": 19.543,
+      "end": 19.869,
+      "scriptIndex": 45
+    },
+    {
+      "text": "on",
+      "start": 19.914,
+      "end": 20.178,
+      "scriptIndex": 46
+    },
+    {
+      "text": "the",
+      "start": 20.249,
+      "end": 20.559,
+      "scriptIndex": 47
+    },
+    {
+      "text": "stove",
+      "start": 20.624,
+      "end": 20.981,
+      "scriptIndex": 48
+    },
+    {
+      "text": "and",
+      "start": 21.304,
+      "end": 21.617,
+      "scriptIndex": 49
+    },
+    {
+      "text": "you",
+      "start": 21.686,
+      "end": 21.987,
+      "scriptIndex": 50
+    },
+    {
+      "text": "said",
+      "start": 22.054,
+      "end": 22.352,
+      "scriptIndex": 51
+    },
+    {
+      "text": "it",
+      "start": 22.401,
+      "end": 22.654,
+      "scriptIndex": 52
+    },
+    {
+      "text": "tasted",
+      "start": 22.704,
+      "end": 23.05,
+      "scriptIndex": 53
+    },
+    {
+      "text": "better",
+      "start": 23.102,
+      "end": 23.453,
+      "scriptIndex": 54
+    },
+    {
+      "text": "than",
+      "start": 23.495,
+      "end": 23.791,
+      "scriptIndex": 55
+    },
+    {
+      "text": "tap",
+      "start": 23.863,
+      "end": 24.172,
+      "scriptIndex": 56
+    },
+    {
+      "text": "water",
+      "start": 24.243,
+      "end": 24.555,
+      "scriptIndex": 57
+    },
+    {
+      "text": "it",
+      "start": 24.63,
+      "end": 24.913,
+      "scriptIndex": 58
+    },
+    {
+      "text": "didnt",
+      "start": 24.99,
+      "end": 25.327,
+      "scriptIndex": 59
+    },
+    {
+      "text": "but",
+      "start": 25.745,
+      "end": 26.021,
+      "scriptIndex": 60
+    },
+    {
+      "text": "i",
+      "start": 26.095,
+      "end": 26.318,
+      "scriptIndex": 61
+    },
+    {
+      "text": "let",
+      "start": 26.381,
+      "end": 26.667,
+      "scriptIndex": 62
+    },
+    {
+      "text": "you",
+      "start": 26.709,
+      "end": 26.976,
+      "scriptIndex": 63
+    },
+    {
+      "text": "believe",
+      "start": 27.041,
+      "end": 27.4,
+      "scriptIndex": 64
+    },
+    {
+      "text": "it",
+      "start": 27.475,
+      "end": 27.731,
+      "scriptIndex": 65
+    },
+    {
+      "text": "because",
+      "start": 27.793,
+      "end": 28.203,
+      "scriptIndex": 66
+    },
+    {
+      "text": "you",
+      "start": 28.245,
+      "end": 28.524,
+      "scriptIndex": 67
+    },
+    {
+      "text": "were",
+      "start": 28.574,
+      "end": 28.895,
+      "scriptIndex": 68
+    },
+    {
+      "text": "seven",
+      "start": 28.949,
+      "end": 29.304,
+      "scriptIndex": 69
+    },
+    {
+      "text": "and",
+      "start": 29.361,
+      "end": 29.647,
+      "scriptIndex": 70
+    },
+    {
+      "text": "you",
+      "start": 29.706,
+      "end": 29.991,
+      "scriptIndex": 71
+    },
+    {
+      "text": "were",
+      "start": 30.05,
+      "end": 30.354,
+      "scriptIndex": 72
+    },
+    {
+      "text": "so",
+      "start": 30.42,
+      "end": 30.714,
+      "scriptIndex": 73
+    },
+    {
+      "text": "proud",
+      "start": 30.783,
+      "end": 31.142,
+      "scriptIndex": 74
+    },
+    {
+      "text": "no",
+      "start": 31.497,
+      "end": 31.778
+    },
+    {
+      "text": "let",
+      "start": 31.838,
+      "end": 32.158
+    },
+    {
+      "text": "me",
+      "start": 32.214,
+      "end": 32.499
+    },
+    {
+      "text": "start",
+      "start": 32.545,
+      "end": 32.896
+    },
+    {
+      "text": "that",
+      "start": 32.969,
+      "end": 33.265
+    },
+    {
+      "text": "again",
+      "start": 33.313,
+      "end": 33.664
+    },
+    {
+      "text": "from",
+      "start": 33.712,
+      "end": 34.006
+    },
+    {
+      "text": "the",
+      "start": 34.083,
+      "end": 34.361
+    },
+    {
+      "text": "top",
+      "start": 34.44,
+      "end": 34.746
+    },
+    {
+      "text": "you",
+      "start": 36.519,
+      "end": 36.816,
+      "scriptIndex": 0
+    },
+    {
+      "text": "think",
+      "start": 36.865,
+      "end": 37.21,
+      "scriptIndex": 1
+    },
+    {
+      "text": "i",
+      "start": 37.279,
+      "end": 37.544,
+      "scriptIndex": 2
+    },
+    {
+      "text": "dont",
+      "start": 37.599,
+      "end": 37.931,
+      "scriptIndex": 3
+    },
+    {
+      "text": "remember",
+      "start": 37.989,
+      "end": 38.41,
+      "scriptIndex": 4
+    },
+    {
+      "text": "i",
+      "start": 38.46,
+      "end": 38.716,
+      "scriptIndex": 5
+    },
+    {
+      "text": "remember",
+      "start": 38.759,
+      "end": 39.159,
+      "scriptIndex": 6
+    },
+    {
+      "text": "everything",
+      "start": 39.233,
+      "end": 39.663,
+      "scriptIndex": 7
+    },
+    {
+      "text": "the",
+      "start": 40.06,
+      "end": 40.326,
+      "scriptIndex": 8
+    },
+    {
+      "text": "kitchen",
+      "start": 40.398,
+      "end": 40.797,
+      "scriptIndex": 9
+    },
+    {
+      "text": "with",
+      "start": 40.855,
+      "end": 41.146,
+      "scriptIndex": 10
+    },
+    {
+      "text": "the",
+      "start": 41.223,
+      "end": 41.517,
+      "scriptIndex": 11
+    },
+    {
+      "text": "yellow",
+      "start": 41.579,
+      "end": 41.922,
+      "scriptIndex": 12
+    },
+    {
+      "text": "curtains",
+      "start": 41.991,
+      "end": 42.386,
+      "scriptIndex": 13
+    },
+    {
+      "text": "the",
+      "start": 42.435,
+      "end": 42.729,
+      "scriptIndex": 14
+    },
+    {
+      "text": "clock",
+      "start": 42.772,
+      "end": 43.123,
+      "scriptIndex": 15
+    },
+    {
+      "text": "that",
+      "start": 43.173,
+      "end": 43.513,
+      "scriptIndex": 16
+    },
+    {
+      "text": "ran",
+      "start": 43.56,
+      "end": 43.866,
+      "scriptIndex": 17
+    },
+    {
+      "text": "five",
+      "start": 43.931,
+      "end": 44.216,
+      "scriptIndex": 18
+    },
+    {
+      "text": "minutes",
+      "start": 44.279,
+      "end": 44.674,
+      "scriptIndex": 19
+    },
+    {
+      "text": "fast",
+      "start": 44.741,
+      "end": 45.049,
+      "scriptIndex": 20
+    },
+    {
+      "text": "because",
+      "start": 45.42,
+      "end": 45.776,
+      "scriptIndex": 21
+    },
+    {
+      "text": "your",
+      "start": 45.821,
+      "end": 46.158,
+      "scriptIndex": 22
+    },
+    {
+      "text": "father",
+      "start": 46.231,
+      "end": 46.56,
+      "scriptIndex": 23
+    },
+    {
+      "text": "said",
+      "start": 46.618,
+      "end": 46.927,
+      "scriptIndex": 24
+    },
+    {
+      "text": "it",
+      "start": 46.976,
+      "end": 47.226,
+      "scriptIndex": 25
+    },
+    {
+      "text": "made",
+      "start": 47.27,
+      "end": 47.578,
+      "scriptIndex": 26
+    },
+    {
+      "text": "him",
+      "start": 47.638,
+      "end": 47.918,
+      "scriptIndex": 27
+    },
+    {
+      "text": "early",
+      "start": 47.959,
+      "end": 48.279,
+      "scriptIndex": 28
+    },
+    {
+      "text": "for",
+      "start": 48.347,
+      "end": 48.648,
+      "scriptIndex": 29
+    },
+    {
+      "text": "work",
+      "start": 48.706,
+      "end": 49.005,
+      "scriptIndex": 30
+    },
+    {
+      "text": "and",
+      "start": 49.047,
+      "end": 49.321,
+      "scriptIndex": 31
+    },
+    {
+      "text": "it",
+      "start": 49.365,
+      "end": 49.649,
+      "scriptIndex": 32
+    },
+    {
+      "text": "never",
+      "start": 49.708,
+      "end": 50.06,
+      "scriptIndex": 33
+    },
+    {
+      "text": "did",
+      "start": 50.117,
+      "end": 50.384,
+      "scriptIndex": 34
+    },
+    {
+      "text": "i",
+      "start": 50.765,
+      "end": 50.995,
+      "scriptIndex": 35
+    },
+    {
+      "text": "remember",
+      "start": 51.074,
+      "end": 51.451,
+      "scriptIndex": 36
+    },
+    {
+      "text": "the",
+      "start": 51.514,
+      "end": 51.807,
+      "scriptIndex": 37
+    },
+    {
+      "text": "winter",
+      "start": 51.865,
+      "end": 52.223,
+      "scriptIndex": 38
+    },
+    {
+      "text": "the",
+      "start": 52.278,
+      "end": 52.595,
+      "scriptIndex": 39
+    },
+    {
+      "text": "pipes",
+      "start": 52.645,
+      "end": 53.003,
+      "scriptIndex": 40
+    },
+    {
+      "text": "froze",
+      "start": 53.049,
+      "end": 53.413,
+      "scriptIndex": 41
+    },
+    {
+      "text": "and",
+      "start": 53.472,
+      "end": 53.745,
+      "scriptIndex": 42
+    },
+    {
+      "text": "we",
+      "start": 53.805,
+      "end": 54.084,
+      "scriptIndex": 43
+    },
+    {
+      "text": "boiled",
+      "start": 54.141,
+      "end": 54.511,
+      "scriptIndex": 44
+    },
+    {
+      "text": "snow",
+      "start": 54.584,
+      "end": 54.923,
+      "scriptIndex": 45
+    },
+    {
+      "text": "on",
+      "start": 55.001,
+      "end": 55.252,
+      "scriptIndex": 46
+    },
+    {
+      "text": "the",
+      "start": 55.298,
+      "end": 55.589,
+      "scriptIndex": 47
+    },
+    {
+      "text": "stove",
+      "start": 55.637,
+      "end": 55.943,
+      "scriptIndex": 48
+    },
+    {
+      "text": "and",
+      "start": 56.301,
+      "end": 56.572,
+      "scriptIndex": 49
+    },
+    {
+      "text": "you",
+      "start": 56.635,
+      "end": 56.921,
+      "scriptIndex": 50
+    },
+    {
+      "text": "said",
+      "start": 56.995,
+      "end": 57.327,
+      "scriptIndex": 51
+    },
+    {
+      "text": "it",
+      "start": 57.405,
+      "end": 57.652,
+      "scriptIndex": 52
+    },
+    {
+      "text": "tasted",
+      "start": 57.704,
+      "end": 58.099,
+      "scriptIndex": 53
+    },
+    {
+      "text": "better",
+      "start": 58.171,
+      "end": 58.54,
+      "scriptIndex": 54
+    },
+    {
+      "text": "than",
+      "start": 58.611,
+      "end": 58.916,
+      "scriptIndex": 55
+    },
+    {
+      "text": "tap",
+      "start": 58.985,
+      "end": 59.26,
+      "scriptIndex": 56
+    },
+    {
+      "text": "water",
+      "start": 59.318,
+      "end": 59.686,
+      "scriptIndex": 57
+    },
+    {
+      "text": "it",
+      "start": 59.74,
+      "end": 60.013,
+      "scriptIndex": 58
+    },
+    {
+      "text": "didnt",
+      "start": 60.078,
+      "end": 60.451,
+      "scriptIndex": 59
+    },
+    {
+      "text": "but",
+      "start": 60.781,
+      "end": 61.072,
+      "scriptIndex": 60
+    },
+    {
+      "text": "i",
+      "start": 61.141,
+      "end": 61.389,
+      "scriptIndex": 61
+    },
+    {
+      "text": "let",
+      "start": 61.44,
+      "end": 61.749,
+      "scriptIndex": 62
+    },
+    {
+      "text": "you",
+      "start": 61.826,
+      "end": 62.094,
+      "scriptIndex": 63
+    },
+    {
+      "text": "believe",
+      "start": 62.146,
+      "end": 62.531,
+      "scriptIndex": 64
+    },
+    {
+      "text": "it",
+      "start": 62.575,
+      "end": 62.817,
+      "scriptIndex": 65
+    },
+    {
+      "text": "because",
+      "start": 62.888,
+      "end": 63.29,
+      "scriptIndex": 66
+    },
+    {
+      "text": "you",
+      "start": 63.345,
+      "end": 63.625,
+      "scriptIndex": 67
+    },
+    {
+      "text": "were",
+      "start": 63.669,
+      "end": 63.988,
+      "scriptIndex": 68
+    },
+    {
+      "text": "seven",
+      "start": 64.03,
+      "end": 64.349,
+      "scriptIndex": 69
+    },
+    {
+      "text": "and",
+      "start": 64.42,
+      "end": 64.72,
+      "scriptIndex": 70
+    },
+    {
+      "text": "you",
+      "start": 64.761,
+      "end": 65.025,
+      "scriptIndex": 71
+    },
+    {
+      "text": "were",
+      "start": 65.087,
+      "end": 65.386,
+      "scriptIndex": 72
+    },
+    {
+      "text": "so",
+      "start": 65.465,
+      "end": 65.744,
+      "scriptIndex": 73
+    },
+    {
+      "text": "proud",
+      "start": 65.807,
+      "end": 66.17,
+      "scriptIndex": 74
+    },
+    {
+      "text": "and",
+      "start": 66.579,
+      "end": 66.865,
+      "scriptIndex": 75
+    },
+    {
+      "text": "now",
+      "start": 66.911,
+      "end": 67.208,
+      "scriptIndex": 76
+    },
+    {
+      "text": "you",
+      "start": 67.284,
+      "end": 67.554,
+      "scriptIndex": 77
+    },
+    {
+      "text": "stand",
+      "start": 67.601,
+      "end": 67.953,
+      "scriptIndex": 78
+    },
+    {
+      "text": "there",
+      "start": 68.006,
+      "end": 68.338,
+      "scriptIndex": 79
+    },
+    {
+      "text": "telling",
+      "start": 68.411,
+      "end": 68.798,
+      "scriptIndex": 80
+    },
+    {
+      "text": "me",
+      "start": 68.843,
+      "end": 69.12,
+      "scriptIndex": 81
+    },
+    {
+      "text": "ive",
+      "start": 69.173,
+      "end": 69.491,
+      "scriptIndex": 82
+    },
+    {
+      "text": "forgotten",
+      "start": 69.552,
+      "end": 69.952,
+      "scriptIndex": 83
+    },
+    {
+      "text": "i",
+      "start": 70.307,
+      "end": 70.529,
+      "scriptIndex": 84
+    },
+    {
+      "text": "havent",
+      "start": 70.592,
+      "end": 70.977,
+      "scriptIndex": 85
+    },
+    {
+      "text": "forgotten",
+      "start": 71.025,
+      "end": 71.449,
+      "scriptIndex": 86
+    },
+    {
+      "text": "ive",
+      "start": 71.508,
+      "end": 71.811,
+      "scriptIndex": 87
+    },
+    {
+      "text": "chosen",
+      "start": 71.854,
+      "end": 72.183,
+      "scriptIndex": 88
+    },
+    {
+      "text": "there",
+      "start": 72.541,
+      "end": 72.882,
+      "scriptIndex": 89
+    },
+    {
+      "text": "is",
+      "start": 72.94,
+      "end": 73.184,
+      "scriptIndex": 90
+    },
+    {
+      "text": "a",
+      "start": 73.241,
+      "end": 73.491,
+      "scriptIndex": 91
+    },
+    {
+      "text": "difference",
+      "start": 73.555,
+      "end": 73.979,
+      "scriptIndex": 92
+    },
+    {
+      "text": "and",
+      "start": 74.038,
+      "end": 74.311,
+      "scriptIndex": 93
+    },
+    {
+      "text": "one",
+      "start": 74.387,
+      "end": 74.7,
+      "scriptIndex": 94
+    },
+    {
+      "text": "day",
+      "start": 74.77,
+      "end": 75.08,
+      "scriptIndex": 95
+    },
+    {
+      "text": "when",
+      "start": 75.158,
+      "end": 75.452,
+      "scriptIndex": 96
+    },
+    {
+      "text": "you",
+      "start": 75.528,
+      "end": 75.812,
+      "scriptIndex": 97
+    },
+    {
+      "text": "are",
+      "start": 75.86,
+      "end": 76.14,
+      "scriptIndex": 98
+    },
+    {
+      "text": "standing",
+      "start": 76.198,
+      "end": 76.619,
+      "scriptIndex": 99
+    },
+    {
+      "text": "where",
+      "start": 76.698,
+      "end": 77.043,
+      "scriptIndex": 100
+    },
+    {
+      "text": "i",
+      "start": 77.097,
+      "end": 77.323,
+      "scriptIndex": 101
+    },
+    {
+      "text": "am",
+      "start": 77.387,
+      "end": 77.68,
+      "scriptIndex": 102
+    },
+    {
+      "text": "you",
+      "start": 78.044,
+      "end": 78.333,
+      "scriptIndex": 103
+    },
+    {
+      "text": "will",
+      "start": 78.377,
+      "end": 78.703,
+      "scriptIndex": 104
+    },
+    {
+      "text": "understand",
+      "start": 78.763,
+      "end": 79.191,
+      "scriptIndex": 105
+    },
+    {
+      "text": "it",
+      "start": 79.243,
+      "end": 79.486,
+      "scriptIndex": 106
+    },
+    {
+      "text": "i",
+      "start": 79.529,
+      "end": 79.76,
+      "scriptIndex": 107
+    },
+    {
+      "text": "hope",
+      "start": 79.828,
+      "end": 80.134,
+      "scriptIndex": 108
+    },
+    {
+      "text": "you",
+      "start": 80.19,
+      "end": 80.49,
+      "scriptIndex": 109
+    },
+    {
+      "text": "understand",
+      "start": 80.547,
+      "end": 80.994,
+      "scriptIndex": 110
+    },
+    {
+      "text": "it",
+      "start": 81.041,
+      "end": 81.326,
+      "scriptIndex": 111
+    },
+    {
+      "text": "sooner",
+      "start": 81.406,
+      "end": 81.751,
+      "scriptIndex": 112
+    },
+    {
+      "text": "than",
+      "start": 81.8,
+      "end": 82.12,
+      "scriptIndex": 113
+    },
+    {
+      "text": "i",
+      "start": 82.174,
+      "end": 82.434,
+      "scriptIndex": 114
+    },
+    {
+      "text": "did",
+      "start": 82.504,
+      "end": 82.787,
+      "scriptIndex": 115
+    }
+  ]
+}

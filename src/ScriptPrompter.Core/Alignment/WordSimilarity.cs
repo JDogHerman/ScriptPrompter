@@ -29,6 +29,14 @@ public static class WordSimilarity
 
     public static bool IsMatch(string a, string b) => Score(a, b) >= MatchThreshold;
 
+    /// <summary>Spelling-only similarity (edit distance, no sound-alike boost), 0 to 1.</summary>
+    public static double SpellingScore(string a, string b)
+    {
+        if (a == b) return 1.0;
+        int maxLen = Math.Max(a.Length, b.Length);
+        return maxLen == 0 ? 0 : 1.0 - (double)Levenshtein(a, b) / maxLen;
+    }
+
     public static int Levenshtein(string a, string b)
     {
         Span<int> prev = stackalloc int[b.Length + 1];
