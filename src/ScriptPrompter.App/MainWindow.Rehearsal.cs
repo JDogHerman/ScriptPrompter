@@ -20,6 +20,9 @@ public partial class MainWindow
     {
         _recorder = _doc is null ? null : new RehearsalRecorder(_doc);
         _pace = _doc is null ? null : new PaceEstimator(_doc.Tokens.Count);
+        _recovery = _doc is null ? null : new RecoveryHelper(_doc);
+        _lastSure = _position;
+        ClearRecovery();
         _reportShownForRun = false;
         if (_listening) _recorder?.Start(Now);
     }
