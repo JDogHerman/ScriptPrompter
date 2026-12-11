@@ -17,7 +17,7 @@
             <DockPanel LastChildFill="False">
                 <Button Content="About" Click="OnAbout" Style="{StaticResource ToolButton}" DockPanel.Dock="Right" ToolTip="Version and build (F1)" />
                 <Button x:Name="StartButton" Content="Start (Space)" Click="OnStartPause" Style="{StaticResource ToolButton}" FontWeight="SemiBold" />
-                <Button Content="Open…" Click="OnOpen" Style="{StaticResource ToolButton}" ToolTip="Open a .txt, .md or .docx script (Ctrl+O)" />
+                <Button Content="Open…" Click="OnOpen" Style="{StaticResource ToolButton}" ToolTip="Open a script: .txt, .md, Word, PDF, rich text, or a Google Docs download (Ctrl+O)" />
                 <Button Content="Paste" Click="OnPaste" Style="{StaticResource ToolButton}" ToolTip="Use the text on the clipboard as the script (Ctrl+V)" />
                 <Button Content="Back to top" Click="OnRestart" Style="{StaticResource ToolButton}" ToolTip="Go back to the first line and start a fresh run (Home)" />
                 <Button Content="Report" Click="OnReport" Style="{StaticResource ToolButton}" ToolTip="Rehearsal report: time, pace, skipped lines and ad-libs (Ctrl+R)" />
