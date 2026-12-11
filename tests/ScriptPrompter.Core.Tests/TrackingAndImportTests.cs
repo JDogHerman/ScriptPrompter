@@ -112,3 +112,20 @@ public class ScriptImporterTests
         }
     }
 }
+
+public class TrackingIndicatorTests
+{
+    [Theory]
+    [InlineData(false, ScriptPrompter.Core.Alignment.TrackingState.Locked, ScriptPrompter.Core.Tracking.IndicatorLevel.Idle)]
+    [InlineData(true, ScriptPrompter.Core.Alignment.TrackingState.Waiting, ScriptPrompter.Core.Tracking.IndicatorLevel.Following)]
+    [InlineData(true, ScriptPrompter.Core.Alignment.TrackingState.Locked, ScriptPrompter.Core.Tracking.IndicatorLevel.Following)]
+    [InlineData(true, ScriptPrompter.Core.Alignment.TrackingState.OffScript, ScriptPrompter.Core.Tracking.IndicatorLevel.Holding)]
+    [InlineData(true, ScriptPrompter.Core.Alignment.TrackingState.Searching, ScriptPrompter.Core.Tracking.IndicatorLevel.Searching)]
+    public void Level_follows_tracker_state(bool listening, ScriptPrompter.Core.Alignment.TrackingState state, ScriptPrompter.Core.Tracking.IndicatorLevel expected) =>
+        Assert.Equal(expected, ScriptPrompter.Core.Tracking.TrackingIndicator.Level(listening, state));
+
+    [Fact]
+    public void Describe_explains_paused_states() =>
+        Assert.Equal("Speech model not loaded",
+            ScriptPrompter.Core.Tracking.TrackingIndicator.Describe(false, false, ScriptPrompter.Core.Alignment.TrackingState.Locked));
+}

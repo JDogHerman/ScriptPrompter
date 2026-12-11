@@ -1,6 +1,7 @@
 using ScriptPrompter.Core.Alignment;
 using ScriptPrompter.Core.Fixtures;
 using ScriptPrompter.Core.Recognition;
+using ScriptPrompter.Core.Script;
 
 namespace ScriptPrompter.Core.Evaluation;
 
@@ -51,6 +52,24 @@ public static class Evaluator
     private const double MissAfter = 10.0;
     private const double PauseGap = 1.5;
     private const double LostAfter = 5.0;
+    private const double JumpGrace = 3.0;
+
+    /// <summary>
+    /// True when two positions look the same to the reader: the same word of two display lines with
+    /// identical words (a repeated chorus line). Tracking either copy shows the speaker the same text.
+    /// </summary>
+    public static bool IsEcho(ScriptDocument doc, int a, int b)
+    {
+        if (a == b) return true;
+        if (a < 0 || b < 0 || a >= doc.Tokens.Count || b >= doc.Tokens.Count) return false;
+        int la = doc.Tokens[a].LineIndex, lb = doc.Tokens[b].LineIndex;
+        if (la == lb) return false;
+        var wordsA = doc.Tokens.Where(t => t.LineIndex == la).ToList();
+        var wordsB = doc.Tokens.Where(t => t.LineIndex == lb).ToList();
+        return wordsA.Count == wordsB.Count
+            && wordsA.Select(t => t.Text).SequenceEqual(wordsB.Select(t => t.Text))
+            && a - wordsA[0].Index == b - wordsB[0].Index;
+    }
 
     public static FixtureScore Run(Fixture fixture, IReadOnlyList<RecognitionEvent> events, AlignerOptions? options = null)
     {
@@ -82,12 +101,13 @@ public static class Evaluator
         double? ReachTime(int i, double from)
         {
             int current = PositionAt(from);
-            if (current >= i && current <= i + 5) return from;
+            bool OnIt(int p) => (p >= i && p <= i + 5) || (p > i + 5 && Enumerable.Range(i, 6).Any(k => IsEcho(doc, p, k)));
+            if (OnIt(current)) return from;
             foreach (var (time, p) in timeline)
             {
                 if (time < from) continue;
                 if (time > from + MissAfter) break;
-                if (p >= i && p <= i + 5) return time;
+                if (OnIt(p)) return time;
             }
             return null;
         }
@@ -138,11 +158,20 @@ public static class Evaluator
         // Sampled position error and lost events.
         double firstStart = words.Count > 0 ? words[0].Start : 0;
         int samples = 0, within = 0, lost = 0;
+        var jumpStarts = new List<double>();
+        for (int k = 1; k < words.Count; k++)
+        {
+            var prevScripted = words.Take(k).LastOrDefault(w => w.ScriptIndex is not null);
+            if (words[k].ScriptIndex is int idx && prevScripted?.ScriptIndex is int prevIdx && idx != prevIdx + 1) jumpStarts.Add(words[k].Start);
+        }
         double wrongSince = -1;
         bool lostCounted = false;
         for (double t = firstStart; t <= endTime; t += SampleStep)
         {
-            int lineError = doc.SpokenLineOf(PositionAt(t)) - doc.SpokenLineOf(fixture.TruthAt(t));
+            // Recovery after a skip or jump is scored by the jump metric, not here.
+            if (jumpStarts.Any(j => t >= j && t < j + JumpGrace)) continue;
+            int pointerNow = PositionAt(t), truthNow = fixture.TruthAt(t);
+            int lineError = IsEcho(doc, pointerNow, truthNow) ? 0 : doc.SpokenLineOf(pointerNow) - doc.SpokenLineOf(truthNow);
             samples++;
             if (Math.Abs(lineError) <= 1) within++;
 

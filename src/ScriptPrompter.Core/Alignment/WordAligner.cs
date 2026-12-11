@@ -48,6 +48,9 @@ public sealed record AlignerOptions
     /// <summary>Unmatched heard words in a row before the whole script is searched.</summary>
     public int SearchAfter { get; init; } = 3;
 
+    /// <summary>Longest run of unmatched words after which one distinctive next word is enough to resume.</summary>
+    public int ShortAdLibWords { get; init; } = 10;
+
     /// <summary>Silence between heard words (seconds) that counts as a pause.</summary>
     public double PauseGap { get; init; } = 1.0;
 
@@ -213,6 +216,8 @@ public sealed class WordAligner
     /// and the last two heard words joined against one script word. Skipped script words must be
     /// covered by unmatched heard words, so this cannot jump.
     /// </summary>
+    private const double JoinedThreshold = 0.85;
+
     private int FindJoinedMatch()
     {
         if (Position < 0 && State == TrackingState.Waiting) return -1;
@@ -220,7 +225,7 @@ public sealed class WordAligner
         for (int j = Position + 1; j <= Math.Min(Position + 3, _script.Count - 2); j++)
         {
             if (j - Position - 1 > UnmatchedRun) break;
-            if (WordSimilarity.IsMatch(word, _script[j].Text + _script[j + 1].Text)) return j + 1;
+            if (WordSimilarity.SpellingScore(word, _script[j].Text + _script[j + 1].Text) >= JoinedThreshold) return j + 1;
         }
         if (_evidence.Count >= 2 && UnmatchedRun >= 1)
         {
@@ -228,7 +233,9 @@ public sealed class WordAligner
             for (int j = Position + 1; j <= Math.Min(Position + 3, _script.Count - 1); j++)
             {
                 if (j - Position - 1 > UnmatchedRun - 1) break;
-                if (WordSimilarity.IsMatch(joined, _script[j].Text)) return j;
+                // The joined form must beat the last word on its own ("of dinner" is not "dinner").
+                if (WordSimilarity.SpellingScore(joined, _script[j].Text) >= JoinedThreshold
+                    && !WordSimilarity.IsMatch(word, _script[j].Text)) return j;
             }
         }
         return -1;
@@ -241,6 +248,11 @@ public sealed class WordAligner
             // Starting: the first three words of the script need little evidence, anywhere else needs more.
             return d <= 3 ? 1 : _options.NearJumpMatches;
         }
+        if (_resumingAfterPause && d >= 2 && d <= _options.PauseResumeReach
+            && UnmatchedRun <= 2 && IsDistinctive(_script[Position + d].Text) && _script[Position + d].Text.Length >= 6)
+        {
+            return 1; // the opening words after a pause were lost but a long, rare script word came through
+        }
         if (_resumingAfterPause && d >= 4 && d <= _options.PauseResumeReach)
         {
             return _options.ResumeMatches; // words dropped at the start of speech after a pause
@@ -248,7 +260,9 @@ public sealed class WordAligner
         if (d is >= 1 and <= 3)
         {
             if (d == 1 && UnmatchedRun == 0) return 1;                         // the next word
-            if (d == 1 && IsDistinctive(_script[Position + 1].Text)) return 1; // back on script after a filler or ad-lib
+            // Back on script after a filler or short ad-lib. After a long ad-lib the speaker may well
+            // use script words in passing, so two matches are needed.
+            if (d == 1 && UnmatchedRun <= _options.ShortAdLibWords && IsDistinctive(_script[Position + 1].Text)) return 1;
             if (UnmatchedRun == d - 1 && UnmatchedRun <= 2) return 1; // lockstep: words were mis-heard
             return _options.ResumeMatches;
         }

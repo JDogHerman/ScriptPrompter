@@ -315,6 +315,21 @@ public partial class MainWindow : Window
         UpdateStatus();
     }
 
+    /// <summary>Colours the reading-zone arrow: amber following, blue holding (off script), red searching, grey paused.</summary>
+    private void UpdateIndicator()
+    {
+        var level = TrackingIndicator.Level(_listening, _state);
+        var color = level switch
+        {
+            IndicatorLevel.Following => Color.FromRgb(0xE8, 0xB3, 0x3C),
+            IndicatorLevel.Holding => Color.FromRgb(0x4F, 0x9D, 0xE8),
+            IndicatorLevel.Searching => Color.FromRgb(0xE0, 0x55, 0x4B),
+            _ => Color.FromRgb(0x77, 0x77, 0x77),
+        };
+        ZoneArrow.Fill = new SolidColorBrush(color);
+        ZoneArrow.ToolTip = TrackingIndicator.Describe(_listening, _session is not null, _state);
+    }
+
     private void OnStartPause(object sender, RoutedEventArgs e) => ToggleListening();
 
     private void ToggleListening()
@@ -462,17 +477,9 @@ public partial class MainWindow : Window
         int spokenLines = _doc.Lines.Count(l => l.IsSpoken);
         int lineNumber = _doc.Lines.Take(_doc.LineOf(Math.Max(_position, 0)) + 1).Count(l => l.IsSpoken);
         string where = $"{_scriptName}  ·  line {lineNumber} of {spokenLines}";
-        string state = !_listening
-            ? (_session is null ? "Speech model not loaded" : "Paused, press Space to start")
-            : _state switch
-            {
-                TrackingState.Waiting => "Listening for the first words",
-                TrackingState.Locked => "Following",
-                TrackingState.OffScript => "Off script, holding your place",
-                TrackingState.Searching => "Lost the place, listening for the script",
-                _ => "",
-            };
+        string state = TrackingIndicator.Describe(_listening, _session is not null, _state);
         StatusText.Text = $"{state}  ·  {where}";
+        UpdateIndicator();
     }
 
     // ---------------------------------------------------------------- input
