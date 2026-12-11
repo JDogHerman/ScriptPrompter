@@ -1,0 +1,65 @@
+<Window x:Class="ScriptPrompter.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ScriptPrompter" Width="1280" Height="800" MinWidth="640" MinHeight="400"
+        Background="Black" WindowStartupLocation="CenterScreen"
+        AllowDrop="True" Drop="OnDrop"
+        PreviewKeyDown="OnKeyDown" MouseMove="OnMouseMove">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar: hidden while following, shown on pause or when the mouse moves to the top. -->
+        <Border x:Name="Toolbar" Grid.Row="0" Background="#FF1E1E1E" Padding="8,6">
+            <DockPanel LastChildFill="False">
+                <Button x:Name="StartButton" Content="Start (Space)" Click="OnStartPause" Style="{StaticResource ToolButton}" FontWeight="SemiBold" />
+                <Button Content="Open…" Click="OnOpen" Style="{StaticResource ToolButton}" ToolTip="Open a .txt, .md or .docx script (Ctrl+O)" />
+                <Button Content="Paste" Click="OnPaste" Style="{StaticResource ToolButton}" ToolTip="Use the text on the clipboard as the script (Ctrl+V)" />
+                <Button Content="Back to top" Click="OnRestart" Style="{StaticResource ToolButton}" ToolTip="Go back to the first line (Home)" />
+                <TextBlock Text="Text size" Foreground="#FFCCCCCC" VerticalAlignment="Center" Margin="16,0,6,0" />
+                <Slider x:Name="FontSlider" Width="140" Minimum="20" Maximum="140" VerticalAlignment="Center" Focusable="False"
+                        ValueChanged="OnFontSizeChanged" ToolTip="Ctrl+Plus / Ctrl+Minus" />
+                <ComboBox x:Name="ThemeBox" Width="130" Margin="16,0,0,0" VerticalAlignment="Center" Focusable="False"
+                          SelectionChanged="OnThemeChanged" />
+                <ComboBox x:Name="MicBox" Width="240" Margin="8,0,0,0" VerticalAlignment="Center" Focusable="False"
+                          SelectionChanged="OnMicChanged" ToolTip="Microphone" />
+                <CheckBox x:Name="CountdownBox" Content="3-2-1 countdown" Foreground="#FFCCCCCC" Margin="16,0,0,0" VerticalAlignment="Center"
+                          Focusable="False" Click="OnOptionChanged" />
+                <CheckBox x:Name="HeardBox" Content="Show what it hears" Foreground="#FFCCCCCC" Margin="12,0,0,0" VerticalAlignment="Center"
+                          Focusable="False" Click="OnOptionChanged" />
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="1" x:Name="PrompterArea" ClipToBounds="True">
+            <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled"
+                          CanContentScroll="False" Focusable="False" PreviewMouseWheel="OnMouseWheel">
+                <StackPanel x:Name="LinesPanel" />
+            </ScrollViewer>
+
+            <!-- Reading zone marker: the line being read is kept level with this. -->
+            <Canvas x:Name="ZoneCanvas" IsHitTestVisible="False">
+                <Polygon x:Name="ZoneArrow" Points="0,0 18,12 0,24" Fill="#FFE8B33C" />
+            </Canvas>
+
+            <TextBlock x:Name="CountdownText" FontSize="160" FontWeight="Bold" Foreground="#FFE8B33C"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" IsHitTestVisible="False" />
+
+            <TextBlock x:Name="EmptyHint" Foreground="#FF888888" FontSize="24" TextAlignment="Center" TextWrapping="Wrap"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="40"
+                       Text="Open a script (Ctrl+O), paste one (Ctrl+V) or drop a file here.&#10;Then press Space and start speaking." />
+        </Grid>
+
+        <Border Grid.Row="2" Background="#FF1E1E1E" Padding="10,4">
+            <DockPanel>
+                <Border DockPanel.Dock="Right" Width="120" Height="8" Background="#FF333333" VerticalAlignment="Center" ToolTip="Microphone level">
+                    <Border x:Name="LevelBar" HorizontalAlignment="Left" Width="0" Background="#FF4CAF50" />
+                </Border>
+                <TextBlock x:Name="StatusText" Foreground="#FFCCCCCC" VerticalAlignment="Center" Text="No script loaded" />
+                <TextBlock x:Name="HeardText" Foreground="#FF888888" Margin="24,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

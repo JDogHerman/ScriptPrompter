@@ -1,0 +1,647 @@
+using System.ComponentModel;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Microsoft.Win32;
+using ScriptPrompter.Core.Alignment;
+using ScriptPrompter.Core.Script;
+using ScriptPrompter.Core.Tracking;
+using ScriptPrompter.Speech;
+
+namespace ScriptPrompter.App;
+
+/// <summary>
+/// The prompter: one window, the script in large type, kept level with the reading-zone marker
+/// as the speaker talks. Space starts and pauses; clicking a line or the arrow keys move the place.
+/// </summary>
+public partial class MainWindow : Window
+{
+    private readonly AppSettings _settings = AppSettings.Load();
+    private readonly List<TextBlock> _lineBlocks = [];
+    private readonly DispatcherTimer _toolbarTimer = new() { Interval = TimeSpan.FromSeconds(3) };
+    private ScriptDocument? _doc;
+    private ILookup<int, ScriptToken> _tokensByLine = Array.Empty<ScriptToken>().ToLookup(t => t.LineIndex);
+    private string _scriptName = "";
+    private TrackingSession? _session;
+    private Task<TrackingSession?>? _sessionLoading;
+    private MicrophoneSource? _mic;
+    private int _position = -1;
+    private int _renderedPosition = -2;
+    private TrackingState _state = TrackingState.Waiting;
+    private bool _listening;
+    private bool _startWhenReady;
+    private double _offset;
+    private TimeSpan _lastFrame;
+    private WindowState _stateBeforeFullScreen;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+
+        FontSlider.Value = _settings.FontSize;
+        ThemeBox.ItemsSource = new[] { "Dark", "Light", "High contrast" };
+        ThemeBox.SelectedIndex = (int)_settings.Theme;
+        CountdownBox.IsChecked = _settings.Countdown;
+        HeardBox.IsChecked = _settings.ShowHeardWords;
+        LoadMicrophones();
+
+        _toolbarTimer.Tick += (_, _) =>
+        {
+            _toolbarTimer.Stop();
+            if (_listening) Toolbar.Visibility = Visibility.Collapsed;
+        };
+        PrompterArea.SizeChanged += (_, _) => LayoutReadingZone();
+        CompositionTarget.Rendering += OnRendering;
+        Closing += OnClosing;
+        Loaded += (_, _) =>
+        {
+            if (_settings.LastScriptPath is { } last && File.Exists(last)) LoadScriptFile(last);
+        };
+    }
+
+    // ---------------------------------------------------------------- script loading
+
+    private void LoadScriptFile(string path)
+    {
+        try
+        {
+            LoadScript(ScriptImporter.LoadText(path), Path.GetFileName(path));
+            _settings.LastScriptPath = path;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or FormatException)
+        {
+            MessageBox.Show(this, $"Could not open {Path.GetFileName(path)}:\n{ex.Message}", "ScriptPrompter", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void LoadScript(string text, string name)
+    {
+        Pause();
+        var doc = ScriptParser.Parse(text);
+        if (doc.Tokens.Count == 0)
+        {
+            MessageBox.Show(this, "That script has no words to follow.", "ScriptPrompter", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        _doc = doc;
+        _tokensByLine = doc.Tokens.ToLookup(t => t.LineIndex);
+        _scriptName = name;
+        _position = -1;
+        _renderedPosition = -2;
+        _state = TrackingState.Waiting;
+        _offset = 0;
+        EmptyHint.Visibility = Visibility.Collapsed;
+        BuildLines();
+        Scroller.ScrollToVerticalOffset(0);
+        _ = CreateSessionAsync(doc);
+        UpdateStatus();
+    }
+
+    private async Task CreateSessionAsync(ScriptDocument doc)
+    {
+        var old = _session;
+        _session = null;
+        if (old is not null) await old.DisposeAsync();
+
+        var modelDir = ModelLocator.Find();
+        if (modelDir is null)
+        {
+            MessageBox.Show(this, ModelLocator.MissingMessage(), "ScriptPrompter", MessageBoxButton.OK, MessageBoxImage.Warning);
+            UpdateStatus();
+            return;
+        }
+
+        UpdateStatus("Loading speech model…");
+        _sessionLoading = Task.Run(() =>
+        {
+            var recognizer = new SherpaRecognizer(new SherpaModelOptions { ModelDirectory = modelDir, NumThreads = 2 });
+            return (TrackingSession?)new TrackingSession(doc, recognizer);
+        });
+
+        TrackingSession? session;
+        try
+        {
+            session = await _sessionLoading;
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or DllNotFoundException or BadImageFormatException)
+        {
+            MessageBox.Show(this, $"The speech model could not be loaded:\n{ex.Message}", "ScriptPrompter", MessageBoxButton.OK, MessageBoxImage.Error);
+            UpdateStatus();
+            return;
+        }
+
+        if (session is null || !ReferenceEquals(doc, _doc))
+        {
+            if (session is not null) await session.DisposeAsync(); // the script changed while loading
+            return;
+        }
+
+        _session = session;
+        _session.Seek(_position);
+        _session.PositionChanged += (_, u) => Dispatcher.BeginInvoke(() => OnPositionChanged(u));
+        _session.Heard += (_, e) =>
+        {
+            var words = string.Join(' ', e.Words.TakeLast(8).Select(w => w.Text));
+            Dispatcher.BeginInvoke(() => HeardText.Text = HeardBox.IsChecked == true ? words : "");
+        };
+        UpdateStatus();
+        if (_startWhenReady)
+        {
+            _startWhenReady = false;
+            StartListening();
+        }
+    }
+
+    // ---------------------------------------------------------------- rendering the script
+
+    private void BuildLines()
+    {
+        LinesPanel.Children.Clear();
+        _lineBlocks.Clear();
+        if (_doc is null) return;
+
+        foreach (var line in _doc.Lines)
+        {
+            var block = new TextBlock
+            {
+                TextWrapping = TextWrapping.Wrap,
+                Tag = line.Index,
+                Cursor = Cursors.Hand,
+            };
+            block.MouseLeftButtonUp += OnLineClicked;
+            _lineBlocks.Add(block);
+            LinesPanel.Children.Add(block);
+        }
+        ApplyStyle();
+    }
+
+    /// <summary>Applies font size, margins and theme colours to every line, then redraws highlights.</summary>
+    private void ApplyStyle()
+    {
+        var (background, _, _, _) = Palette();
+        Background = new SolidColorBrush(background);
+        double size = _settings.FontSize;
+        double side = Math.Max(16, PrompterArea.ActualWidth * _settings.MarginFraction);
+        foreach (var block in _lineBlocks)
+        {
+            var line = _doc!.Lines[(int)block.Tag];
+            block.FontSize = line.IsSpoken ? size : size * 0.7;
+            block.FontStyle = line.IsSpoken ? FontStyles.Normal : FontStyles.Italic;
+            block.LineHeight = block.FontSize * 1.3;
+            block.Margin = new Thickness(side, 0, side, size * 0.35);
+        }
+        _renderedPosition = -2;
+        RenderHighlights();
+        LayoutReadingZone();
+    }
+
+    private (Color Background, Color Upcoming, Color Said, Color Direction) Palette() => _settings.Theme switch
+    {
+        PrompterTheme.Light => (Colors.White, Color.FromRgb(0x11, 0x11, 0x11), Color.FromRgb(0xA0, 0xA0, 0xA0), Color.FromRgb(0x55, 0x55, 0x99)),
+        PrompterTheme.HighContrast => (Colors.Black, Color.FromRgb(0xFF, 0xF2, 0x00), Color.FromRgb(0x80, 0x7A, 0x20), Color.FromRgb(0x66, 0xCC, 0xFF)),
+        _ => (Colors.Black, Colors.White, Color.FromRgb(0x77, 0x77, 0x77), Color.FromRgb(0x88, 0x99, 0xCC)),
+    };
+
+    /// <summary>
+    /// Said words are dimmed, words still to come are bright. Only lines whose state changed since
+    /// the last call are rebuilt, so this is cheap on every position update.
+    /// </summary>
+    private void RenderHighlights()
+    {
+        if (_doc is null || _renderedPosition == _position) return;
+        var (_, upcoming, said, direction) = Palette();
+        var saidBrush = new SolidColorBrush(said);
+        var upcomingBrush = new SolidColorBrush(upcoming);
+        var directionBrush = new SolidColorBrush(direction);
+
+        int fromLine, toLine;
+        if (_renderedPosition < -1)
+        {
+            fromLine = 0;
+            toLine = _doc.Lines.Count - 1;
+        }
+        else
+        {
+            int a = _doc.LineOf(_renderedPosition), b = _doc.LineOf(_position);
+            fromLine = Math.Min(a, b);
+            toLine = Math.Max(a, b);
+        }
+
+        for (int li = fromLine; li <= toLine; li++)
+        {
+            var line = _doc.Lines[li];
+            var block = _lineBlocks[li];
+            block.Inlines.Clear();
+            if (!line.IsSpoken)
+            {
+                block.Inlines.Add(new Run(line.Text) { Foreground = directionBrush });
+                continue;
+            }
+
+            // Characters up to the end of the last said word on this line are dimmed.
+            int saidChars = 0;
+            foreach (var token in _tokensByLine[li].Where(t => t.Index <= _position))
+            {
+                saidChars = Math.Max(saidChars, token.CharStart + token.CharLength);
+            }
+            if (saidChars > 0) block.Inlines.Add(new Run(line.Text[..saidChars]) { Foreground = saidBrush });
+            if (saidChars < line.Text.Length) block.Inlines.Add(new Run(line.Text[saidChars..]) { Foreground = upcomingBrush });
+        }
+        _renderedPosition = _position;
+    }
+
+    private void LayoutReadingZone()
+    {
+        double zone = PrompterArea.ActualHeight * _settings.ReadingZone;
+        // Padding lets the first line sit on the marker and the last line scroll up to it.
+        LinesPanel.Margin = new Thickness(0, zone, 0, Math.Max(0, PrompterArea.ActualHeight - zone));
+        Canvas.SetLeft(ZoneArrow, 6);
+        Canvas.SetTop(ZoneArrow, zone - 12);
+        double side = Math.Max(16, PrompterArea.ActualWidth * _settings.MarginFraction);
+        ZoneArrow.Visibility = side > 30 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>Eases the scroll offset toward the line being read, every frame.</summary>
+    private void OnRendering(object? sender, EventArgs e)
+    {
+        if (_doc is null || _lineBlocks.Count == 0 || e is not RenderingEventArgs args) return;
+        double dt = _lastFrame == TimeSpan.Zero ? 0.016 : (args.RenderingTime - _lastFrame).TotalSeconds;
+        _lastFrame = args.RenderingTime;
+        if (dt <= 0) return;
+
+        double target = TargetOffset();
+        double distance = target - _offset;
+        if (Math.Abs(distance) < 0.3) return;
+        double tau = Math.Abs(distance) > PrompterArea.ActualHeight ? 0.08 : 0.2; // long jumps move faster
+        _offset += distance * (1 - Math.Exp(-dt / tau));
+        Scroller.ScrollToVerticalOffset(Math.Max(0, _offset));
+    }
+
+    /// <summary>
+    /// Scroll offset that puts the row being read on the reading-zone marker. Inside a line that
+    /// wraps onto several rows, progress through its words moves the view row by row.
+    /// </summary>
+    private double TargetOffset()
+    {
+        int tokenIndex = Math.Max(_position, 0);
+        int lineIndex = _doc!.LineOf(tokenIndex);
+        var block = _lineBlocks[lineIndex];
+        if (!block.IsLoaded || block.ActualHeight <= 0) return _offset;
+
+        double top = block.TranslatePoint(new Point(0, 0), LinesPanel).Y;
+        double row = block.LineHeight > 0 ? block.LineHeight : block.FontSize * 1.3;
+        var lineTokens = _tokensByLine[lineIndex].ToList();
+        double fraction = _position < 0 || lineTokens.Count == 0
+            ? 0
+            : (double)(lineTokens.Count(t => t.Index <= _position) - 1) / Math.Max(1, lineTokens.Count - 1);
+        double rowCenter = top + Math.Max(0, block.ActualHeight - row) * fraction + row / 2;
+        // LinesPanel's top margin equals the zone height, so scrolling by the row's centre
+        // (measured inside the panel) puts that centre level with the marker.
+        return rowCenter;
+    }
+
+    // ---------------------------------------------------------------- tracking
+
+    private void OnPositionChanged(AlignmentUpdate update)
+    {
+        _position = update.Position;
+        _state = update.State;
+        RenderHighlights();
+        UpdateStatus();
+    }
+
+    private void OnStartPause(object sender, RoutedEventArgs e) => ToggleListening();
+
+    private void ToggleListening()
+    {
+        if (_listening || _startWhenReady)
+        {
+            Pause();
+            return;
+        }
+        if (_doc is null)
+        {
+            OnOpen(this, new RoutedEventArgs());
+            return;
+        }
+        if (_session is null)
+        {
+            if (_sessionLoading is { IsCompleted: false })
+            {
+                _startWhenReady = true; // starts as soon as the model has loaded
+                UpdateStatus("Loading speech model… will start when ready");
+            }
+            else
+            {
+                MessageBox.Show(this, ModelLocator.MissingMessage(), "ScriptPrompter", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            return;
+        }
+
+        if (CountdownBox.IsChecked == true) RunCountdown(StartListening);
+        else StartListening();
+    }
+
+    private void RunCountdown(Action then)
+    {
+        int n = 3;
+        CountdownText.Text = n.ToString();
+        CountdownText.Visibility = Visibility.Visible;
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        timer.Tick += (_, _) =>
+        {
+            n--;
+            if (n > 0)
+            {
+                CountdownText.Text = n.ToString();
+                return;
+            }
+            timer.Stop();
+            CountdownText.Visibility = Visibility.Collapsed;
+            then();
+        };
+        timer.Start();
+    }
+
+    private void StartListening()
+    {
+        if (_session is null) return;
+        try
+        {
+            _mic ??= CreateMicrophone();
+            _mic.Start();
+        }
+        catch (Exception ex) when (ex is NAudio.MmException or InvalidOperationException)
+        {
+            _mic?.Dispose();
+            _mic = null;
+            MessageBox.Show(this, $"The microphone could not be opened:\n{ex.Message}", "ScriptPrompter", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        _session.IsListening = true;
+        _listening = true;
+        StartButton.Content = "Pause (Space)";
+        Toolbar.Visibility = Visibility.Collapsed;
+        UpdateStatus();
+    }
+
+    private MicrophoneSource CreateMicrophone()
+    {
+        var mic = new MicrophoneSource(_settings.MicrophoneDevice);
+        mic.SamplesAvailable += samples => _session?.AddSamples(samples);
+        mic.LevelChanged += level => Dispatcher.BeginInvoke(() => LevelBar.Width = Math.Min(1, level * 1.5) * 120);
+        mic.Failed += (_, ex) => Dispatcher.BeginInvoke(() =>
+        {
+            Pause();
+            MessageBox.Show(this, $"The microphone stopped:\n{ex.Message}", "ScriptPrompter", MessageBoxButton.OK, MessageBoxImage.Warning);
+        });
+        return mic;
+    }
+
+    private void Pause()
+    {
+        _startWhenReady = false;
+        if (_session is not null) _session.IsListening = false;
+        if (_listening) _mic?.Stop();
+        _listening = false;
+        LevelBar.Width = 0;
+        StartButton.Content = "Start (Space)";
+        Toolbar.Visibility = Visibility.Visible;
+        UpdateStatus();
+    }
+
+    /// <summary>Manual move: the session (if loaded) keeps tracking from the new place.</summary>
+    private void SeekToLine(int lineIndex)
+    {
+        if (_doc is null) return;
+        lineIndex = Math.Clamp(lineIndex, 0, _doc.Lines.Count - 1);
+        var first = _doc.Tokens.FirstOrDefault(t => t.LineIndex >= lineIndex);
+        SeekToPosition(first is null ? _doc.Tokens.Count - 1 : first.Index - 1);
+    }
+
+    private void SeekToPosition(int position)
+    {
+        if (_doc is null) return;
+        _position = Math.Clamp(position, -1, _doc.Tokens.Count - 1);
+        _session?.Seek(_position);
+        RenderHighlights();
+        UpdateStatus();
+    }
+
+    /// <summary>Moves by spoken lines (skipping blank lines and directions).</summary>
+    private void MoveLines(int delta)
+    {
+        if (_doc is null) return;
+        var spoken = _doc.Lines.Where(l => l.IsSpoken).Select(l => l.Index).ToList();
+        int current = spoken.IndexOf(_doc.LineOf(Math.Max(_position, 0)));
+        // When the current line has been fully read, "next line" is the one after it.
+        int target = Math.Clamp(current + delta, 0, spoken.Count - 1);
+        SeekToLine(spoken[target]);
+    }
+
+    // ---------------------------------------------------------------- status
+
+    private void UpdateStatus(string? message = null)
+    {
+        if (message is not null)
+        {
+            StatusText.Text = message;
+            return;
+        }
+        if (_doc is null)
+        {
+            StatusText.Text = "No script loaded";
+            return;
+        }
+
+        int spokenLines = _doc.Lines.Count(l => l.IsSpoken);
+        int lineNumber = _doc.Lines.Take(_doc.LineOf(Math.Max(_position, 0)) + 1).Count(l => l.IsSpoken);
+        string where = $"{_scriptName}  ·  line {lineNumber} of {spokenLines}";
+        string state = !_listening
+            ? (_session is null ? "Speech model not loaded" : "Paused, press Space to start")
+            : _state switch
+            {
+                TrackingState.Waiting => "Listening for the first words",
+                TrackingState.Locked => "Following",
+                TrackingState.OffScript => "Off script, holding your place",
+                TrackingState.Searching => "Lost the place, listening for the script",
+                _ => "",
+            };
+        StatusText.Text = $"{state}  ·  {where}";
+    }
+
+    // ---------------------------------------------------------------- input
+
+    private void OnKeyDown(object sender, KeyEventArgs e)
+    {
+        bool ctrl = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
+        switch (e.Key)
+        {
+            case Key.Space:
+                ToggleListening();
+                break;
+            case Key.Down:
+                MoveLines(1);
+                break;
+            case Key.Up:
+                MoveLines(-1);
+                break;
+            case Key.PageDown:
+                MoveLines(5);
+                break;
+            case Key.PageUp:
+                MoveLines(-5);
+                break;
+            case Key.Home:
+                SeekToPosition(-1);
+                break;
+            case Key.F11:
+                ToggleFullScreen();
+                break;
+            case Key.Escape:
+                if (WindowStyle == WindowStyle.None) ToggleFullScreen();
+                else Pause();
+                break;
+            case Key.O when ctrl:
+                OnOpen(this, new RoutedEventArgs());
+                break;
+            case Key.V when ctrl:
+                OnPaste(this, new RoutedEventArgs());
+                break;
+            case Key.OemPlus or Key.Add when ctrl:
+                FontSlider.Value = Math.Min(FontSlider.Maximum, FontSlider.Value + 4);
+                break;
+            case Key.OemMinus or Key.Subtract when ctrl:
+                FontSlider.Value = Math.Max(FontSlider.Minimum, FontSlider.Value - 4);
+                break;
+            default:
+                return;
+        }
+        e.Handled = true;
+    }
+
+    private void OnMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        MoveLines(e.Delta > 0 ? -1 : 1);
+        e.Handled = true;
+    }
+
+    private void OnLineClicked(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is TextBlock { Tag: int line }) SeekToLine(line);
+    }
+
+    private void OnMouseMove(object sender, MouseEventArgs e)
+    {
+        if (!_listening) return;
+        if (e.GetPosition(this).Y < 80)
+        {
+            Toolbar.Visibility = Visibility.Visible;
+            _toolbarTimer.Stop();
+            _toolbarTimer.Start();
+        }
+    }
+
+    private void ToggleFullScreen()
+    {
+        if (WindowStyle == WindowStyle.None)
+        {
+            WindowStyle = WindowStyle.SingleBorderWindow;
+            WindowState = _stateBeforeFullScreen;
+        }
+        else
+        {
+            _stateBeforeFullScreen = WindowState;
+            WindowStyle = WindowStyle.None;
+            WindowState = WindowState.Normal; // re-maximise so the taskbar is covered
+            WindowState = WindowState.Maximized;
+        }
+    }
+
+    private void OnOpen(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog { Filter = ScriptImporter.FileFilter, Title = "Open script" };
+        if (dialog.ShowDialog(this) == true) LoadScriptFile(dialog.FileName);
+    }
+
+    private void OnPaste(object sender, RoutedEventArgs e)
+    {
+        if (!Clipboard.ContainsText()) return;
+        LoadScript(Clipboard.GetText(), "Pasted script");
+        _settings.LastScriptPath = null;
+    }
+
+    private void OnRestart(object sender, RoutedEventArgs e) => SeekToPosition(-1);
+
+    private void OnDrop(object sender, DragEventArgs e)
+    {
+        if (e.Data.GetData(DataFormats.FileDrop) is string[] { Length: > 0 } files) LoadScriptFile(files[0]);
+    }
+
+    private void OnFontSizeChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        _settings.FontSize = Math.Round(e.NewValue);
+        if (IsInitialized && _doc is not null) ApplyStyle();
+    }
+
+    private void OnThemeChanged(object sender, SelectionChangedEventArgs e)
+    {
+        _settings.Theme = (PrompterTheme)Math.Max(0, ThemeBox.SelectedIndex);
+        if (_doc is not null) ApplyStyle();
+        else Background = new SolidColorBrush(Palette().Background);
+    }
+
+    private void LoadMicrophones()
+    {
+        try
+        {
+            var devices = MicrophoneSource.ListDevices();
+            MicBox.ItemsSource = devices.Select(d => d.Name).ToList();
+            MicBox.Tag = devices;
+            int index = devices.ToList().FindIndex(d => d.Number == _settings.MicrophoneDevice);
+            MicBox.SelectedIndex = Math.Max(0, index);
+        }
+        catch (Exception ex) when (ex is NAudio.MmException or DllNotFoundException)
+        {
+            MicBox.ItemsSource = new[] { "No microphone found" };
+            MicBox.SelectedIndex = 0;
+        }
+    }
+
+    private void OnMicChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (MicBox.Tag is not IReadOnlyList<(int Number, string Name)> devices || MicBox.SelectedIndex < 0) return;
+        _settings.MicrophoneDevice = devices[MicBox.SelectedIndex].Number;
+        bool wasListening = _listening;
+        if (wasListening) Pause();
+        _mic?.Dispose();
+        _mic = null;
+        if (wasListening) StartListening();
+    }
+
+    private void OnOptionChanged(object sender, RoutedEventArgs e)
+    {
+        _settings.Countdown = CountdownBox.IsChecked == true;
+        _settings.ShowHeardWords = HeardBox.IsChecked == true;
+        if (!_settings.ShowHeardWords) HeardText.Text = "";
+    }
+
+    private async void OnClosing(object? sender, CancelEventArgs e)
+    {
+        CompositionTarget.Rendering -= OnRendering;
+        _settings.Save();
+        _mic?.Dispose();
+        _mic = null;
+        if (_session is not null)
+        {
+            var session = _session;
+            _session = null;
+            await session.DisposeAsync();
+        }
+    }
+}
