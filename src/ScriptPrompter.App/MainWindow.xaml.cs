@@ -24,6 +24,8 @@ public partial class MainWindow : Window
 {
     private readonly AppSettings _settings = AppSettings.Load();
     private readonly List<TextBlock> _lineBlocks = [];
+    // Each line sits in a full-width border that carries the current-line band and accent bar.
+    private readonly List<Border> _lineBorders = [];
     private readonly DispatcherTimer _toolbarTimer = new() { Interval = TimeSpan.FromSeconds(3) };
     private ScriptDocument? _doc;
     private ILookup<int, ScriptToken> _tokensByLine = Array.Empty<ScriptToken>().ToLookup(t => t.LineIndex);
@@ -197,6 +199,7 @@ public partial class MainWindow : Window
     {
         LinesPanel.Children.Clear();
         _lineBlocks.Clear();
+        _lineBorders.Clear();
         if (_doc is null) return;
 
         foreach (var line in _doc.Lines)
@@ -208,8 +211,10 @@ public partial class MainWindow : Window
                 Cursor = Cursors.Hand,
             };
             block.MouseLeftButtonUp += OnLineClicked;
+            var border = new Border { Child = block, BorderBrush = Brushes.Transparent, Background = Brushes.Transparent };
             _lineBlocks.Add(block);
-            LinesPanel.Children.Add(block);
+            _lineBorders.Add(border);
+            LinesPanel.Children.Add(border);
         }
         ApplyStyle();
     }
@@ -241,9 +246,12 @@ public partial class MainWindow : Window
     private void ApplyMargins()
     {
         double side = PrompterLayout.SideMargin(PrompterArea.ActualWidth, _settings.MarginFraction);
-        foreach (var block in _lineBlocks)
+        double gap = _settings.FontSize * 0.35;
+        foreach (var border in _lineBorders)
         {
-            block.Margin = new Thickness(side, 0, side, _settings.FontSize * 0.35);
+            // The band spans the full width and the gap around the line; the bar sits at the left edge.
+            border.BorderThickness = new Thickness(CurrentBarWidth, 0, 0, 0);
+            border.Padding = new Thickness(Math.Max(0, side - CurrentBarWidth), gap / 2, side, gap / 2);
         }
     }
 
@@ -274,27 +282,49 @@ public partial class MainWindow : Window
         _ => (Colors.Black, Colors.White, Color.FromRgb(0x77, 0x77, 0x77), Color.FromRgb(0x88, 0x99, 0xCC)),
     };
 
+    private const double CurrentBarWidth = 10;
+
+    /// <summary>Current word text and background, and the band behind the current line.</summary>
+    /// Ahead is the colour of later lines, a step softer than the current line so it stands out.
+    private (Color Word, Color WordBack, Color Band, Color Ahead) CurrentPalette() => _settings.Theme switch
+    {
+        PrompterTheme.Light => (Color.FromRgb(0x00, 0x00, 0x00), Color.FromRgb(0xFF, 0xD8, 0x66), Color.FromRgb(0xC4, 0xDA, 0xF7), Color.FromRgb(0x44, 0x44, 0x44)),
+        PrompterTheme.HighContrast => (Color.FromRgb(0x00, 0x00, 0x00), Color.FromRgb(0x00, 0xE5, 0xFF), Color.FromRgb(0x0B, 0x3B, 0x8C), Color.FromRgb(0xD9, 0xCE, 0x00)),
+        _ => (Color.FromRgb(0x11, 0x11, 0x11), Color.FromRgb(0xE8, 0xB3, 0x3C), Color.FromRgb(0x24, 0x44, 0x7A), Color.FromRgb(0xC4, 0xC4, 0xC4)),
+    };
+
     /// <summary>
-    /// Said words are dimmed, words still to come are bright. Only lines whose state changed since
-    /// the last call are rebuilt, so this is cheap on every position update.
+    /// Past, present and future: said words are dimmed, the word just heard is marked in the accent
+    /// colour, the current line has a band behind it, and words still to come are bright (Ctrl+H
+    /// switches the marks). Only lines whose state changed since the last call are rebuilt, so this
+    /// is cheap on every position update.
     /// </summary>
     private void RenderHighlights()
     {
         if (_doc is null || _renderedPosition == _position) return;
         var (_, upcoming, said, direction) = Palette();
+        var (word, wordBack, band, ahead) = CurrentPalette();
+        var aheadBrush = new SolidColorBrush(ahead);
         var saidBrush = new SolidColorBrush(said);
         var upcomingBrush = new SolidColorBrush(upcoming);
         var directionBrush = new SolidColorBrush(direction);
+        var wordBrush = new SolidColorBrush(word);
+        var wordBackBrush = new SolidColorBrush(wordBack);
+        var bandBrush = new SolidColorBrush(band);
+        bool markWord = ReadingSpans.ShowsWord(_settings.Highlight);
+        bool markLine = ReadingSpans.ShowsLine(_settings.Highlight);
+        int currentLine = _position < 0 ? -1 : _doc.LineOf(_position);
 
         int fromLine, toLine;
-        if (_renderedPosition < -1)
+        // Before the first word no line is current, so starting or restarting redraws everything.
+        if (_renderedPosition < 0 || _position < 0)
         {
             fromLine = 0;
             toLine = _doc.Lines.Count - 1;
         }
         else
         {
-            int a = _doc.LineOf(_renderedPosition), b = _doc.LineOf(_position);
+            int a = _doc.LineOf(Math.Max(_renderedPosition, 0)), b = _doc.LineOf(Math.Max(_position, 0));
             fromLine = Math.Min(a, b);
             toLine = Math.Max(a, b);
         }
@@ -304,22 +334,45 @@ public partial class MainWindow : Window
             var line = _doc.Lines[li];
             var block = _lineBlocks[li];
             block.Inlines.Clear();
+            bool isCurrent = markLine && li == currentLine;
+            _lineBorders[li].Background = isCurrent ? bandBrush : Brushes.Transparent;
+            _lineBorders[li].BorderBrush = isCurrent ? wordBackBrush : Brushes.Transparent;
             if (!line.IsSpoken)
             {
                 block.Inlines.Add(new Run(line.Text) { Foreground = directionBrush });
                 continue;
             }
 
-            // Characters up to the end of the last said word on this line are dimmed.
-            int saidChars = 0;
-            foreach (var token in _tokensByLine[li].Where(t => t.Index <= _position))
+            var spans = ReadingSpans.For(line.Text.Length, _tokensByLine[li], _position, markWord);
+            if (spans.PastEnd > 0) block.Inlines.Add(new Run(line.Text[..spans.PastEnd]) { Foreground = saidBrush });
+            if (spans.HasCurrent)
             {
-                saidChars = Math.Max(saidChars, token.CharStart + token.CharLength);
+                block.Inlines.Add(new Run(line.Text[spans.CurrentStart..spans.CurrentEnd])
+                {
+                    Foreground = wordBrush,
+                    Background = wordBackBrush,
+                });
             }
-            if (saidChars > 0) block.Inlines.Add(new Run(line.Text[..saidChars]) { Foreground = saidBrush });
-            if (saidChars < line.Text.Length) block.Inlines.Add(new Run(line.Text[saidChars..]) { Foreground = upcomingBrush });
+            var futureBrush = markLine && li > currentLine && currentLine >= 0 ? aheadBrush : upcomingBrush;
+            if (spans.CurrentEnd < line.Text.Length) block.Inlines.Add(new Run(line.Text[spans.CurrentEnd..]) { Foreground = futureBrush });
         }
         _renderedPosition = _position;
+    }
+
+    /// <summary>Ctrl+H: word and line, word only, line only, off.</summary>
+    private void CycleHighlight()
+    {
+        _settings.Highlight = ReadingSpans.Next(_settings.Highlight);
+        _renderedPosition = -2;
+        RenderHighlights();
+        string what = _settings.Highlight switch
+        {
+            HighlightStyle.WordAndLine => "current word and line",
+            HighlightStyle.Word => "current word",
+            HighlightStyle.Line => "current line",
+            _ => "said words dimmed only",
+        };
+        UpdateStatus($"Highlight: {what}  (Ctrl+H to change)");
     }
 
     private void LayoutReadingZone()
@@ -606,6 +659,9 @@ public partial class MainWindow : Window
                 break;
             case Key.OemMinus or Key.Subtract when ctrl:
                 FontSlider.Value = Math.Max(FontSlider.Minimum, FontSlider.Value - 4);
+                break;
+            case Key.H when ctrl:
+                CycleHighlight();
                 break;
             case Key.OemCloseBrackets when ctrl:
                 ChangeLookAhead(+0.5);
