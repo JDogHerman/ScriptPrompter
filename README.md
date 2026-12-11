@@ -18,6 +18,7 @@ Every CI run on Windows publishes a ready-to-run build as the **ScriptPrompter-w
 | Click a line | Move there; tracking carries on from that line |
 | Up / Down, mouse wheel | Back or forward one line |
 | Page Up / Page Down | Back or forward five lines |
+| 1, 2, 3 | When lost, jump to a numbered suggested line |
 | Home | Back to the first line (starts a fresh rehearsal run) |
 | Ctrl+R or Report | Rehearsal report for this run |
 | Ctrl+M | Mirror the script left to right for teleprompter glass |
@@ -39,6 +40,8 @@ Words already said turn grey. Stage directions in `[brackets]` or `(parentheses)
 | `*word*` or `**several words**` (or bold in Markdown) | the words in bold, underlined |
 
 Brackets or parentheses holding anything else are still stage directions, shown in the direction colour. A cue can be on its own line or inside a line.
+
+**Recovery helper.** When the arrow turns red (lost the place), up to three lines where you might be are tinted and numbered: where the words you just said match the script, and the line after the last place it was sure of. Press 1, 2 or 3, or click a line, to go there; the highlights go as soon as it is following again. Nothing scrolls by itself.
 
 **Rehearsal report.** Each run (from opening a script or pressing Home) is recorded on this computer only. When you pause at the end of the script, or press Ctrl+R at any time, a report shows the total time (pauses left out), your average pace in words per minute, lines you skipped, where you ad-libbed or it lost your place and for how long, and lines you read noticeably slower or faster than your typical pace. Click an entry to go to that line; the report can be copied or saved as text.
 

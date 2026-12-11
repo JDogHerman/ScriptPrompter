@@ -163,7 +163,11 @@ public partial class MainWindow : Window
         _session.Heard += (_, e) =>
         {
             var words = string.Join(' ', e.Words.TakeLast(8).Select(w => w.Text));
-            Dispatcher.BeginInvoke(() => HeardText.Text = HeardBox.IsChecked == true ? words : "");
+            Dispatcher.BeginInvoke(() =>
+            {
+                HeardText.Text = HeardBox.IsChecked == true ? words : "";
+                RecoveryHeard(e);
+            });
         };
         UpdateStatus();
         if (_startWhenReady)
@@ -303,6 +307,7 @@ public partial class MainWindow : Window
             var line = _doc.Lines[li];
             var block = _lineBlocks[li];
             block.Inlines.Clear();
+            AddRecoveryBadge(block, li);
             if (!line.IsSpoken)
             {
                 AddDirectionLine(block, line.Text, directionBrush);
@@ -387,6 +392,7 @@ public partial class MainWindow : Window
         _position = update.Position;
         _state = update.State;
         RehearsalPosition(update);
+        RecoveryPosition(update);
         RenderHighlights();
         UpdateStatus();
     }
@@ -525,6 +531,7 @@ public partial class MainWindow : Window
         _position = Math.Clamp(position, -1, _doc.Tokens.Count - 1);
         _session?.Seek(_position);
         RehearsalSeek(_position);
+        ClearRecovery();
         RenderHighlights();
         UpdateStatus();
     }
@@ -559,6 +566,7 @@ public partial class MainWindow : Window
         int lineNumber = _doc.Lines.Take(_doc.LineOf(Math.Max(_position, 0)) + 1).Count(l => l.IsSpoken);
         string where = $"{_scriptName}  ·  line {lineNumber} of {spokenLines}";
         string state = TrackingIndicator.Describe(_listening, _session is not null, _state);
+        if (HasRecoveryCandidates) state += $"  ·  press {(_candidates.Count == 1 ? "1" : $"1 to {_candidates.Count}")} or click a highlighted line";
         StatusText.Text = $"{state}  ·  {where}";
         UpdateIndicator();
         UpdatePace();
@@ -592,6 +600,9 @@ public partial class MainWindow : Window
                 break;
             case Key.R when ctrl:
                 ShowReport();
+                break;
+            case Key.D1 or Key.D2 or Key.D3 or Key.NumPad1 or Key.NumPad2 or Key.NumPad3 when !ctrl && HasRecoveryCandidates:
+                JumpToCandidate(e.Key is Key.D1 or Key.NumPad1 ? 0 : e.Key is Key.D2 or Key.NumPad2 ? 1 : 2);
                 break;
             case Key.F1:
                 ShowAbout();
