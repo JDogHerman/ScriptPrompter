@@ -155,7 +155,8 @@ public static partial class ScriptImporter
     // ------------------------------------------------------------------ HTML
 
     /// <summary>
-    /// Text of an HTML file, one line per paragraph, heading or list item. Understands &lt;b&gt;, &lt;strong&gt;,
+    /// Text of an HTML file, one line per paragraph, heading or list item. Headings (&lt;h1&gt; to &lt;h6&gt;)
+    /// become section headings in [brackets]. Understands &lt;b&gt;, &lt;strong&gt;,
     /// &lt;u&gt;, &lt;i&gt;, &lt;em&gt;, inline styles, and the CSS classes Google Docs uses for bold and italic.
     /// A .zip (Google Docs' "Web page (.html, zipped)") is opened and its first .html file read.
     /// </summary>
@@ -188,6 +189,7 @@ public static partial class ScriptImporter
         void Flush()
         {
             var line = Compose(spans);
+            if (stack.Any(s => s.Tag is "h1" or "h2" or "h3" or "h4" or "h5" or "h6")) line = AsHeading(line);
             spans.Clear();
             if (line.Length > 0) sb.AppendLine(line);
             else if (sb.Length > 0 && !sb.ToString().EndsWith("\n\n", StringComparison.Ordinal)) sb.AppendLine();

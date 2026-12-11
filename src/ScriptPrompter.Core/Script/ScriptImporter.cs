@@ -31,7 +31,8 @@ public static partial class ScriptImporter
     public static ScriptDocument Load(string path) => ScriptParser.Parse(LoadText(path));
 
     /// <summary>
-    /// One line per Word paragraph. Italic-only paragraphs become stage directions in [brackets]; bold
+    /// One line per Word paragraph. Paragraphs in a Heading or Title style become section headings
+    /// (<c>[Heading]</c>: shown, listed in the jump list, not tracked). Italic-only paragraphs become stage directions in [brackets]; bold
     /// or underlined words become <c>**emphasis**</c> delivery marks (unless the whole paragraph is bold).
     /// </summary>
     public static string FromDocx(string path)
@@ -46,7 +47,11 @@ public static partial class ScriptImporter
             var spans = p.Descendants<W.Run>().Where(r => r.InnerText.Length > 0)
                 .Select(r => new Span(r.InnerText, IsOn(r.RunProperties?.Bold) || IsUnderlined(r.RunProperties?.Underline), IsOn(r.RunProperties?.Italic)))
                 .ToList();
-            sb.AppendLine(Compose(spans));
+            var styleId = p.ParagraphProperties?.ParagraphStyleId?.Val?.Value;
+            bool heading = styleId is not null
+                && (styleId.StartsWith("Heading", StringComparison.OrdinalIgnoreCase) || styleId.Equals("Title", StringComparison.OrdinalIgnoreCase));
+            var line = Compose(spans);
+            sb.AppendLine(heading ? AsHeading(line) : line);
         }
         return sb.ToString();
     }
@@ -57,14 +62,16 @@ public static partial class ScriptImporter
         underline?.Val is { } v && v.Value != W.UnderlineValues.None;
 
     /// <summary>
-    /// Strips Markdown markup (headings, links, list markers, code), keeping the words. Emphasis is kept
-    /// as delivery-mark notation: <c>**strong**</c> and <c>*em*</c> stay, <c>__x__</c> and <c>_x_</c> become them.
+    /// Strips Markdown markup (links, list markers, code), keeping the words. Headings (<c># Intro</c>)
+    /// become section headings, <c>[Intro]</c>: shown and listed in the jump list, but not tracked. Emphasis
+    /// is kept as delivery-mark notation: <c>**strong**</c> and <c>*em*</c> stay, <c>__x__</c> and <c>_x_</c> become them.
     /// </summary>
     public static string FromMarkdown(string markdown)
     {
         var lines = markdown.Replace("\r\n", "\n").Split('\n').Select(line =>
         {
-            line = Heading().Replace(line, "");
+            if (Heading().Match(line) is { Success: true } heading)
+                return AsHeading(Link().Replace(line[heading.Length..], "$1").Replace("`", "").Replace("__", "").Trim().TrimEnd('#'));
             line = ListMarker().Replace(line, "");
             line = Link().Replace(line, "$1");
             line = line.Replace("__", "**").Replace("`", "");
@@ -72,6 +79,19 @@ public static partial class ScriptImporter
             return line;
         });
         return string.Join('\n', lines);
+    }
+
+    /// <summary>
+    /// A heading as a script line: <c>[Title]</c>, a direction line that the jump list shows as a section
+    /// and the tracker does not expect to hear. Emphasis markers are dropped; a heading already in
+    /// brackets or parentheses is kept as it is.
+    /// </summary>
+    internal static string AsHeading(string text)
+    {
+        var t = text.Replace("**", "").Replace("*", "").Trim();
+        if (t.Length == 0) return "";
+        if (t.Length > 1 && ((t[0] == '[' && t[^1] == ']') || (t[0] == '(' && t[^1] == ')'))) return t;
+        return $"[{t}]";
     }
 
     [GeneratedRegex(@"^\s{0,3}#{1,6}\s+")]
