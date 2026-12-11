@@ -56,6 +56,7 @@ public partial class MainWindow : Window
         HeardBox.IsChecked = _settings.ShowHeardWords;
         LoadMicrophones();
         LoadLayoutOptions();
+        LoadOutputOptions();
         InitRemote();
 
         _toolbarTimer.Tick += (_, _) =>
@@ -98,6 +99,7 @@ public partial class MainWindow : Window
 
     private void LoadScript(string text, string name)
     {
+        _recorder = null; // the old run ends without a report
         Pause();
         var doc = ScriptParser.Parse(text);
         if (doc.Tokens.Count == 0)
@@ -109,12 +111,15 @@ public partial class MainWindow : Window
         _doc = doc;
         _tokensByLine = doc.Tokens.ToLookup(t => t.LineIndex);
         _scriptName = name;
+        _scriptLoads++;
+        _scriptEdited = false;
         _position = -1;
         _renderedPosition = -2;
         _state = TrackingState.Waiting;
         _follower.Reset(0);
         EmptyHint.Visibility = Visibility.Collapsed;
         BuildLines();
+        ResetRehearsal();
         Scroller.ScrollToVerticalOffset(0);
         _ = CreateSessionAsync(doc);
         UpdateStatus();
@@ -122,6 +127,7 @@ public partial class MainWindow : Window
 
     private async Task CreateSessionAsync(ScriptDocument doc)
     {
+        int load = _scriptLoads;
         var old = _session;
         _session = null;
         if (old is not null) await old.DisposeAsync();
@@ -154,19 +160,24 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (session is null || !ReferenceEquals(doc, _doc))
+        if (session is null || load != _scriptLoads)
         {
             if (session is not null) await session.DisposeAsync(); // the script changed while loading
             return;
         }
 
         _session = session;
+        if (!ReferenceEquals(doc, _doc)) _session.ReplaceScript(_doc!, _position); // edited while the model loaded
         _session.Seek(_position);
         _session.PositionChanged += (_, u) => Dispatcher.BeginInvoke(() => OnPositionChanged(u));
         _session.Heard += (_, e) =>
         {
             var words = string.Join(' ', e.Words.TakeLast(8).Select(w => w.Text));
-            Dispatcher.BeginInvoke(() => HeardText.Text = HeardBox.IsChecked == true ? words : "");
+            Dispatcher.BeginInvoke(() =>
+            {
+                HeardText.Text = HeardBox.IsChecked == true ? words : "";
+                RecoveryHeard(e);
+            });
         };
         UpdateStatus();
         if (_startWhenReady)
@@ -211,6 +222,7 @@ public partial class MainWindow : Window
                 Cursor = Cursors.Hand,
             };
             block.MouseLeftButtonUp += OnLineClicked;
+            block.MouseRightButtonUp += OnLineRightClicked;
             var border = new Border { Child = block, BorderBrush = Brushes.Transparent, Background = Brushes.Transparent };
             _lineBlocks.Add(block);
             _lineBorders.Add(border);
@@ -224,6 +236,7 @@ public partial class MainWindow : Window
     {
         var (background, _, _, _) = Palette();
         Background = new SolidColorBrush(background);
+        _output?.SetBackground(background);
         double size = _settings.FontSize;
         var family = new FontFamily(PrompterLayout.ResolveFontFamily(_settings.FontFamily, InstalledFonts()));
         var weight = WeightOf(_settings.FontWeight);
@@ -337,24 +350,17 @@ public partial class MainWindow : Window
             bool isCurrent = markLine && li == currentLine;
             _lineBorders[li].Background = isCurrent ? bandBrush : Brushes.Transparent;
             _lineBorders[li].BorderBrush = isCurrent ? wordBackBrush : Brushes.Transparent;
+            AddRecoveryBadge(block, li);
             if (!line.IsSpoken)
             {
-                block.Inlines.Add(new Run(line.Text) { Foreground = directionBrush });
+                AddDirectionLine(block, line.Text, directionBrush);
                 continue;
             }
 
             var spans = ReadingSpans.For(line.Text.Length, _tokensByLine[li], _position, markWord);
-            if (spans.PastEnd > 0) block.Inlines.Add(new Run(line.Text[..spans.PastEnd]) { Foreground = saidBrush });
-            if (spans.HasCurrent)
-            {
-                block.Inlines.Add(new Run(line.Text[spans.CurrentStart..spans.CurrentEnd])
-                {
-                    Foreground = wordBrush,
-                    Background = wordBackBrush,
-                });
-            }
             var futureBrush = markLine && li > currentLine && currentLine >= 0 ? aheadBrush : upcomingBrush;
-            if (spans.CurrentEnd < line.Text.Length) block.Inlines.Add(new Run(line.Text[spans.CurrentEnd..]) { Foreground = futureBrush });
+            // Past, current word and future, drawn through the delivery marks (cues, emphasis, directions).
+            AddMarkedLine(block, line.Text, spans, saidBrush, wordBrush, wordBackBrush, futureBrush, directionBrush);
         }
         _renderedPosition = _position;
     }
@@ -441,6 +447,8 @@ public partial class MainWindow : Window
     {
         _position = update.Position;
         _state = update.State;
+        RehearsalPosition(update);
+        RecoveryPosition(update);
         RenderHighlights();
         UpdateStatus();
     }
@@ -530,6 +538,7 @@ public partial class MainWindow : Window
         }
         _session.IsListening = true;
         _listening = true;
+        RehearsalStarted();
         StartButton.Content = "Pause (Space)";
         LayoutButton.IsChecked = false;
         Toolbar.Visibility = Visibility.Collapsed;
@@ -552,6 +561,7 @@ public partial class MainWindow : Window
     private void Pause()
     {
         _startWhenReady = false;
+        bool wasListening = _listening;
         if (_session is not null) _session.IsListening = false;
         if (_listening) _mic?.Stop();
         _listening = false;
@@ -559,6 +569,7 @@ public partial class MainWindow : Window
         StartButton.Content = "Start (Space)";
         Toolbar.Visibility = Visibility.Visible;
         UpdateStatus();
+        if (wasListening) RehearsalPaused();
     }
 
     /// <summary>Manual move: the session (if loaded) keeps tracking from the new place.</summary>
@@ -573,6 +584,8 @@ public partial class MainWindow : Window
         if (_doc is null) return;
         _position = Math.Clamp(position, -1, _doc.Tokens.Count - 1);
         _session?.Seek(_position);
+        RehearsalSeek(_position);
+        ClearRecovery();
         RenderHighlights();
         UpdateStatus();
     }
@@ -604,8 +617,10 @@ public partial class MainWindow : Window
         int lineNumber = _doc.Lines.Take(_doc.LineOf(Math.Max(_position, 0)) + 1).Count(l => l.IsSpoken);
         string where = $"{_scriptName}  ·  line {lineNumber} of {spokenLines}";
         string state = TrackingIndicator.Describe(_listening, _session is not null, _state);
+        if (HasRecoveryCandidates) state += $"  ·  press {(_candidates.Count == 1 ? "1" : $"1 to {_candidates.Count}")} or click a highlighted line";
         StatusText.Text = $"{state}  ·  {where}";
         UpdateIndicator();
+        UpdatePace();
     }
 
     // ---------------------------------------------------------------- input
@@ -613,6 +628,7 @@ public partial class MainWindow : Window
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
         bool ctrl = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
+        if (e.OriginalSource is TextBox) return; // typing in an option box, not prompter keys
         switch (e.Key)
         {
             case Key.Space:
@@ -631,7 +647,13 @@ public partial class MainWindow : Window
                 MoveLines(-5);
                 break;
             case Key.Home:
-                SeekToPosition(-1);
+                BackToTop();
+                break;
+            case Key.R when ctrl:
+                ShowReport();
+                break;
+            case Key.D1 or Key.D2 or Key.D3 or Key.NumPad1 or Key.NumPad2 or Key.NumPad3 when !ctrl && HasRecoveryCandidates:
+                JumpToCandidate(e.Key is Key.D1 or Key.NumPad1 ? 0 : e.Key is Key.D2 or Key.NumPad2 ? 1 : 2);
                 break;
             case Key.F1:
                 ShowAbout();
@@ -647,6 +669,15 @@ public partial class MainWindow : Window
             case Key.Escape:
                 if (WindowStyle == WindowStyle.None) ToggleFullScreen();
                 else Pause();
+                break;
+            case Key.F2:
+                EditLine(_doc is null ? 0 : _doc.LineOf(Math.Max(_position, 0)));
+                break;
+            case Key.S when ctrl:
+                SaveScript();
+                break;
+            case Key.D when ctrl:
+                ToggleOutput();
                 break;
             case Key.O when ctrl:
                 OnOpen(this, new RoutedEventArgs());
@@ -726,7 +757,14 @@ public partial class MainWindow : Window
         _settings.LastScriptPath = null;
     }
 
-    private void OnRestart(object sender, RoutedEventArgs e) => SeekToPosition(-1);
+    private void OnRestart(object sender, RoutedEventArgs e) => BackToTop();
+
+    /// <summary>Back to the first line; also starts a fresh rehearsal run.</summary>
+    private void BackToTop()
+    {
+        SeekToPosition(-1);
+        ResetRehearsal();
+    }
 
     private void OnDrop(object sender, DragEventArgs e)
     {
@@ -834,6 +872,7 @@ public partial class MainWindow : Window
     private async void OnClosing(object? sender, CancelEventArgs e)
     {
         CompositionTarget.Rendering -= OnRendering;
+        _output?.Close();
         _settings.Save();
         _mic?.Dispose();
         _mic = null;

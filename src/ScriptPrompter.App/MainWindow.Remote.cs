@@ -203,7 +203,7 @@ public partial class MainWindow
                 MoveLines(-5);
                 break;
             case RemoteCommandKind.Restart:
-                SeekToPosition(-1);
+                BackToTop(); // same as Home: also starts a fresh rehearsal run
                 break;
             case RemoteCommandKind.JumpToLine:
                 SeekToLine(command.Line);
