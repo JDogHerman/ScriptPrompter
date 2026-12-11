@@ -4,7 +4,11 @@ namespace ScriptPrompter.Core.Script;
 /// <param name="Index">Zero-based line number.</param>
 /// <param name="Text">The line exactly as shown.</param>
 /// <param name="IsSpoken">False for stage directions and other text that is shown but not tracked.</param>
-public sealed record ScriptLine(int Index, string Text, bool IsSpoken);
+public sealed record ScriptLine(int Index, string Text, bool IsSpoken)
+{
+    /// <summary>The parts of the line inside direction marks, including pieces of directions that span several lines.</summary>
+    public IReadOnlyList<DirectionSpan> Directions { get; init; } = [];
+}
 
 /// <summary>A normalised word the speaker is expected to say.</summary>
 /// <param name="Index">Zero-based token number across the whole script.</param>
@@ -19,10 +23,12 @@ public sealed class ScriptDocument
 {
     private readonly int[] _spokenOrdinal;
 
-    public ScriptDocument(IReadOnlyList<ScriptLine> lines, IReadOnlyList<ScriptToken> tokens)
+    public ScriptDocument(IReadOnlyList<ScriptLine> lines, IReadOnlyList<ScriptToken> tokens,
+        DirectionMarkers markers = DirectionMarkers.Default)
     {
         Lines = lines;
         Tokens = tokens;
+        Markers = markers;
         _spokenOrdinal = new int[lines.Count];
         int n = -1;
         for (int i = 0; i < lines.Count; i++)
@@ -35,6 +41,9 @@ public sealed class ScriptDocument
     public IReadOnlyList<ScriptLine> Lines { get; }
 
     public IReadOnlyList<ScriptToken> Tokens { get; }
+
+    /// <summary>Which marks enclosed directions when this script was parsed; edits re-parse with the same.</summary>
+    public DirectionMarkers Markers { get; }
 
     /// <summary>Line index for a token position; -1 (before the first word) maps to the first spoken line.</summary>
     public int LineOf(int tokenIndex)

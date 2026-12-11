@@ -31,12 +31,12 @@ public sealed record LineSegment(int Start, int Length, SegmentKind Kind, string
 /// Delivery marks: notation in the script that shows up as cues while reading.
 /// <list type="bullet">
 /// <item><c>[pause]</c>, <c>[breathe]</c>, <c>[slow]</c>, <c>[faster]</c>, <c>[smile]</c>, <c>[look up]</c> and
-/// similar known words in brackets or parentheses become cue markers.</item>
+/// similar known words in direction marks (brackets or parentheses by default) become cue markers.</item>
 /// <item><c>//</c> (or a lone <c>/</c> between words) is a pause mark.</item>
 /// <item><c>*word*</c>, <c>**several words**</c> mark emphasis; the asterisks are hidden.</item>
 /// </list>
 /// Splitting a line into segments never changes its text or its tracked tokens: the parser already
-/// skips bracketed text and punctuation, so the evaluation gate is unaffected.
+/// skips directions and punctuation, so the evaluation gate is unaffected.
 /// </summary>
 public static partial class DeliveryMarks
 {
@@ -79,26 +79,31 @@ public static partial class DeliveryMarks
     /// A line wholly made of one bracketed cue ("[pause]") is shown as a cue marker; other whole-line
     /// directions keep the direction style. Returns null when the line is not a cue.
     /// </summary>
-    public static string? WholeLineCue(string text)
+    public static string? WholeLineCue(string text, DirectionMarkers markers = DirectionMarkers.Default)
     {
         var t = text.Trim();
         if (t is "//" or "/") return Cues["pause"];
-        if (t.Length > 2 && ((t[0] == '[' && t[^1] == ']') || (t[0] == '(' && t[^1] == ')'))) return CueLabel(t[1..^1]);
+        if (t.Length > 2 && DirectionMarkerChars.IsWrapped(t, markers)) return CueLabel(t[1..^1]);
         return null;
     }
 
     /// <summary>Splits a spoken line into drawable segments that together cover every character.</summary>
-    public static IReadOnlyList<LineSegment> Segment(string text)
+    /// <param name="text">The line.</param>
+    /// <param name="directions">The line's directions as the parser found them (<see cref="ScriptLine.Directions"/>),
+    /// which include pieces of directions spanning several lines; null finds them in this line alone with the default marks.</param>
+    public static IReadOnlyList<LineSegment> Segment(string text, IReadOnlyList<DirectionSpan>? directions = null)
     {
         var kinds = new SegmentKind[text.Length];
         var labels = new string?[text.Length];
+        directions ??= ScriptParser.DirectionsInLine(text);
 
-        // Bracketed text: a known cue or a plain inline direction.
-        foreach (Match m in Bracketed().Matches(text))
+        // Directions: a known cue such as "[pause]", or text in the direction style.
+        foreach (var d in directions)
         {
-            string? label = CueLabel(m.Groups[1].Value);
-            for (int i = m.Index; i < m.Index + m.Length; i++) kinds[i] = label is null ? SegmentKind.Direction : SegmentKind.Cue;
-            if (label is not null) labels[m.Index] = label;
+            if (d.End > text.Length) continue;
+            string? label = d.Complete && d.Length > 2 ? CueLabel(text.Substring(d.Start + 1, d.Length - 2)) : null;
+            for (int i = d.Start; i < d.End; i++) kinds[i] = label is null ? SegmentKind.Direction : SegmentKind.Cue;
+            if (label is not null) labels[d.Start] = label;
         }
 
         // Pause slashes.
@@ -139,9 +144,6 @@ public static partial class DeliveryMarks
     /// <summary>Whether a line has any marks worth drawing specially (a fast path for plain lines).</summary>
     public static bool HasMarks(string text) =>
         text.Contains('*') || text.Contains('[') || text.Contains('(') || text.Contains('/');
-
-    [GeneratedRegex(@"[\[(]([^\[\]()]*)[\])]")]
-    private static partial Regex Bracketed();
 
     // "//" anywhere, or a lone "/" with spaces (or line ends) on both sides.
     [GeneratedRegex(@"//+|(?<=^|\s)/(?=\s|$)")]

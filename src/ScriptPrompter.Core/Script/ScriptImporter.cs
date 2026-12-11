@@ -28,7 +28,7 @@ public static partial class ScriptImporter
         _ => File.ReadAllText(path),
     };
 
-    public static ScriptDocument Load(string path) => ScriptParser.Parse(LoadText(path));
+    public static ScriptDocument Load(string path, DirectionMarkers markers = DirectionMarkers.Default) => ScriptParser.Parse(LoadText(path), markers);
 
     /// <summary>
     /// One line per Word paragraph. Italic-only paragraphs become stage directions in [brackets]; bold
