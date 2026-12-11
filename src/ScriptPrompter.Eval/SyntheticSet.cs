@@ -43,6 +43,19 @@ internal static class SyntheticSet
             b.Read(0, b.LineEnd(8)).AdLib("sorry let me say that again").ReadToEnd(b.LineStart(7));
         });
 
+        yield return Make("gala-long-adlib", "A 40-word story in the middle, then back where the speaker left off.", ["adlib"], gala, b =>
+        {
+            b.Read(0, b.LineEnd(5))
+             .AdLib("and actually that reminds me of last year when the fire alarm went off right in the middle of dinner "
+                 + "and we all ended up standing in the car park in the rain with our desserts so please do not touch anything red tonight")
+             .ReadToEnd(b.LineStart(6));
+        });
+
+        yield return Make("gala-big-skip", "Skips four lines of notes and the fundraising total.", ["skip"], gala, b =>
+        {
+            b.Read(0, b.LineEnd(4)).ReadToEnd(b.LineStart(10));
+        });
+
         yield return Make("song-clean", "Song with a repeated chorus, sung through.", ["clean", "repetition"], song, b => b.ReadToEnd(0));
 
         yield return Make("song-extra-chorus", "Singer adds an extra chorus at the end.", ["repetition", "jump-back"], song, b =>
@@ -52,6 +65,11 @@ internal static class SyntheticSet
         });
 
         yield return Make("mono-clean", "Monologue at a normal pace.", ["clean"], mono, b => b.ReadToEnd(0));
+
+        yield return Make("mono-restart", "Gets six lines in, then starts again from the top.", ["jump-back"], mono, b =>
+        {
+            b.Read(0, b.LineEnd(6)).AdLib("no let me start that again from the top").Pause(1.5).ReadToEnd(0);
+        });
 
         yield return Make("mono-fast-adlib", "Fast delivery (190 wpm) with a filler-heavy ad-lib.", ["pace", "adlib"], mono, b =>
         {
