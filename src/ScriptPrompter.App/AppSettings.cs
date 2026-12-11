@@ -45,6 +45,9 @@ public sealed class AppSettings
 
     public PrompterTheme Theme { get; set; } = PrompterTheme.Dark;
 
+    /// <summary>How the current word and line are marked (Ctrl+H cycles).</summary>
+    public ScriptPrompter.Core.Display.HighlightStyle Highlight { get; set; } = ScriptPrompter.Core.Display.HighlightStyle.WordAndLine;
+
     /// <summary>WinMM device number; -1 is the Windows default input.</summary>
     public int MicrophoneDevice { get; set; } = -1;
 
