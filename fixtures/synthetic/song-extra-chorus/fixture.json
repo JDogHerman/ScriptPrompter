@@ -1,0 +1,756 @@
+{
+  "name": "song-extra-chorus",
+  "description": "Singer adds an extra chorus at the end. Synthetic: generated timings, no audio.",
+  "tags": [
+    "synthetic",
+    "repetition",
+    "jump-back"
+  ],
+  "script": "script.txt",
+  "words": [
+    {
+      "text": "the",
+      "start": 1,
+      "end": 1.272,
+      "scriptIndex": 0
+    },
+    {
+      "text": "city",
+      "start": 1.316,
+      "end": 1.615,
+      "scriptIndex": 1
+    },
+    {
+      "text": "sleeps",
+      "start": 1.661,
+      "end": 2.026,
+      "scriptIndex": 2
+    },
+    {
+      "text": "beneath",
+      "start": 2.103,
+      "end": 2.501,
+      "scriptIndex": 3
+    },
+    {
+      "text": "a",
+      "start": 2.545,
+      "end": 2.794,
+      "scriptIndex": 4
+    },
+    {
+      "text": "paper",
+      "start": 2.837,
+      "end": 3.179,
+      "scriptIndex": 5
+    },
+    {
+      "text": "moon",
+      "start": 3.22,
+      "end": 3.531,
+      "scriptIndex": 6
+    },
+    {
+      "text": "the",
+      "start": 3.91,
+      "end": 4.175,
+      "scriptIndex": 7
+    },
+    {
+      "text": "radio",
+      "start": 4.232,
+      "end": 4.563,
+      "scriptIndex": 8
+    },
+    {
+      "text": "still",
+      "start": 4.607,
+      "end": 4.924,
+      "scriptIndex": 9
+    },
+    {
+      "text": "humming",
+      "start": 5.002,
+      "end": 5.38,
+      "scriptIndex": 10
+    },
+    {
+      "text": "out",
+      "start": 5.459,
+      "end": 5.772,
+      "scriptIndex": 11
+    },
+    {
+      "text": "of",
+      "start": 5.835,
+      "end": 6.104,
+      "scriptIndex": 12
+    },
+    {
+      "text": "tune",
+      "start": 6.179,
+      "end": 6.52,
+      "scriptIndex": 13
+    },
+    {
+      "text": "i",
+      "start": 6.953,
+      "end": 7.184,
+      "scriptIndex": 14
+    },
+    {
+      "text": "walk",
+      "start": 7.245,
+      "end": 7.536,
+      "scriptIndex": 15
+    },
+    {
+      "text": "the",
+      "start": 7.584,
+      "end": 7.903,
+      "scriptIndex": 16
+    },
+    {
+      "text": "road",
+      "start": 7.967,
+      "end": 8.266,
+      "scriptIndex": 17
+    },
+    {
+      "text": "we",
+      "start": 8.326,
+      "end": 8.593,
+      "scriptIndex": 18
+    },
+    {
+      "text": "used",
+      "start": 8.64,
+      "end": 8.945,
+      "scriptIndex": 19
+    },
+    {
+      "text": "to",
+      "start": 8.994,
+      "end": 9.245,
+      "scriptIndex": 20
+    },
+    {
+      "text": "call",
+      "start": 9.31,
+      "end": 9.643,
+      "scriptIndex": 21
+    },
+    {
+      "text": "our",
+      "start": 9.718,
+      "end": 10.009,
+      "scriptIndex": 22
+    },
+    {
+      "text": "own",
+      "start": 10.073,
+      "end": 10.346,
+      "scriptIndex": 23
+    },
+    {
+      "text": "and",
+      "start": 10.778,
+      "end": 11.065,
+      "scriptIndex": 24
+    },
+    {
+      "text": "every",
+      "start": 11.128,
+      "end": 11.464,
+      "scriptIndex": 25
+    },
+    {
+      "text": "window",
+      "start": 11.529,
+      "end": 11.913,
+      "scriptIndex": 26
+    },
+    {
+      "text": "whispers",
+      "start": 11.959,
+      "end": 12.36,
+      "scriptIndex": 27
+    },
+    {
+      "text": "im",
+      "start": 12.423,
+      "end": 12.718,
+      "scriptIndex": 28
+    },
+    {
+      "text": "alone",
+      "start": 12.759,
+      "end": 13.115,
+      "scriptIndex": 29
+    },
+    {
+      "text": "hold",
+      "start": 13.508,
+      "end": 13.846,
+      "scriptIndex": 30
+    },
+    {
+      "text": "the",
+      "start": 13.925,
+      "end": 14.242,
+      "scriptIndex": 31
+    },
+    {
+      "text": "light",
+      "start": 14.291,
+      "end": 14.623,
+      "scriptIndex": 32
+    },
+    {
+      "text": "hold",
+      "start": 14.699,
+      "end": 15.034,
+      "scriptIndex": 33
+    },
+    {
+      "text": "the",
+      "start": 15.111,
+      "end": 15.425,
+      "scriptIndex": 34
+    },
+    {
+      "text": "light",
+      "start": 15.503,
+      "end": 15.865,
+      "scriptIndex": 35
+    },
+    {
+      "text": "dont",
+      "start": 16.216,
+      "end": 16.521,
+      "scriptIndex": 36
+    },
+    {
+      "text": "let",
+      "start": 16.565,
+      "end": 16.868,
+      "scriptIndex": 37
+    },
+    {
+      "text": "it",
+      "start": 16.91,
+      "end": 17.167,
+      "scriptIndex": 38
+    },
+    {
+      "text": "fade",
+      "start": 17.235,
+      "end": 17.539,
+      "scriptIndex": 39
+    },
+    {
+      "text": "tonight",
+      "start": 17.586,
+      "end": 17.999,
+      "scriptIndex": 40
+    },
+    {
+      "text": "hold",
+      "start": 18.429,
+      "end": 18.749,
+      "scriptIndex": 41
+    },
+    {
+      "text": "the",
+      "start": 18.796,
+      "end": 19.085,
+      "scriptIndex": 42
+    },
+    {
+      "text": "light",
+      "start": 19.16,
+      "end": 19.53,
+      "scriptIndex": 43
+    },
+    {
+      "text": "hold",
+      "start": 19.589,
+      "end": 19.882,
+      "scriptIndex": 44
+    },
+    {
+      "text": "the",
+      "start": 19.946,
+      "end": 20.221,
+      "scriptIndex": 45
+    },
+    {
+      "text": "light",
+      "start": 20.281,
+      "end": 20.641,
+      "scriptIndex": 46
+    },
+    {
+      "text": "and",
+      "start": 21.104,
+      "end": 21.381,
+      "scriptIndex": 47
+    },
+    {
+      "text": "i",
+      "start": 21.429,
+      "end": 21.662,
+      "scriptIndex": 48
+    },
+    {
+      "text": "will",
+      "start": 21.741,
+      "end": 22.078,
+      "scriptIndex": 49
+    },
+    {
+      "text": "find",
+      "start": 22.139,
+      "end": 22.464,
+      "scriptIndex": 50
+    },
+    {
+      "text": "my",
+      "start": 22.529,
+      "end": 22.818,
+      "scriptIndex": 51
+    },
+    {
+      "text": "way",
+      "start": 22.881,
+      "end": 23.191,
+      "scriptIndex": 52
+    },
+    {
+      "text": "home",
+      "start": 23.242,
+      "end": 23.583,
+      "scriptIndex": 53
+    },
+    {
+      "text": "the",
+      "start": 24.021,
+      "end": 24.286,
+      "scriptIndex": 54
+    },
+    {
+      "text": "trains",
+      "start": 24.354,
+      "end": 24.717,
+      "scriptIndex": 55
+    },
+    {
+      "text": "run",
+      "start": 24.758,
+      "end": 25.024,
+      "scriptIndex": 56
+    },
+    {
+      "text": "late",
+      "start": 25.074,
+      "end": 25.401,
+      "scriptIndex": 57
+    },
+    {
+      "text": "the",
+      "start": 25.449,
+      "end": 25.738,
+      "scriptIndex": 58
+    },
+    {
+      "text": "platforms",
+      "start": 25.815,
+      "end": 26.293,
+      "scriptIndex": 59
+    },
+    {
+      "text": "cold",
+      "start": 26.349,
+      "end": 26.683,
+      "scriptIndex": 60
+    },
+    {
+      "text": "and",
+      "start": 26.733,
+      "end": 27.025,
+      "scriptIndex": 61
+    },
+    {
+      "text": "grey",
+      "start": 27.094,
+      "end": 27.413,
+      "scriptIndex": 62
+    },
+    {
+      "text": "i",
+      "start": 27.828,
+      "end": 28.086,
+      "scriptIndex": 63
+    },
+    {
+      "text": "write",
+      "start": 28.129,
+      "end": 28.465,
+      "scriptIndex": 64
+    },
+    {
+      "text": "your",
+      "start": 28.518,
+      "end": 28.826,
+      "scriptIndex": 65
+    },
+    {
+      "text": "name",
+      "start": 28.877,
+      "end": 29.18,
+      "scriptIndex": 66
+    },
+    {
+      "text": "and",
+      "start": 29.223,
+      "end": 29.524,
+      "scriptIndex": 67
+    },
+    {
+      "text": "watch",
+      "start": 29.589,
+      "end": 29.938,
+      "scriptIndex": 68
+    },
+    {
+      "text": "it",
+      "start": 30.002,
+      "end": 30.246,
+      "scriptIndex": 69
+    },
+    {
+      "text": "blow",
+      "start": 30.307,
+      "end": 30.617,
+      "scriptIndex": 70
+    },
+    {
+      "text": "away",
+      "start": 30.68,
+      "end": 30.996,
+      "scriptIndex": 71
+    },
+    {
+      "text": "the",
+      "start": 31.441,
+      "end": 31.746,
+      "scriptIndex": 72
+    },
+    {
+      "text": "morning",
+      "start": 31.814,
+      "end": 32.208,
+      "scriptIndex": 73
+    },
+    {
+      "text": "comes",
+      "start": 32.249,
+      "end": 32.611,
+      "scriptIndex": 74
+    },
+    {
+      "text": "it",
+      "start": 32.652,
+      "end": 32.939,
+      "scriptIndex": 75
+    },
+    {
+      "text": "always",
+      "start": 32.984,
+      "end": 33.374,
+      "scriptIndex": 76
+    },
+    {
+      "text": "comes",
+      "start": 33.429,
+      "end": 33.762,
+      "scriptIndex": 77
+    },
+    {
+      "text": "too",
+      "start": 33.836,
+      "end": 34.114,
+      "scriptIndex": 78
+    },
+    {
+      "text": "soon",
+      "start": 34.193,
+      "end": 34.486,
+      "scriptIndex": 79
+    },
+    {
+      "text": "but",
+      "start": 34.881,
+      "end": 35.178,
+      "scriptIndex": 80
+    },
+    {
+      "text": "i",
+      "start": 35.233,
+      "end": 35.459,
+      "scriptIndex": 81
+    },
+    {
+      "text": "still",
+      "start": 35.528,
+      "end": 35.886,
+      "scriptIndex": 82
+    },
+    {
+      "text": "hear",
+      "start": 35.933,
+      "end": 36.218,
+      "scriptIndex": 83
+    },
+    {
+      "text": "you",
+      "start": 36.281,
+      "end": 36.592,
+      "scriptIndex": 84
+    },
+    {
+      "text": "singing",
+      "start": 36.645,
+      "end": 37.067,
+      "scriptIndex": 85
+    },
+    {
+      "text": "to",
+      "start": 37.142,
+      "end": 37.403,
+      "scriptIndex": 86
+    },
+    {
+      "text": "the",
+      "start": 37.471,
+      "end": 37.791,
+      "scriptIndex": 87
+    },
+    {
+      "text": "moon",
+      "start": 37.861,
+      "end": 38.194,
+      "scriptIndex": 88
+    },
+    {
+      "text": "hold",
+      "start": 38.515,
+      "end": 38.812,
+      "scriptIndex": 89
+    },
+    {
+      "text": "the",
+      "start": 38.855,
+      "end": 39.154,
+      "scriptIndex": 90
+    },
+    {
+      "text": "light",
+      "start": 39.206,
+      "end": 39.547,
+      "scriptIndex": 91
+    },
+    {
+      "text": "hold",
+      "start": 39.594,
+      "end": 39.906,
+      "scriptIndex": 92
+    },
+    {
+      "text": "the",
+      "start": 39.973,
+      "end": 40.251,
+      "scriptIndex": 93
+    },
+    {
+      "text": "light",
+      "start": 40.322,
+      "end": 40.653,
+      "scriptIndex": 94
+    },
+    {
+      "text": "dont",
+      "start": 41.105,
+      "end": 41.411,
+      "scriptIndex": 95
+    },
+    {
+      "text": "let",
+      "start": 41.482,
+      "end": 41.801,
+      "scriptIndex": 96
+    },
+    {
+      "text": "it",
+      "start": 41.846,
+      "end": 42.134,
+      "scriptIndex": 97
+    },
+    {
+      "text": "fade",
+      "start": 42.176,
+      "end": 42.521,
+      "scriptIndex": 98
+    },
+    {
+      "text": "tonight",
+      "start": 42.582,
+      "end": 42.975,
+      "scriptIndex": 99
+    },
+    {
+      "text": "hold",
+      "start": 43.432,
+      "end": 43.761,
+      "scriptIndex": 100
+    },
+    {
+      "text": "the",
+      "start": 43.838,
+      "end": 44.114,
+      "scriptIndex": 101
+    },
+    {
+      "text": "light",
+      "start": 44.174,
+      "end": 44.527,
+      "scriptIndex": 102
+    },
+    {
+      "text": "hold",
+      "start": 44.583,
+      "end": 44.874,
+      "scriptIndex": 103
+    },
+    {
+      "text": "the",
+      "start": 44.934,
+      "end": 45.218,
+      "scriptIndex": 104
+    },
+    {
+      "text": "light",
+      "start": 45.262,
+      "end": 45.634,
+      "scriptIndex": 105
+    },
+    {
+      "text": "and",
+      "start": 46.094,
+      "end": 46.361,
+      "scriptIndex": 106
+    },
+    {
+      "text": "i",
+      "start": 46.425,
+      "end": 46.671,
+      "scriptIndex": 107
+    },
+    {
+      "text": "will",
+      "start": 46.725,
+      "end": 47.04,
+      "scriptIndex": 108
+    },
+    {
+      "text": "find",
+      "start": 47.109,
+      "end": 47.446,
+      "scriptIndex": 109
+    },
+    {
+      "text": "my",
+      "start": 47.504,
+      "end": 47.782,
+      "scriptIndex": 110
+    },
+    {
+      "text": "way",
+      "start": 47.823,
+      "end": 48.118,
+      "scriptIndex": 111
+    },
+    {
+      "text": "home",
+      "start": 48.182,
+      "end": 48.512,
+      "scriptIndex": 112
+    },
+    {
+      "text": "hold",
+      "start": 50.086,
+      "end": 50.425,
+      "scriptIndex": 89
+    },
+    {
+      "text": "the",
+      "start": 50.494,
+      "end": 50.794,
+      "scriptIndex": 90
+    },
+    {
+      "text": "light",
+      "start": 50.855,
+      "end": 51.204,
+      "scriptIndex": 91
+    },
+    {
+      "text": "hold",
+      "start": 51.27,
+      "end": 51.593,
+      "scriptIndex": 92
+    },
+    {
+      "text": "the",
+      "start": 51.657,
+      "end": 51.955,
+      "scriptIndex": 93
+    },
+    {
+      "text": "light",
+      "start": 52.033,
+      "end": 52.402,
+      "scriptIndex": 94
+    },
+    {
+      "text": "dont",
+      "start": 52.82,
+      "end": 53.147,
+      "scriptIndex": 95
+    },
+    {
+      "text": "let",
+      "start": 53.221,
+      "end": 53.501,
+      "scriptIndex": 96
+    },
+    {
+      "text": "it",
+      "start": 53.573,
+      "end": 53.835,
+      "scriptIndex": 97
+    },
+    {
+      "text": "fade",
+      "start": 53.882,
+      "end": 54.229,
+      "scriptIndex": 98
+    },
+    {
+      "text": "tonight",
+      "start": 54.271,
+      "end": 54.641,
+      "scriptIndex": 99
+    }
+  ]
+}

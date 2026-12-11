@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ScriptPrompter.Core/ScriptPrompter.Core.csproj" />
+    <Project Path="src/ScriptPrompter.Eval/ScriptPrompter.Eval.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ScriptPrompter.Core.Tests/ScriptPrompter.Core.Tests.csproj" />
+  </Folder>
+</Solution>
