@@ -34,7 +34,7 @@ public partial class MainWindow : Window
     private TrackingState _state = TrackingState.Waiting;
     private bool _listening;
     private bool _startWhenReady;
-    private double _offset;
+    private readonly ScrollFollower _follower = new();
     private TimeSpan _lastFrame;
     private WindowState _stateBeforeFullScreen;
 
@@ -94,7 +94,7 @@ public partial class MainWindow : Window
         _position = -1;
         _renderedPosition = -2;
         _state = TrackingState.Waiting;
-        _offset = 0;
+        _follower.Reset(0);
         EmptyHint.Visibility = Visibility.Collapsed;
         BuildLines();
         Scroller.ScrollToVerticalOffset(0);
@@ -266,7 +266,7 @@ public partial class MainWindow : Window
         ZoneArrow.Visibility = side > 30 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    /// <summary>Eases the scroll offset toward the line being read, every frame.</summary>
+    /// <summary>Glides the scroll offset toward the reading position, every frame.</summary>
     private void OnRendering(object? sender, EventArgs e)
     {
         if (_doc is null || _lineBlocks.Count == 0 || e is not RenderingEventArgs args) return;
@@ -275,34 +275,44 @@ public partial class MainWindow : Window
         if (dt <= 0) return;
 
         double target = TargetOffset();
-        double distance = target - _offset;
-        if (Math.Abs(distance) < 0.3) return;
-        double tau = Math.Abs(distance) > PrompterArea.ActualHeight ? 0.08 : 0.2; // long jumps move faster
-        _offset += distance * (1 - Math.Exp(-dt / tau));
-        Scroller.ScrollToVerticalOffset(Math.Max(0, _offset));
+        if (Math.Abs(target - _follower.Offset) < 0.05 && _follower.Velocity == 0) return;
+        double offset = _follower.Step(target, dt, jumpDistance: PrompterArea.ActualHeight);
+        Scroller.ScrollToVerticalOffset(Math.Max(0, offset));
     }
 
     /// <summary>
-    /// Scroll offset that puts the row being read on the reading-zone marker. Inside a line that
-    /// wraps onto several rows, progress through its words moves the view row by row.
+    /// Scroll offset for the current word: the line being read sits on the reading-zone marker
+    /// and the view moves smoothly toward the next spoken line as its words are said.
     /// </summary>
     private double TargetOffset()
     {
         int tokenIndex = Math.Max(_position, 0);
         int lineIndex = _doc!.LineOf(tokenIndex);
-        var block = _lineBlocks[lineIndex];
-        if (!block.IsLoaded || block.ActualHeight <= 0) return _offset;
+        double? start = ReadingPosition(lineIndex);
+        if (start is null) return _follower.Offset;
 
+        // The next line with words to track; stage directions in between are glided past.
+        int next = lineIndex + 1;
+        while (next < _doc.Lines.Count && !_tokensByLine[next].Any()) next++;
+        double nextStart = next < _doc.Lines.Count
+            ? ReadingPosition(next) ?? start.Value
+            : start.Value + _lineBlocks[lineIndex].ActualHeight;
+
+        var lineTokens = _tokensByLine[lineIndex];
+        int said = _position < 0 ? 0 : lineTokens.Count(t => t.Index <= _position);
+        // LinesPanel's top margin equals the zone height, so scrolling by a row's centre
+        // (measured inside the panel) puts that centre level with the marker.
+        return ScrollFollower.LineTarget(start.Value, nextStart, said, lineTokens.Count(), _settings.LookAheadWords);
+    }
+
+    /// <summary>Centre of a line's first row, inside the lines panel; null before layout.</summary>
+    private double? ReadingPosition(int lineIndex)
+    {
+        var block = _lineBlocks[lineIndex];
+        if (!block.IsLoaded || block.ActualHeight <= 0) return null;
         double top = block.TranslatePoint(new Point(0, 0), LinesPanel).Y;
         double row = block.LineHeight > 0 ? block.LineHeight : block.FontSize * 1.3;
-        var lineTokens = _tokensByLine[lineIndex].ToList();
-        double fraction = _position < 0 || lineTokens.Count == 0
-            ? 0
-            : (double)(lineTokens.Count(t => t.Index <= _position) - 1) / Math.Max(1, lineTokens.Count - 1);
-        double rowCenter = top + Math.Max(0, block.ActualHeight - row) * fraction + row / 2;
-        // LinesPanel's top margin equals the zone height, so scrolling by the row's centre
-        // (measured inside the panel) puts that centre level with the marker.
-        return rowCenter;
+        return top + row / 2;
     }
 
     // ---------------------------------------------------------------- tracking

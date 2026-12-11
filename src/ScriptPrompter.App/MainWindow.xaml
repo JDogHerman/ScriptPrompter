@@ -36,7 +36,7 @@
         <Grid Grid.Row="1" x:Name="PrompterArea" ClipToBounds="True">
             <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled"
                           CanContentScroll="False" Focusable="False" PreviewMouseWheel="OnMouseWheel">
-                <StackPanel x:Name="LinesPanel" />
+                <StackPanel x:Name="LinesPanel" TextOptions.TextHintingMode="Animated" TextOptions.TextFormattingMode="Ideal" />
             </ScrollViewer>
 
             <!-- Reading zone marker: the line being read is kept level with this. -->
