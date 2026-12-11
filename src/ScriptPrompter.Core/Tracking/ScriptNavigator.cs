@@ -34,13 +34,14 @@ public static class ScriptNavigator
     }
 
     /// <summary>
-    /// Places to jump to. Direction or heading lines ("[INTRO]", "(Part two)") come first; a script
-    /// with none falls back to its paragraphs (spoken lines after a blank line, plus the first line).
+    /// Places to jump to. Direction or heading lines ("[INTRO]", "(Part two)", Markdown and Word
+    /// headings once imported) come first; delivery cues on their own line ("[pause]") are not sections.
+    /// A script with none falls back to its paragraphs (spoken lines after a blank line, plus the first line).
     /// </summary>
     public static IReadOnlyList<ScriptSection> Sections(ScriptDocument doc, int maxTitleLength = 48)
     {
         var headings = doc.Lines
-            .Where(l => !l.IsSpoken && l.Text.Trim().Length > 0)
+            .Where(l => !l.IsSpoken && l.Text.Trim().Length > 0 && DeliveryMarks.WholeLineCue(l.Text) is null)
             .Select(l => new ScriptSection(l.Index, Shorten(Unwrap(l.Text.Trim()), maxTitleLength)))
             .ToList();
         if (headings.Count > 0) return headings;
@@ -58,6 +59,42 @@ public static class ScriptNavigator
             afterBlank = false;
         }
         return paragraphs;
+    }
+
+    /// <summary>
+    /// Index into <paramref name="sections"/> of the section the speaker is in: the last one starting
+    /// at or before the line being read, or -1 when reading comes before the first section.
+    /// </summary>
+    public static int CurrentSection(ScriptDocument doc, IReadOnlyList<ScriptSection> sections, int position)
+    {
+        int line = ReadingLine(doc, position);
+        int current = -1;
+        for (int i = 0; i < sections.Count && sections[i].LineIndex <= line; i++) current = i;
+        return current;
+    }
+
+    /// <summary>
+    /// Position for moving <paramref name="delta"/> sections from the current one (a pedal or hotkey).
+    /// Back by one from part way into a section goes to its start first, like a music player's back
+    /// button; at the start of a section it goes to the one before. Stays put when there are no sections.
+    /// </summary>
+    public static int MoveSections(ScriptDocument doc, IReadOnlyList<ScriptSection> sections, int position, int delta)
+    {
+        if (sections.Count == 0 || delta == 0) return position;
+        int current = CurrentSection(doc, sections, position);
+        int target;
+        if (delta > 0)
+        {
+            target = current + delta;
+            if (target >= sections.Count) return position; // already in the last section
+        }
+        else
+        {
+            bool atStart = current >= 0 && position <= PositionForLine(doc, sections[current].LineIndex);
+            target = current + delta + (atStart || current < 0 ? 0 : 1);
+        }
+        target = Math.Clamp(target, 0, sections.Count - 1);
+        return PositionForLine(doc, sections[target].LineIndex);
     }
 
     /// <summary>
