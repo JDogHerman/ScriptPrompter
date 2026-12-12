@@ -97,7 +97,17 @@ public class ScriptImporterTests
     public void Markdown_markup_is_removed_and_emphasis_kept_as_delivery_marks()
     {
         var text = ScriptImporter.FromMarkdown("# Welcome\n\n- **Good** evening, _everyone_.\n1. See [our site](https://example.com)");
-        Assert.Equal("Welcome\n\n**Good** evening, *everyone*.\nSee our site", text);
+        Assert.Equal("[Welcome]\n\n**Good** evening, *everyone*.\nSee our site", text);
+    }
+
+    [Fact]
+    public void Markdown_headings_become_untracked_sections()
+    {
+        var text = ScriptImporter.FromMarkdown("# Part **one** ##\nHello there\n## [Already bracketed]\n### Part #3\n#hashtag is not a heading");
+        Assert.Equal("[Part one]\nHello there\n[Already bracketed]\n[Part #3]\n#hashtag is not a heading", text);
+        var doc = ScriptParser.Parse(text);
+        Assert.Equal(["hello", "there", "hashtag", "is", "not", "a", "heading"], doc.Tokens.Select(t => t.Text));
+        Assert.Equal(["Part one", "Already bracketed", "Part #3"], Tracking.ScriptNavigator.Sections(doc).Select(s => s.Title));
     }
 
     [Fact]
