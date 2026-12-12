@@ -19,6 +19,7 @@
                 <ToggleButton x:Name="RemoteButton" Content="Phone remote ▾" Style="{StaticResource ToolButton}" DockPanel.Dock="Right"
                               ToolTip="Control the prompter from a phone on the same Wi-Fi" />
                 <Button x:Name="StartButton" Content="Start (Space)" Click="OnStartPause" Style="{StaticResource ToolButton}" FontWeight="SemiBold" />
+                <Button Content="Quick start" Click="OnQuickStart" Style="{StaticResource ToolButton}" ToolTip="Recent scripts and paste and go (Ctrl+N)" />
                 <Button Content="Open…" Click="OnOpen" Style="{StaticResource ToolButton}" ToolTip="Open a script: .txt, .md, Word, PDF, rich text, or a Google Docs download (Ctrl+O)" />
                 <Button Content="Paste" Click="OnPaste" Style="{StaticResource ToolButton}" ToolTip="Use the text on the clipboard as the script (Ctrl+V)" />
                 <Button Content="Back to top" Click="OnRestart" Style="{StaticResource ToolButton}" ToolTip="Go back to the first line and start a fresh run (Home)" />
@@ -147,6 +148,75 @@
             <TextBlock x:Name="EmptyHint" Foreground="#FF888888" FontSize="24" TextAlignment="Center" TextWrapping="Wrap"
                        HorizontalAlignment="Center" VerticalAlignment="Center" Margin="40"
                        Text="Open a script (Ctrl+O), paste one (Ctrl+V) or drop a file here.&#10;Then press Space and start speaking." />
+        </Grid>
+
+        <!-- Quick start: recent scripts and paste and go. Outside the prompter area, so never mirrored or sent to the second screen. -->
+        <Grid x:Name="StartScreen" Grid.Row="1" Background="#FF161616">
+            <Grid.Resources>
+                <Style x:Key="Heading" TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="#FFEEEEEE" />
+                    <Setter Property="FontSize" Value="22" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                    <Setter Property="Margin" Value="0,0,0,4" />
+                </Style>
+                <Style x:Key="Hint" TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="#FF8A8A8A" />
+                    <Setter Property="FontSize" Value="13" />
+                    <Setter Property="TextWrapping" Value="Wrap" />
+                    <Setter Property="Margin" Value="0,0,0,12" />
+                </Style>
+                <Style x:Key="BigButton" TargetType="Button">
+                    <Setter Property="Padding" Value="16,9" />
+                    <Setter Property="FontSize" Value="15" />
+                    <Setter Property="Focusable" Value="False" />
+                    <Setter Property="Margin" Value="0,0,10,0" />
+                </Style>
+            </Grid.Resources>
+            <Grid MaxWidth="1100" Margin="40,28">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="40" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Recent scripts -->
+                <DockPanel Grid.Column="0">
+                    <TextBlock DockPanel.Dock="Top" Text="Recent scripts" Style="{StaticResource Heading}" />
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}"
+                               Text="Click one, or press 1 to 9. Enter opens the top one." />
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,14,0,0">
+                        <Button Content="Open a file… (Ctrl+O)" Click="OnOpen" Style="{StaticResource BigButton}" />
+                        <TextBlock Text="or drop one here" Foreground="#FF8A8A8A" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Grid>
+                        <TextBlock x:Name="NoRecentText" Foreground="#FF8A8A8A" FontSize="15" TextWrapping="Wrap" Margin="0,8"
+                                   Text="Scripts you open or paste will appear here." />
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                            <ItemsControl x:Name="RecentList" Focusable="False" />
+                        </ScrollViewer>
+                    </Grid>
+                </DockPanel>
+
+                <!-- Paste and go -->
+                <DockPanel Grid.Column="2">
+                    <TextBlock DockPanel.Dock="Top" Text="Paste and go" Style="{StaticResource Heading}" />
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}"
+                               Text="For a last-minute read: paste the text and it starts listening straight away. Pasted scripts are kept under recent scripts." />
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,14,0,0">
+                        <Button x:Name="PasteGoButton" Content="Go (Ctrl+Enter)" Click="OnPasteGo" Style="{StaticResource BigButton}" FontWeight="SemiBold" IsEnabled="False" />
+                        <Button x:Name="ClipboardGoButton" Content="Paste clipboard and go (Ctrl+V)" Click="OnClipboardGo" Style="{StaticResource BigButton}" />
+                    </StackPanel>
+                    <Grid>
+                        <TextBox x:Name="PasteBox" AcceptsReturn="True" AcceptsTab="False" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                 Background="#FF222222" Foreground="#FFEEEEEE" BorderBrush="#FF444444" CaretBrush="#FFEEEEEE"
+                                 FontSize="16" Padding="10,8" TextChanged="OnPasteBoxChanged" />
+                        <TextBlock x:Name="PastePlaceholder" Text="Type or paste the script here" Foreground="#FF6A6A6A" FontSize="16"
+                                   Margin="14,10" IsHitTestVisible="False" />
+                    </Grid>
+                </DockPanel>
+            </Grid>
+            <Button x:Name="StartScreenClose" Content="Back to script (Esc)" Click="OnStartScreenClose" Style="{StaticResource ToolButton}"
+                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,14,0" Visibility="Collapsed" />
         </Grid>
 
         <Border Grid.Row="2" Background="#FF1E1E1E" Padding="10,4">

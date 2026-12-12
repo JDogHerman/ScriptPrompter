@@ -68,6 +68,9 @@ public sealed class AppSettings
 
     public string? LastScriptPath { get; set; }
 
+    /// <summary>Scripts on the quick start screen, newest first.</summary>
+    public List<ScriptPrompter.Core.Script.RecentScript> RecentScripts { get; set; } = [];
+
     /// <summary>Phone remote on this computer's network. Off until the speaker turns it on.</summary>
     public bool RemoteEnabled { get; set; }
 
@@ -76,8 +79,12 @@ public sealed class AppSettings
     /// <summary>Pairing key in the QR code; kept so a phone that paired once can reconnect.</summary>
     public string? RemoteKey { get; set; }
 
-    private static string FilePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ScriptPrompter", "settings.json");
+    private static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ScriptPrompter");
+
+    private static string FilePath => Path.Combine(Folder, "settings.json");
+
+    /// <summary>Where pasted scripts are kept so they show up under recent scripts.</summary>
+    public static string PastedFolder => Path.Combine(Folder, "Pasted");
 
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
