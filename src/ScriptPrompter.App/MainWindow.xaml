@@ -14,32 +14,39 @@
 
         <!-- Toolbar: hidden while following, shown on pause or when the mouse moves to the top. -->
         <Border x:Name="Toolbar" Grid.Row="0" Background="#FF1E1E1E" Padding="8,6">
-            <DockPanel LastChildFill="False">
-                <Button Content="About" Click="OnAbout" Style="{StaticResource ToolButton}" DockPanel.Dock="Right" ToolTip="Version and build (F1)" />
-                <ToggleButton x:Name="OscButton" Content="Show control ▾" Style="{StaticResource ToolButton}" DockPanel.Dock="Right"
+            <!-- Buttons wrap onto a second row in a narrow window rather than being cut off. -->
+            <DockPanel LastChildFill="True">
+                <Button Content="About" Click="OnAbout" Style="{StaticResource ToolButton}" DockPanel.Dock="Right" VerticalAlignment="Top" ToolTip="Version and build (F1)" />
+                <ToggleButton x:Name="OscButton" Content="Show control ▾" Style="{StaticResource ToolButton}" DockPanel.Dock="Right" VerticalAlignment="Top"
                               ToolTip="Send OSC to QLab or a lighting or sound desk as the script progresses" />
-                <ToggleButton x:Name="RemoteButton" Content="Phone remote ▾" Style="{StaticResource ToolButton}" DockPanel.Dock="Right"
+                <ToggleButton x:Name="RemoteButton" Content="Phone remote ▾" Style="{StaticResource ToolButton}" DockPanel.Dock="Right" VerticalAlignment="Top"
                               ToolTip="Control the prompter from a phone on the same Wi-Fi" />
-                <Button x:Name="StartButton" Content="Start (Space)" Click="OnStartPause" Style="{StaticResource ToolButton}" FontWeight="SemiBold" />
-                <Button Content="Open…" Click="OnOpen" Style="{StaticResource ToolButton}" ToolTip="Open a script: .txt, .md, Word, PDF, rich text, or a Google Docs download (Ctrl+O)" />
-                <Button Content="Paste" Click="OnPaste" Style="{StaticResource ToolButton}" ToolTip="Use the text on the clipboard as the script (Ctrl+V)" />
-                <Button Content="Back to top" Click="OnRestart" Style="{StaticResource ToolButton}" ToolTip="Go back to the first line and start a fresh run (Home)" />
-                <Button Content="Report" Click="OnReport" Style="{StaticResource ToolButton}" ToolTip="Rehearsal report: time, pace, skipped lines and ad-libs (Ctrl+R)" />
-                <TextBlock Text="Text size" Foreground="#FFCCCCCC" VerticalAlignment="Center" Margin="16,0,6,0" />
-                <Slider x:Name="FontSlider" Width="140" Minimum="20" Maximum="140" VerticalAlignment="Center" Focusable="False"
-                        ValueChanged="OnFontSizeChanged" ToolTip="Ctrl+Plus / Ctrl+Minus" />
-                <ToggleButton x:Name="OutputButton" Content="Second screen" Click="OnOutputToggle" Style="{StaticResource ToolButton}" Margin="12,0,0,0"
-                              ToolTip="Show the script alone on another display, for teleprompter glass (Ctrl+D). Pick the display and mirroring under Text &amp; layout." />
-                <ToggleButton x:Name="LayoutButton" Content="Text &amp; layout ▾" Style="{StaticResource ToolButton}" Margin="12,0,0,0"
-                              ToolTip="Font, side margins and mirroring for teleprompter glass" />
-                <ComboBox x:Name="ThemeBox" Width="130" Margin="16,0,0,0" VerticalAlignment="Center" Focusable="False"
-                          SelectionChanged="OnThemeChanged" />
-                <ComboBox x:Name="MicBox" Width="240" Margin="8,0,0,0" VerticalAlignment="Center" Focusable="False"
-                          SelectionChanged="OnMicChanged" ToolTip="Microphone" />
-                <CheckBox x:Name="CountdownBox" Content="3-2-1 countdown" Foreground="#FFCCCCCC" Margin="16,0,0,0" VerticalAlignment="Center"
-                          Focusable="False" Click="OnOptionChanged" />
-                <CheckBox x:Name="HeardBox" Content="Show what it hears" Foreground="#FFCCCCCC" Margin="12,0,0,0" VerticalAlignment="Center"
-                          Focusable="False" Click="OnOptionChanged" />
+                <WrapPanel VerticalAlignment="Center">
+                    <Button x:Name="StartButton" Content="Start (Space)" Click="OnStartPause" Style="{StaticResource ToolButton}" FontWeight="SemiBold" />
+                    <Button Content="Open…" Click="OnOpen" Style="{StaticResource ToolButton}" ToolTip="Open a script: .txt, .md, Word, PDF, rich text, or a Google Docs download (Ctrl+O)" />
+                    <Button Content="Paste" Click="OnPaste" Style="{StaticResource ToolButton}" ToolTip="Use the text on the clipboard as the script (Ctrl+V)" />
+                    <Button Content="Back to top" Click="OnRestart" Style="{StaticResource ToolButton}" ToolTip="Go back to the first line and start a fresh run (Home)" />
+                    <Button Content="Report" Click="OnReport" Style="{StaticResource ToolButton}" ToolTip="Rehearsal report: time, pace, skipped lines and ad-libs (Ctrl+R)" />
+                    <ToggleButton x:Name="SectionsButton" Content="Sections" Click="OnSectionsToggle" Style="{StaticResource ToolButton}"
+                                  ToolTip="List of headings to jump to, beside the script (Ctrl+J)" />
+                    <Button Content="Keys &amp; pedals…" Click="OnHotkeys" Style="{StaticResource ToolButton}"
+                            ToolTip="Set keys for foot pedals, presentation clickers and Stream Deck buttons (Ctrl+K)" />
+                    <TextBlock Text="Text size" Foreground="#FFCCCCCC" VerticalAlignment="Center" Margin="16,0,6,0" />
+                    <Slider x:Name="FontSlider" Width="140" Minimum="20" Maximum="140" VerticalAlignment="Center" Focusable="False"
+                            ValueChanged="OnFontSizeChanged" ToolTip="Ctrl+Plus / Ctrl+Minus" />
+                    <ToggleButton x:Name="OutputButton" Content="Second screen" Click="OnOutputToggle" Style="{StaticResource ToolButton}" Margin="12,0,0,0"
+                                  ToolTip="Show the script alone on another display, for teleprompter glass (Ctrl+D). Pick the display and mirroring under Text &amp; layout." />
+                    <ToggleButton x:Name="LayoutButton" Content="Text &amp; layout ▾" Style="{StaticResource ToolButton}" Margin="12,0,0,0"
+                                  ToolTip="Font, side margins and mirroring for teleprompter glass" />
+                    <ComboBox x:Name="ThemeBox" Width="130" Margin="16,0,0,0" VerticalAlignment="Center" Focusable="False"
+                              SelectionChanged="OnThemeChanged" />
+                    <ComboBox x:Name="MicBox" Width="240" Margin="8,0,0,0" VerticalAlignment="Center" Focusable="False"
+                              SelectionChanged="OnMicChanged" ToolTip="Microphone" />
+                    <CheckBox x:Name="CountdownBox" Content="3-2-1 countdown" Foreground="#FFCCCCCC" Margin="16,0,0,0" VerticalAlignment="Center"
+                              Focusable="False" Click="OnOptionChanged" />
+                    <CheckBox x:Name="HeardBox" Content="Show what it hears" Foreground="#FFCCCCCC" Margin="12,0,0,0" VerticalAlignment="Center"
+                              Focusable="False" Click="OnOptionChanged" />
+                </WrapPanel>
             </DockPanel>
         </Border>
 
@@ -66,6 +73,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
@@ -119,8 +127,13 @@
                         <CheckBox x:Name="MarkAnglesBox" Content="&lt;angle brackets&gt;" Click="OnDirectionMarkersChanged" Margin="0,6,16,6" />
                     </WrapPanel>
 
-                    <TextBlock Grid.Row="9" Text="My part" />
-                    <ComboBox x:Name="PartBox" Grid.Row="9" Grid.Column="1" Grid.ColumnSpan="2" VerticalAlignment="Center" Focusable="False"
+                    <TextBlock Grid.Row="9" Text="Auto-scroll fallback" />
+                    <ComboBox x:Name="FallbackBox" Grid.Row="9" Grid.Column="1" Grid.ColumnSpan="2" VerticalAlignment="Center" Focusable="False"
+                              SelectionChanged="OnFallbackChanged"
+                              ToolTip="Off: only the words you say move the script. Otherwise, if the microphone cuts out (or, with the last choice, it hears nothing for 4 seconds), the script keeps scrolling at your recent pace until it hears you again." />
+
+                    <TextBlock Grid.Row="10" Text="My part" />
+                    <ComboBox x:Name="PartBox" Grid.Row="10" Grid.Column="1" Grid.ColumnSpan="2" VerticalAlignment="Center" Focusable="False"
                               SelectionChanged="OnPartChanged"
                               ToolTip="For scripts with speaker labels (HOST: ...). Pick your part to show the other speakers' lines smaller, as cues. Tracking still follows everyone on the microphone." />
                 </Grid>
@@ -179,7 +192,37 @@
             </Border>
         </Popup>
 
-        <Grid Grid.Row="1" x:Name="PrompterArea" ClipToBounds="True" RenderTransformOrigin="0.5,0.5">
+        <Grid Grid.Row="1">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Sections jump list: outside the prompter area, so it is never mirrored or sent to the second screen. -->
+        <Border x:Name="SectionsPanel" Grid.Column="0" Width="260" Background="#FF181818" BorderBrush="#FF333333" BorderThickness="0,0,1,0"
+                Visibility="Collapsed">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Sections" Foreground="#FF9A9A9A" FontSize="13" Margin="12,10,12,6" />
+                <TextBlock x:Name="SectionsHint" DockPanel.Dock="Bottom" Foreground="#FF777777" FontSize="12" TextWrapping="Wrap" Margin="12,6,12,10" />
+                <ListBox x:Name="SectionsList" Background="Transparent" BorderThickness="0" Foreground="#FFDDDDDD" FontSize="15"
+                         Focusable="False" ScrollViewer.HorizontalScrollBarVisibility="Disabled" PreviewMouseLeftButtonUp="OnSectionClicked">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Focusable" Value="False" />
+                            <Setter Property="Padding" Value="12,6" />
+                            <Setter Property="Cursor" Value="Hand" />
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1" x:Name="PrompterArea" ClipToBounds="True" RenderTransformOrigin="0.5,0.5">
             <!-- Everything the second-screen output shows; mirroring is applied outside it. -->
             <Grid x:Name="PrompterContent">
             <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled"
@@ -199,6 +242,7 @@
             <TextBlock x:Name="EmptyHint" Foreground="#FF888888" FontSize="24" TextAlignment="Center" TextWrapping="Wrap"
                        HorizontalAlignment="Center" VerticalAlignment="Center" Margin="40"
                        Text="Open a script (Ctrl+O), paste one (Ctrl+V) or drop a file here.&#10;Then press Space and start speaking." />
+        </Grid>
         </Grid>
 
         <Border Grid.Row="2" Background="#FF1E1E1E" Padding="10,4">

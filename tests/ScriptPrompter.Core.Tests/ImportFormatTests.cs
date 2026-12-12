@@ -67,7 +67,7 @@ public class ImportFormatTests
     public void Google_docs_web_page_keeps_bold_and_italic()
     {
         var lines = Lines(ScriptImporter.FromHtml(GoogleHtml));
-        Assert.Equal(["Good evening and **welcome** to the gala.", "[Walks to the podium]", "Thank you & goodnight.", "Part two"], lines);
+        Assert.Equal(["Good evening and **welcome** to the gala.", "[Walks to the podium]", "Thank you & goodnight.", "[Part two]"], lines);
     }
 
     [Fact]
@@ -128,6 +128,29 @@ Caf\'e9 \u8220?quotes\u8221? and \{braces\}\par
             }
             var lines = Lines(ScriptImporter.LoadText(path));
             Assert.Equal(["Opening", "This is **really** and **truly** big."], lines);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void Docx_heading_styles_become_section_headings()
+    {
+        var path = Temp(".docx");
+        try
+        {
+            using (var doc = WordprocessingDocument.Create(path, DocumentFormat.OpenXml.WordprocessingDocumentType.Document))
+            {
+                var main = doc.AddMainDocumentPart();
+                main.Document = new W.Document(new W.Body(
+                    new W.Paragraph(new W.ParagraphProperties(new W.ParagraphStyleId { Val = "Title" }), new W.Run(new W.Text("Gala night"))),
+                    new W.Paragraph(new W.ParagraphProperties(new W.ParagraphStyleId { Val = "Heading1" }), new W.Run(new W.RunProperties(new W.Bold()), new W.Text("Welcome"))),
+                    new W.Paragraph(new W.Run(new W.Text("Good evening everyone.")))));
+            }
+            var lines = Lines(ScriptImporter.LoadText(path));
+            Assert.Equal(["[Gala night]", "[Welcome]", "Good evening everyone."], lines);
         }
         finally
         {
