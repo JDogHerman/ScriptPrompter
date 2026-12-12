@@ -123,3 +123,5 @@ jobs:
         with:
           name: ScriptPrompter-win-x64
           path: publish/ScriptPrompter
+          # About 450 MB each with the model; keep a week so builds don't fill the storage quota.
+          retention-days: 7
