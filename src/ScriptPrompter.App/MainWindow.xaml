@@ -16,6 +16,8 @@
         <Border x:Name="Toolbar" Grid.Row="0" Background="#FF1E1E1E" Padding="8,6">
             <DockPanel LastChildFill="False">
                 <Button Content="About" Click="OnAbout" Style="{StaticResource ToolButton}" DockPanel.Dock="Right" ToolTip="Version and build (F1)" />
+                <ToggleButton x:Name="OscButton" Content="Show control ▾" Style="{StaticResource ToolButton}" DockPanel.Dock="Right"
+                              ToolTip="Send OSC to QLab or a lighting or sound desk as the script progresses" />
                 <ToggleButton x:Name="RemoteButton" Content="Phone remote ▾" Style="{StaticResource ToolButton}" DockPanel.Dock="Right"
                               ToolTip="Control the prompter from a phone on the same Wi-Fi" />
                 <Button x:Name="StartButton" Content="Start (Space)" Click="OnStartPause" Style="{StaticResource ToolButton}" FontWeight="SemiBold" />
@@ -123,6 +125,39 @@
                     <TextBlock x:Name="RemotePhoneText" Foreground="#FF9A9A9A" TextWrapping="Wrap" Margin="0,6,0,0" />
                     <Button x:Name="RemoteNewKey" Content="New pairing code" Click="OnRemoteNewKey" Style="{StaticResource ToolButton}"
                             HorizontalAlignment="Left" Margin="0,10,0,2" ToolTip="Phones paired before will need to scan again" />
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <!-- Show control: OSC messages to QLab or a desk on this computer or the local network. -->
+        <Popup x:Name="OscPopup" PlacementTarget="{Binding ElementName=OscButton}" Placement="Bottom" StaysOpen="True"
+               IsOpen="{Binding IsChecked, ElementName=OscButton}" AllowsTransparency="False">
+            <Border Background="#FF2A2A2A" BorderBrush="#FF555555" BorderThickness="1" Padding="14,10" Width="360">
+                <StackPanel>
+                    <CheckBox x:Name="OscBox" Foreground="#FFCCCCCC" Focusable="False" Click="OnOscToggled" Margin="0,4,0,8"
+                              Content="Send OSC as the script progresses" />
+                    <Grid Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Send to" Foreground="#FFCCCCCC" VerticalAlignment="Center" Margin="0,3,10,3" />
+                        <TextBox x:Name="OscHostBox" Grid.Column="1" Margin="0,3" LostFocus="OnOscSettingsChanged"
+                                 ToolTip="IP address of the show-control computer, or 127.0.0.1 for this computer" />
+                        <TextBlock Grid.Row="1" Text="Port" Foreground="#FFCCCCCC" VerticalAlignment="Center" Margin="0,3,10,3" />
+                        <TextBox x:Name="OscPortBox" Grid.Row="1" Grid.Column="1" Margin="0,3" Width="80" HorizontalAlignment="Left"
+                                 LostFocus="OnOscSettingsChanged" ToolTip="QLab listens on 53000" />
+                        <TextBlock Grid.Row="2" Text="Address prefix" Foreground="#FFCCCCCC" VerticalAlignment="Center" Margin="0,3,10,3" />
+                        <TextBox x:Name="OscPrefixBox" Grid.Row="2" Grid.Column="1" Margin="0,3" LostFocus="OnOscSettingsChanged"
+                                 ToolTip="Start of the position and state addresses, for example /scriptprompter" />
+                    </Grid>
+                    <TextBlock x:Name="OscText" Foreground="#FFCCCCCC" TextWrapping="Wrap" Margin="0,6,0,0" />
+                    <TextBlock x:Name="OscLastText" Foreground="#FF9A9A9A" TextWrapping="Wrap" Margin="0,6,0,0" />
                 </StackPanel>
             </Border>
         </Popup>
