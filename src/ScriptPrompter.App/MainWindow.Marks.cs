@@ -26,7 +26,7 @@ public partial class MainWindow
     /// <summary>A line with no words to say: a cue marker for "[pause]" and the like, otherwise a direction.</summary>
     private void AddDirectionLine(TextBlock block, string text, Brush directionBrush)
     {
-        if (DeliveryMarks.WholeLineCue(text) is { } label) block.Inlines.Add(CueRun(label, block.FontSize));
+        if (DeliveryMarks.WholeLineCue(text, _settings.DirectionMarkers) is { } label) block.Inlines.Add(CueRun(label, block.FontSize));
         else block.Inlines.Add(new Run(text) { Foreground = directionBrush });
     }
 
@@ -34,11 +34,12 @@ public partial class MainWindow
     /// A spoken line, split into marked segments and drawn as past (dimmed), the current word (accent
     /// colour on its own background) and future, following <paramref name="spans"/>.
     /// </summary>
-    private void AddMarkedLine(TextBlock block, string text, ReadingSpans spans,
+    private void AddMarkedLine(TextBlock block, ScriptLine line, ReadingSpans spans,
         Brush said, Brush word, Brush wordBack, Brush future, Brush direction)
     {
-        var segments = DeliveryMarks.HasMarks(text)
-            ? DeliveryMarks.Segment(text)
+        var text = line.Text;
+        var segments = line.Directions.Count > 0 || DeliveryMarks.HasMarks(text)
+            ? DeliveryMarks.Segment(text, line.Directions)
             : [new Core.Script.LineSegment(0, text.Length, SegmentKind.Plain)];
 
         foreach (var seg in segments)

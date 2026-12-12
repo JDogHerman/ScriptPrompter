@@ -16,6 +16,7 @@ internal static class SyntheticSet
         var gala = File.ReadAllText(Path.Combine(scriptsDir, "gala-welcome.txt"));
         var song = File.ReadAllText(Path.Combine(scriptsDir, "song-chorus.txt"));
         var mono = File.ReadAllText(Path.Combine(scriptsDir, "monologue.txt"));
+        var notes = File.ReadAllText(Path.Combine(scriptsDir, "stage-notes.txt"));
 
         yield return Make("gala-clean", "Gala welcome read word for word.", ["clean"], gala, b => b.ReadToEnd(0));
 
@@ -80,6 +81,18 @@ internal static class SyntheticSet
         {
             b.Read(0, b.LineEnd(4)).Pause(6).Read(b.LineStart(5), b.LineEnd(8)).Pause(10).ReadToEnd(b.LineStart(9));
         }, wpm: 110);
+
+        yield return Make("notes-clean", "Script full of inline and multi-line stage directions; only the spoken words are read.", ["clean", "directions"], notes, b => b.ReadToEnd(0));
+
+        yield return Make("notes-pause-adlib", "Pauses where a multi-line direction says to act, plus an ad-lib about the product.", ["directions", "pause", "adlib"], notes, b =>
+        {
+            b.Read(0, b.LineEnd(7)).Pause(5)
+             .Read(b.LineStart(9), b.LineEnd(11))
+             .AdLib("and honestly it survived being dropped off the tailgate twice during testing")
+             .Read(b.LineStart(12), b.LineEnd(14)).Pause(4)
+             .ReadToEnd(b.LineStart(15));
+        });
+
     }
 
     private static SyntheticCase Make(string name, string description, string[] tags, string scriptText,
