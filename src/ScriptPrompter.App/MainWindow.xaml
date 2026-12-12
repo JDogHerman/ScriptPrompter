@@ -72,6 +72,7 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
                     <TextBlock Grid.Row="0" Text="Font" />
@@ -104,6 +105,11 @@
                         <CheckBox x:Name="OutputMirrorHBox" Content="Mirror left to right" Click="OnOutputMirrorChanged" Margin="0,6,16,6" />
                         <CheckBox x:Name="OutputMirrorVBox" Content="Flip upside down" Click="OnOutputMirrorChanged" />
                     </StackPanel>
+
+                    <TextBlock Grid.Row="8" Text="My part" />
+                    <ComboBox x:Name="PartBox" Grid.Row="8" Grid.Column="1" Grid.ColumnSpan="2" VerticalAlignment="Center" Focusable="False"
+                              SelectionChanged="OnPartChanged"
+                              ToolTip="For scripts with speaker labels (HOST: ...). Pick your part to show the other speakers' lines smaller, as cues. Tracking still follows everyone on the microphone." />
                 </Grid>
             </Border>
         </Popup>

@@ -16,6 +16,7 @@ internal static class SyntheticSet
         var gala = File.ReadAllText(Path.Combine(scriptsDir, "gala-welcome.txt"));
         var song = File.ReadAllText(Path.Combine(scriptsDir, "song-chorus.txt"));
         var mono = File.ReadAllText(Path.Combine(scriptsDir, "monologue.txt"));
+        var hosts = File.ReadAllText(Path.Combine(scriptsDir, "two-hosts.txt"));
 
         yield return Make("gala-clean", "Gala welcome read word for word.", ["clean"], gala, b => b.ReadToEnd(0));
 
@@ -54,6 +55,21 @@ internal static class SyntheticSet
         yield return Make("gala-big-skip", "Skips four lines of notes and the fundraising total.", ["skip"], gala, b =>
         {
             b.Read(0, b.LineEnd(4)).ReadToEnd(b.LineStart(10));
+        });
+
+        // Two hosts sharing one microphone: the labels are not said, and tracking carries on through
+        // every handover because it follows the words, not a voice.
+        yield return Make("hosts-clean", "Two hosts take turns on one mic, word for word.", ["clean", "speakers"], hosts, b => b.ReadToEnd(0));
+
+        yield return Make("hosts-handover", "Two hosts; a pause and a quick thank-you at each of two handovers.", ["speakers", "pause", "adlib"], hosts, b =>
+        {
+            b.Read(0, b.LineEnd(2))
+             .Pause(2)
+             .Read(b.LineStart(3), b.LineEnd(8))
+             .AdLib("thanks Sam")
+             .Read(b.LineStart(9), b.LineEnd(10))
+             .Pause(3)
+             .ReadToEnd(b.LineStart(12));
         });
 
         yield return Make("song-clean", "Song with a repeated chorus, sung through.", ["clean", "repetition"], song, b => b.ReadToEnd(0));
@@ -105,5 +121,47 @@ internal static class SyntheticSet
             foreach (var c in s) h = h * 31 + c;
             return h & 0x7fffffff;
         }
+    }
+
+    /// <summary>
+    /// Splits a case's speech plan where the speaker changes, and says which voice reads each piece
+    /// (speakers in order of first appearance, so the second speaker gets voice 1). Ad-libs belong
+    /// to whoever spoke last. Scripts with one speaker or none come back unchanged, all voice 0.
+    /// </summary>
+    public static (IReadOnlyList<SpeechSegment> Segments, IReadOnlyList<int> Voices) SplitBySpeaker(SyntheticCase c)
+    {
+        var doc = ScriptParser.Parse(c.ScriptText);
+        var speakers = ScriptSpeakers.For(doc);
+        if (!speakers.IsMultiSpeaker) return (c.Segments, c.Segments.Select(_ => 0).ToList());
+
+        var segments = new List<SpeechSegment>();
+        var voices = new List<int>();
+        int voice = 0;
+        foreach (var segment in c.Segments)
+        {
+            var run = new List<(string Text, int? ScriptIndex, string Spoken)>();
+            double pause = segment.PauseBefore;
+            foreach (var w in segment.Words)
+            {
+                int wordVoice = w.ScriptIndex is { } i
+                    ? Math.Max(0, speakers.ColourIndexOf(speakers.SpeakerOf(doc.Tokens[i].LineIndex)))
+                    : voice;
+                if (wordVoice != voice && run.Count > 0)
+                {
+                    segments.Add(new SpeechSegment(pause, run));
+                    voices.Add(voice);
+                    run = [];
+                    pause = 0;
+                }
+                voice = wordVoice;
+                run.Add(w);
+            }
+            if (run.Count > 0)
+            {
+                segments.Add(new SpeechSegment(pause, run));
+                voices.Add(voice);
+            }
+        }
+        return (segments, voices);
     }
 }

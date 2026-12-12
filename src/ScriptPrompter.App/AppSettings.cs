@@ -68,6 +68,9 @@ public sealed class AppSettings
 
     public string? LastScriptPath { get; set; }
 
+    /// <summary>The speaker whose lines are mine in a script with several speakers; null for everyone's.</summary>
+    public string? MyPart { get; set; }
+
     /// <summary>Phone remote on this computer's network. Off until the speaker turns it on.</summary>
     public bool RemoteEnabled { get; set; }
 

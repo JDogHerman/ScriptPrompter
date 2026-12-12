@@ -34,15 +34,18 @@ public partial class MainWindow
     /// A spoken line, split into marked segments and drawn as past (dimmed), the current word (accent
     /// colour on its own background) and future, following <paramref name="spans"/>.
     /// </summary>
+    /// <param name="from">Characters before this are already drawn (a speaker's name tag).</param>
     private void AddMarkedLine(TextBlock block, string text, ReadingSpans spans,
-        Brush said, Brush word, Brush wordBack, Brush future, Brush direction)
+        Brush said, Brush word, Brush wordBack, Brush future, Brush direction, int from = 0)
     {
         var segments = DeliveryMarks.HasMarks(text)
             ? DeliveryMarks.Segment(text)
             : [new Core.Script.LineSegment(0, text.Length, SegmentKind.Plain)];
 
-        foreach (var seg in segments)
+        foreach (var whole in segments)
         {
+            if (whole.End <= from) continue;
+            var seg = whole.Start >= from ? whole : whole with { Start = from, Length = whole.End - from };
             switch (seg.Kind)
             {
                 case SegmentKind.Hidden:
