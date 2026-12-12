@@ -69,11 +69,13 @@ Brackets or parentheses holding anything else are still stage directions, shown 
 
 **Phone remote** in the toolbar lets a phone on the same Wi-Fi control the prompter: start and pause, a line or five lines back or forward, back to the start, jump to a section (the `[bracketed]` lines, or paragraphs if there are none), scroll look-ahead and text size. It also shows the tracking status and the line being read. Turn it on, then scan the QR code with the phone's camera; there is no app to install, the page comes from ScriptPrompter itself. It is off until you turn it on, works on the local network only (nothing goes to the internet), and only answers phones that scanned the code. If Windows asks, allow ScriptPrompter on private networks. **New pairing code** in the same panel signs out every phone. The port (8765) can be changed with `RemotePort` in settings.json.
 
+**Show control** in the toolbar sends Open Sound Control (OSC) messages over UDP to QLab or a lighting or sound desk as you speak. Turn it on and enter the show computer's IP address (127.0.0.1 for this computer) and port (QLab's is 53000). It sends `/scriptprompter/running 1|0` on start and pause, `/scriptprompter/state "paused"|"following"|"holding"|"searching"`, `/scriptprompter/line N "text"` when the line changes, and `/scriptprompter/word N "word"` and `/scriptprompter/progress 0..1` as you move; the prefix can be changed in the panel. Put `[CUE 12]` in the script to send `/cue/12/go` (start QLab cue 12) when you reach it, or `[OSC /any/address 1 2.5 "text"]` to send any message. A marker fires once you have said the word before it (a marker at the very top fires when you press start), never from clicks, keys or the phone, and not when tracking jumps far ahead after losing its place. Moving back before a marker arms it again. It is off until you turn it on and only sends to this computer or private local-network addresses, never the internet. See [docs/osc.md](docs/osc.md).
+
 ## Layout
 
 | Path | What it is |
 | --- | --- |
-| `src/ScriptPrompter.Core` | Script parsing, text normalisation, the aligner, fixture format, fake recogniser, evaluator, key bindings (`Input/`), and the phone remote's local server and page (`Remote/`). No UI, no audio; runs anywhere .NET 10 runs. |
+| `src/ScriptPrompter.Core` | Script parsing, text normalisation, the aligner, fixture format, fake recogniser, evaluator, key bindings (`Input/`), the phone remote's local server and page (`Remote/`), and OSC show-control output (`Osc/`). No UI, no audio; runs anywhere .NET 10 runs. |
 | `src/ScriptPrompter.Speech` | Offline speech: sherpa-onnx streaming recogniser, WAV reading and writing, text-to-speech fixture renderer. |
 | `src/ScriptPrompter.App` | The WPF prompter (Windows). Builds on Linux too, for CI. |
 | `src/ScriptPrompter.Eval` | `scriptprompter-eval` command-line tool: runs fixtures and prints a scorecard. |

@@ -61,6 +61,7 @@ public partial class MainWindow : Window
         InitSections();
         InitFallback();
         InitHotkeys();
+        InitOsc();
 
         _toolbarTimer.Tick += (_, _) =>
         {
@@ -79,6 +80,8 @@ public partial class MainWindow : Window
         LocationChanged += (_, _) => LayoutButton.IsChecked = false;
         Deactivated += (_, _) => RemoteButton.IsChecked = false;
         LocationChanged += (_, _) => RemoteButton.IsChecked = false;
+        Deactivated += (_, _) => OscButton.IsChecked = false;
+        LocationChanged += (_, _) => OscButton.IsChecked = false;
         Loaded += (_, _) =>
         {
             if (_settings.LastScriptPath is { } last && File.Exists(last)) LoadScriptFile(last);
@@ -453,6 +456,7 @@ public partial class MainWindow : Window
         FallbackPosition(_position, update.Position);
         _position = update.Position;
         _state = update.State;
+        PublishOsc(fromTracking: true);
         RehearsalPosition(update);
         RecoveryPosition(update);
         RenderHighlights();
@@ -616,6 +620,7 @@ public partial class MainWindow : Window
     private void UpdateStatus(string? message = null)
     {
         PublishRemote();
+        PublishOsc(fromTracking: false);
         if (message is not null)
         {
             StatusText.Text = message;
@@ -910,6 +915,7 @@ public partial class MainWindow : Window
         _mic?.Dispose();
         _mic = null;
         await StopRemoteAsync();
+        StopOsc();
         if (_session is not null)
         {
             var session = _session;
