@@ -49,7 +49,12 @@ public static class RecordingPlan
     /// <summary>"Keynote 2026-12-12 09-30-05.mp4": the script's name and when the take started, safe for any folder.</summary>
     public static string FileName(string? scriptName, DateTime started)
     {
-        string name = Path.GetFileNameWithoutExtension(scriptName ?? "").Trim();
+        // Not Path.GetFileNameWithoutExtension: on Windows it reads "Q:" in "Q:A.txt" as a drive.
+        string name = scriptName ?? "";
+        name = name[(name.LastIndexOfAny(['\\', '/']) + 1)..];
+        int dot = name.LastIndexOf('.');
+        if (dot > 0) name = name[..dot];
+        name = name.Trim();
         var invalid = Path.GetInvalidFileNameChars().Concat(['\\', '/', ':', '*', '?', '"', '<', '>', '|']).ToHashSet();
         name = new string([.. name.Select(c => invalid.Contains(c) || char.IsControl(c) ? '_' : c)]).Trim(' ', '.');
         if (name.Length > 60) name = name[..60].TrimEnd(' ', '.');
