@@ -94,9 +94,13 @@ public partial class MainWindow
         _settings.DirectionMarkers = markers;
     }
 
-    /// <summary>Only plain-text scripts are written back over; anything else would lose its formatting.</summary>
+    /// <summary>
+    /// Only plain-text scripts are written back over; anything else would lose its formatting.
+    /// Pasted scripts are kept in the app's own folder, so saving one asks where it should go.
+    /// </summary>
     private bool CanSaveInPlace() =>
-        _settings.LastScriptPath is { } path && Path.GetExtension(path).Equals(".txt", StringComparison.OrdinalIgnoreCase) && File.Exists(path);
+        _settings.LastScriptPath is { } path && Path.GetExtension(path).Equals(".txt", StringComparison.OrdinalIgnoreCase) && File.Exists(path)
+        && !IsPastedCopy(path);
 
     private void SaveScript()
     {
@@ -119,6 +123,7 @@ public partial class MainWindow
             _settings.LastScriptPath = path;
             _scriptName = Path.GetFileName(path);
             _scriptEdited = false;
+            RememberRecent(path);
             UpdateStatus($"Saved {_scriptName}");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
