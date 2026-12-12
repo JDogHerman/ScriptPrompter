@@ -1,0 +1,66 @@
+name: Android speed test
+
+# Phase 1 of the Android plan: builds a test APK that runs the speech model and tracker on a phone.
+# Separate from CI so the main build never needs the Android workload or the 500 MB of bundled files.
+on:
+  push:
+    branches: [main]
+    paths: ['src/ScriptPrompter.Android/**', 'src/ScriptPrompter.Core/**', 'src/ScriptPrompter.Speech/**', '.github/workflows/android.yml']
+  pull_request:
+    paths: ['src/ScriptPrompter.Android/**', 'src/ScriptPrompter.Core/**', 'src/ScriptPrompter.Speech/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+jobs:
+  android-spike:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: microsoft
+          java-version: '17'
+
+      - name: Install the Android workload
+        run: dotnet workload install android
+
+      - uses: actions/cache@v4
+        with:
+          path: models
+          key: models-android-${{ hashFiles('eval/get-models.sh', '.github/workflows/android.yml') }}
+
+      - name: Download models (CI only; the APK carries them, the app never downloads)
+        run: |
+          eval/get-models.sh
+          if [ ! -d models/sherpa-onnx-streaming-zipformer-en-2023-06-26 ]; then
+            curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-en-2023-06-26.tar.bz2 | tar xj -C models
+          fi
+          ln -sfn sherpa-onnx-streaming-zipformer-en-2023-06-26 models/zipformer
+          ls -la models/asr/ models/zipformer/
+
+      - name: Render text-to-speech fixtures to bundle
+        run: dotnet run --project src/ScriptPrompter.Eval --configuration Release -- tts-synth --voice models/voice
+
+      - name: Build the APK
+        run: dotnet publish src/ScriptPrompter.Android --configuration Release --output publish/android
+
+      - name: Check the APK carries the models, fixtures and native libraries
+        run: |
+          apk=$(ls publish/android/*-Signed.apk | head -1)
+          echo "APK: $apk ($(du -h "$apk" | cut -f1))"
+          unzip -l "$apk" > contents.txt
+          for want in assets/models/nemo/tokens.txt assets/models/zipformer/tokens.txt assets/thresholds.json assets/sample-script.txt libsherpa-onnx-c-api.so libonnxruntime.so; do
+            grep -q "$want" contents.txt || { echo "Missing from APK: $want"; exit 1; }
+          done
+          grep -c 'assets/fixtures/.*audio' contents.txt || { echo "No fixture audio in APK"; exit 1; }
+          mv "$apk" publish/ScriptPrompter-speed-test.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ScriptPrompter-android-speed-test
+          path: publish/ScriptPrompter-speed-test.apk
+          compression-level: 0
