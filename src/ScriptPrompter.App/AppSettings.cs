@@ -86,6 +86,9 @@ public sealed class AppSettings
 
     public string? LastScriptPath { get; set; }
 
+    /// <summary>Scripts on the quick start screen, newest first.</summary>
+    public List<ScriptPrompter.Core.Script.RecentScript> RecentScripts { get; set; } = [];
+
     /// <summary>Which marks enclose stage directions that are shown but not followed.</summary>
     public ScriptPrompter.Core.Script.DirectionMarkers DirectionMarkers { get; set; } = ScriptPrompter.Core.Script.DirectionMarkers.Default;
 
@@ -108,8 +111,12 @@ public sealed class AppSettings
     /// <summary>Start of the position and state addresses; cue markers send their own addresses.</summary>
     public string OscPrefix { get; set; } = ScriptPrompter.Core.Osc.OscFeed.DefaultPrefix;
 
-    private static string FilePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ScriptPrompter", "settings.json");
+    private static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ScriptPrompter");
+
+    private static string FilePath => Path.Combine(Folder, "settings.json");
+
+    /// <summary>Where pasted scripts are kept so they show up under recent scripts.</summary>
+    public static string PastedFolder => Path.Combine(Folder, "Pasted");
 
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
