@@ -76,28 +76,28 @@ public partial class MainWindow : Window
         LocationChanged += (_, _) => LayoutButton.IsChecked = false;
         Deactivated += (_, _) => RemoteButton.IsChecked = false;
         LocationChanged += (_, _) => RemoteButton.IsChecked = false;
-        Loaded += (_, _) =>
-        {
-            if (_settings.LastScriptPath is { } last && File.Exists(last)) LoadScriptFile(last);
-        };
+        Loaded += (_, _) => ShowStartScreen();
     }
 
     // ---------------------------------------------------------------- script loading
 
-    private void LoadScriptFile(string path)
+    private bool LoadScriptFile(string path)
     {
         try
         {
-            LoadScript(ScriptImporter.LoadText(path), Path.GetFileName(path));
+            if (!LoadScript(ScriptImporter.LoadText(path), Path.GetFileName(path))) return false;
             _settings.LastScriptPath = path;
+            RememberRecent(path);
+            return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or FormatException)
         {
             MessageBox.Show(this, $"Could not open {Path.GetFileName(path)}:\n{ex.Message}", "ScriptPrompter", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
         }
     }
 
-    private void LoadScript(string text, string name)
+    private bool LoadScript(string text, string name)
     {
         _recorder = null; // the old run ends without a report
         Pause();
@@ -105,7 +105,7 @@ public partial class MainWindow : Window
         if (doc.Tokens.Count == 0)
         {
             MessageBox.Show(this, "That script has no words to follow.", "ScriptPrompter", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
+            return false;
         }
 
         _doc = doc;
@@ -118,11 +118,13 @@ public partial class MainWindow : Window
         _state = TrackingState.Waiting;
         _follower.Reset(0);
         EmptyHint.Visibility = Visibility.Collapsed;
+        HideStartScreen();
         BuildLines();
         ResetRehearsal();
         Scroller.ScrollToVerticalOffset(0);
         _ = CreateSessionAsync(doc);
         UpdateStatus();
+        return true;
     }
 
     private async Task CreateSessionAsync(ScriptDocument doc)
@@ -479,9 +481,10 @@ public partial class MainWindow : Window
         }
         if (_doc is null)
         {
-            OnOpen(this, new RoutedEventArgs());
+            if (!StartScreenVisible) ShowStartScreen();
             return;
         }
+        HideStartScreen(); // e.g. Start pressed on the phone remote while the start screen was open
         if (_session is null)
         {
             if (_sessionLoading is { IsCompleted: false })
@@ -628,6 +631,11 @@ public partial class MainWindow : Window
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
         bool ctrl = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
+        if (HandleStartScreenKey(e))
+        {
+            e.Handled = true;
+            return;
+        }
         if (e.OriginalSource is TextBox) return; // typing in an option box, not prompter keys
         switch (e.Key)
         {
@@ -753,8 +761,7 @@ public partial class MainWindow : Window
     private void OnPaste(object sender, RoutedEventArgs e)
     {
         if (!Clipboard.ContainsText()) return;
-        LoadScript(Clipboard.GetText(), "Pasted script");
-        _settings.LastScriptPath = null;
+        LoadPasted(Clipboard.GetText());
     }
 
     private void OnRestart(object sender, RoutedEventArgs e) => BackToTop();
