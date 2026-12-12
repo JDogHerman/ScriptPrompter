@@ -58,6 +58,9 @@ public partial class MainWindow : Window
         LoadLayoutOptions();
         LoadOutputOptions();
         InitRemote();
+        InitSections();
+        InitFallback();
+        InitHotkeys();
         InitOsc();
 
         _toolbarTimer.Tick += (_, _) =>
@@ -180,6 +183,7 @@ public partial class MainWindow : Window
             {
                 HeardText.Text = HeardBox.IsChecked == true ? words : "";
                 RecoveryHeard(e);
+                FallbackHeard(e);
             });
         };
         UpdateStatus();
@@ -232,6 +236,7 @@ public partial class MainWindow : Window
             LinesPanel.Children.Add(border);
         }
         ApplyStyle();
+        RefreshSections();
     }
 
     /// <summary>Applies font, size, margins and theme colours to every line, then redraws highlights.</summary>
@@ -448,6 +453,7 @@ public partial class MainWindow : Window
 
     private void OnPositionChanged(AlignmentUpdate update)
     {
+        FallbackPosition(_position, update.Position);
         _position = update.Position;
         _state = update.State;
         PublishOsc(fromTracking: true);
@@ -543,6 +549,7 @@ public partial class MainWindow : Window
         _session.IsListening = true;
         _listening = true;
         RehearsalStarted();
+        FallbackStarted();
         StartButton.Content = "Pause (Space)";
         LayoutButton.IsChecked = false;
         Toolbar.Visibility = Visibility.Collapsed;
@@ -553,9 +560,14 @@ public partial class MainWindow : Window
     {
         var mic = new MicrophoneSource(_settings.MicrophoneDevice);
         mic.SamplesAvailable += samples => _session?.AddSamples(samples);
-        mic.LevelChanged += level => Dispatcher.BeginInvoke(() => LevelBar.Width = Math.Min(1, level * 1.5) * 120);
+        mic.LevelChanged += level => Dispatcher.BeginInvoke(() =>
+        {
+            LevelBar.Width = Math.Min(1, level * 1.5) * 120;
+            FallbackAudio(level);
+        });
         mic.Failed += (_, ex) => Dispatcher.BeginInvoke(() =>
         {
+            if (!ReferenceEquals(mic, _mic) || FallbackMicFailed()) return; // the fallback keeps going and retries
             Pause();
             MessageBox.Show(this, $"The microphone stopped:\n{ex.Message}", "ScriptPrompter", MessageBoxButton.OK, MessageBoxImage.Warning);
         });
@@ -569,6 +581,7 @@ public partial class MainWindow : Window
         if (_session is not null) _session.IsListening = false;
         if (_listening) _mic?.Stop();
         _listening = false;
+        FallbackStopped();
         LevelBar.Width = 0;
         StartButton.Content = "Start (Space)";
         Toolbar.Visibility = Visibility.Visible;
@@ -588,6 +601,7 @@ public partial class MainWindow : Window
         if (_doc is null) return;
         _position = Math.Clamp(position, -1, _doc.Tokens.Count - 1);
         _session?.Seek(_position);
+        _fallback.Seek(Now);
         RehearsalSeek(_position);
         ClearRecovery();
         RenderHighlights();
@@ -621,11 +635,12 @@ public partial class MainWindow : Window
         int spokenLines = _doc.Lines.Count(l => l.IsSpoken);
         int lineNumber = _doc.Lines.Take(_doc.LineOf(Math.Max(_position, 0)) + 1).Count(l => l.IsSpoken);
         string where = $"{_scriptName}  ·  line {lineNumber} of {spokenLines}";
-        string state = TrackingIndicator.Describe(_listening, _session is not null, _state);
+        string state = FallbackStatus() ?? TrackingIndicator.Describe(_listening, _session is not null, _state);
         if (HasRecoveryCandidates) state += $"  ·  press {(_candidates.Count == 1 ? "1" : $"1 to {_candidates.Count}")} or click a highlighted line";
         StatusText.Text = $"{state}  ·  {where}";
         UpdateIndicator();
         UpdatePace();
+        UpdateCurrentSection();
     }
 
     // ---------------------------------------------------------------- input
@@ -634,8 +649,25 @@ public partial class MainWindow : Window
     {
         bool ctrl = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
         if (e.OriginalSource is TextBox) return; // typing in an option box, not prompter keys
+        if (HandleCustomKey(e))
+        {
+            e.Handled = true;
+            return;
+        }
         switch (e.Key)
         {
+            case Key.PageDown when ctrl:
+                MoveSections(1);
+                break;
+            case Key.PageUp when ctrl:
+                MoveSections(-1);
+                break;
+            case Key.J when ctrl:
+                ToggleSections();
+                break;
+            case Key.K when ctrl:
+                ShowHotkeys();
+                break;
             case Key.Space:
                 ToggleListening();
                 break;
@@ -879,6 +911,7 @@ public partial class MainWindow : Window
     {
         CompositionTarget.Rendering -= OnRendering;
         _output?.Close();
+        _globalHotkeys?.Dispose();
         _settings.Save();
         _mic?.Dispose();
         _mic = null;

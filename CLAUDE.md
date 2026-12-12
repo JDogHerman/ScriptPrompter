@@ -7,8 +7,9 @@ Offline Windows teleprompter that follows the speaker's voice. .NET 10. Plan: ht
 - Fully offline: no internet calls at runtime; models ship with the installer. No cloud speech engines. The only network use is the opt-in phone remote (`Core/Remote`), which listens on the local network only, refuses callers outside private address ranges, needs the pairing key, and is off until the speaker turns it on; and the opt-in OSC show-control output (`Core/Osc`), which only sends UDP to this computer or a private local-network IP address (never a host name, so no DNS) and is off until the speaker turns it on.
 - English only.
 - Single user: the speaker presses start and the software follows; no operator. The phone remote is the speaker's own remote, not an operator console.
+- Keys & pedals (`Core/Input/HotkeyMap`) are the speaker's own pedal, clicker or Stream Deck sending key presses; system-wide registration is opt-in.
 - One window on the computer's own screen; audio from an input on the same computer. The optional second-screen output (`OutputWindow`) only shows the prompter on another display attached to the same computer; all controls stay in the main window.
-- Scrolling is driven only by matched script words, never by a timer. Pauses and ad-libs must not move the pointer.
+- Scrolling is driven only by matched script words, never by a timer. Pauses and ad-libs must not move the pointer. The one exception is the opt-in auto-scroll fallback (`Tracking/AutoScrollFallback`): off by default, it moves at the speaker's measured pace only while the microphone is down (or, in its "quiet" mode, while nothing at all is heard) and only after some reading since the last start or jump, and hands back to matched words as soon as the speaker is heard.
 
 ## Working in this repo
 
