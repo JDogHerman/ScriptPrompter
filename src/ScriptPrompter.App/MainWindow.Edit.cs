@@ -43,15 +43,55 @@ public partial class MainWindow
             return;
         }
 
+        _scriptEdited = true;
+        SwapDocument(before, after);
+        UpdateStatus(CanSaveInPlace() ? "Line changed. Ctrl+S saves the script" : "Line changed. Ctrl+S saves a copy of the script as text");
+    }
+
+    /// <summary>Puts a re-parsed script in place, keeping the speaker's place.</summary>
+    private void SwapDocument(ScriptDocument before, ScriptDocument after)
+    {
         int position = ScriptEditor.MapPosition(before, after, _position);
         _doc = after;
         _tokensByLine = after.Tokens.ToLookup(t => t.LineIndex);
         _position = position;
-        _scriptEdited = true;
         _session?.ReplaceScript(after, position);
         BuildLines();
         ResetRehearsal(); // word positions changed, so the report starts afresh from here
-        UpdateStatus(CanSaveInPlace() ? "Line changed. Ctrl+S saves the script" : "Line changed. Ctrl+S saves a copy of the script as text");
+    }
+
+    private void ShowDirectionMarkers()
+    {
+        var m = _settings.DirectionMarkers;
+        MarkBracketsBox.IsChecked = m.HasFlag(DirectionMarkers.Brackets);
+        MarkParensBox.IsChecked = m.HasFlag(DirectionMarkers.Parentheses);
+        MarkBracesBox.IsChecked = m.HasFlag(DirectionMarkers.Braces);
+        MarkAnglesBox.IsChecked = m.HasFlag(DirectionMarkers.AngleBrackets);
+    }
+
+    /// <summary>The "Not spoken" marks changed: re-read the open script with them, keeping the place.</summary>
+    private void OnDirectionMarkersChanged(object sender, RoutedEventArgs e)
+    {
+        var markers = DirectionMarkers.None;
+        if (MarkBracketsBox.IsChecked == true) markers |= DirectionMarkers.Brackets;
+        if (MarkParensBox.IsChecked == true) markers |= DirectionMarkers.Parentheses;
+        if (MarkBracesBox.IsChecked == true) markers |= DirectionMarkers.Braces;
+        if (MarkAnglesBox.IsChecked == true) markers |= DirectionMarkers.AngleBrackets;
+        if (markers == _settings.DirectionMarkers) return;
+
+        if (_doc is not null)
+        {
+            var after = ScriptEditor.WithMarkers(_doc, markers);
+            if (after.Tokens.Count == 0)
+            {
+                MessageBox.Show(this, "With those marks the script would have no words to follow.", "ScriptPrompter", MessageBoxButton.OK, MessageBoxImage.Information);
+                ShowDirectionMarkers();
+                return;
+            }
+            _settings.DirectionMarkers = markers;
+            SwapDocument(_doc, after);
+        }
+        _settings.DirectionMarkers = markers;
     }
 
     /// <summary>Only plain-text scripts are written back over; anything else would lose its formatting.</summary>

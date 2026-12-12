@@ -104,7 +104,7 @@ public partial class MainWindow : Window
     {
         _recorder = null; // the old run ends without a report
         Pause();
-        var doc = ScriptParser.Parse(text);
+        var doc = ScriptParser.Parse(text, _settings.DirectionMarkers);
         if (doc.Tokens.Count == 0)
         {
             MessageBox.Show(this, "That script has no words to follow.", "ScriptPrompter", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -368,7 +368,7 @@ public partial class MainWindow : Window
             var futureBrush = markLine && li > currentLine && currentLine >= 0 ? aheadBrush : upcomingBrush;
             if (IsOthersLine(li)) futureBrush = saidBrush; // another speaker's line: a cue, not mine to read
             // Past, current word and future, drawn through the delivery marks (cues, emphasis, directions).
-            AddMarkedLine(block, line.Text, spans, saidBrush, wordBrush, wordBackBrush, futureBrush, directionBrush, from);
+            AddMarkedLine(block, line, spans, saidBrush, wordBrush, wordBackBrush, futureBrush, directionBrush, from);
         }
         _renderedPosition = _position;
     }
@@ -839,6 +839,7 @@ public partial class MainWindow : Window
         MirrorHBox.IsChecked = _settings.MirrorHorizontal;
         MirrorVBox.IsChecked = _settings.MirrorVertical;
         ApplyMirror();
+        ShowDirectionMarkers();
     }
 
     private void OnFontChanged(object sender, SelectionChangedEventArgs e)

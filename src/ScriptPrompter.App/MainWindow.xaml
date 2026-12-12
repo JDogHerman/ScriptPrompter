@@ -75,6 +75,7 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
                     <TextBlock Grid.Row="0" Text="Font" />
@@ -108,8 +109,18 @@
                         <CheckBox x:Name="OutputMirrorVBox" Content="Flip upside down" Click="OnOutputMirrorChanged" />
                     </StackPanel>
 
-                    <TextBlock Grid.Row="8" Text="My part" />
-                    <ComboBox x:Name="PartBox" Grid.Row="8" Grid.Column="1" Grid.ColumnSpan="2" VerticalAlignment="Center" Focusable="False"
+                    <TextBlock Grid.Row="8" Text="Not spoken" VerticalAlignment="Top"
+                               ToolTip="Text inside these marks is shown as a stage direction and never followed. A direction can run over several lines, up to a blank line." />
+                    <WrapPanel Grid.Row="8" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal">
+                        <CheckBox x:Name="MarkBracketsBox" Content="[brackets]" Click="OnDirectionMarkersChanged" Margin="0,6,16,6" />
+                        <CheckBox x:Name="MarkParensBox" Content="(parentheses)" Click="OnDirectionMarkersChanged" Margin="0,6,16,6"
+                                  ToolTip="Turn off if your script uses parentheses in spoken text." />
+                        <CheckBox x:Name="MarkBracesBox" Content="{}{braces}" Click="OnDirectionMarkersChanged" Margin="0,6,16,6" />
+                        <CheckBox x:Name="MarkAnglesBox" Content="&lt;angle brackets&gt;" Click="OnDirectionMarkersChanged" Margin="0,6,16,6" />
+                    </WrapPanel>
+
+                    <TextBlock Grid.Row="9" Text="My part" />
+                    <ComboBox x:Name="PartBox" Grid.Row="9" Grid.Column="1" Grid.ColumnSpan="2" VerticalAlignment="Center" Focusable="False"
                               SelectionChanged="OnPartChanged"
                               ToolTip="For scripts with speaker labels (HOST: ...). Pick your part to show the other speakers' lines smaller, as cues. Tracking still follows everyone on the microphone." />
                 </Grid>
