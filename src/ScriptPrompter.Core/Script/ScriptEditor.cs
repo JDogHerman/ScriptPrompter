@@ -19,8 +19,12 @@ public static class ScriptEditor
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(lineIndex, doc.Lines.Count);
         var lines = doc.Lines.Select(l => l.Text).ToList();
         lines[lineIndex] = newText.Replace("\r\n", "\n").Replace('\r', '\n');
-        return ScriptParser.Parse(string.Join('\n', lines));
+        return ScriptParser.Parse(string.Join('\n', lines), doc.Markers);
     }
+
+    /// <summary>The same script parsed with other direction marks (the setting changed).</summary>
+    public static ScriptDocument WithMarkers(ScriptDocument doc, DirectionMarkers markers) =>
+        ScriptParser.Parse(TextOf(doc), markers);
 
     /// <summary>
     /// Where <paramref name="position"/> in <paramref name="before"/> is in <paramref name="after"/>.

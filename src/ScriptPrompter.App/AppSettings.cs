@@ -71,6 +71,9 @@ public sealed class AppSettings
     /// <summary>The speaker whose lines are mine in a script with several speakers; null for everyone's.</summary>
     public string? MyPart { get; set; }
 
+    /// <summary>Which marks enclose stage directions that are shown but not followed.</summary>
+    public ScriptPrompter.Core.Script.DirectionMarkers DirectionMarkers { get; set; } = ScriptPrompter.Core.Script.DirectionMarkers.Default;
+
     /// <summary>Phone remote on this computer's network. Off until the speaker turns it on.</summary>
     public bool RemoteEnabled { get; set; }
 
