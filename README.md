@@ -21,6 +21,9 @@ Every CI run on Windows publishes a ready-to-run build as the **ScriptPrompter-w
 | Page Up / Page Down | Back or forward five lines |
 | 1, 2, 3 | When lost, jump to a numbered suggested line |
 | Home | Back to the first line (starts a fresh rehearsal run) |
+| Ctrl+Page Down / Ctrl+Page Up | Next section, or back to the start of this section (again for the one before) |
+| Ctrl+J or Sections | Show or hide the sections list beside the script |
+| Ctrl+K or Keys & pedals | Set keys for a foot pedal, presentation clicker or Stream Deck |
 | Ctrl+R or Report | Rehearsal report for this run |
 | Ctrl+D | Second-screen output on or off |
 | Ctrl+M | Mirror the script left to right for teleprompter glass |
@@ -52,6 +55,12 @@ Brackets or parentheses holding anything else are still stage directions, shown 
 
 **Importing from Word, PDF and Google Docs.** Word (.docx), PDF, rich text (.rtf), web pages (.html) and Markdown are read on this computer, one line per paragraph. Formatting carries over as delivery marks: **bold** or underlined words become emphasis, paragraphs wholly in italics become stage directions, and a fully bold paragraph (a heading) stays plain. PDF lines wrapped by the page are joined back into paragraphs. For a Google Doc, use File > Download in Google Docs and open the downloaded file: Microsoft Word (.docx), PDF, Rich text (.rtf), or Web page (.html, zipped; open the .zip as it is). The app never connects to Google. A scanned PDF has no text in it, so it cannot be followed.
 
+**Sections.** Press **Sections** (Ctrl+J) for a list of the script's headings beside it; the one you are in is highlighted, and clicking one jumps there (tracking carries on from that line). Headings are lines on their own in `[brackets]` or `(parentheses)`, such as `[INTRO]` (cue lines like `[pause]` are left out). Markdown headings (`# Intro`), Word paragraphs in a Heading or Title style, and web-page headings are imported as `[Intro]`, so they are listed too and are not expected to be read aloud. A script without headings lists its paragraphs instead. The list is never mirrored and never shown on the second screen.
+
+**Foot pedals, clickers and Stream Deck.** These all send ordinary key presses, so Page Up/Down and the arrow keys already work with most pedals and presentation clickers. **Keys & pedals** (Ctrl+K) lets you give any key a job: press **Set key…** next to an action, then press the pedal or button. Actions are start or pause, next or previous line, five lines on or back, next or previous section, back to the top, show the sections list, scroll look-ahead and text size. For a Stream Deck, give a button a Hotkey action with a key nothing else uses (F13 to F24 are ideal). Media keys (play/pause, next and previous track) start and pause and move between sections out of the box. Tick **Also work when ScriptPrompter is not the window in front** to use them while, say, slides are in front; the keys are then taken from other apps until you untick it.
+
+**Auto-scroll fallback (off unless you turn it on).** Under Text & layout, **Auto-scroll fallback** chooses what happens if the microphone cuts out mid-read. *Off* (the default) keeps the usual rule: only the words you say move the script. *Keep scrolling if the mic drops out* carries on at your recent pace (from the pace cue, 80 to 220 wpm) when the microphone is unplugged, fails, or sends nothing but digital silence for 2 seconds, and tries to reopen it every 2 seconds; the moment sound is back, your voice takes over again. A normal pause with a working microphone never triggers it. *Also keep scrolling if I go quiet for 4 s* adds a quiet spell as a trigger, for venues where the mic is unreliable; any words heard hand control back. It only kicks in after you have read some of the script since pressing Space or jumping, the status bar says when it is scrolling, and Space pauses as always. Lines it scrolled past are not counted as read in the rehearsal report. The quiet time can be changed with `FallbackQuietSeconds` in settings.json.
+
 **Rehearsal report.** Each run (from opening a script or pressing Home) is recorded on this computer only. When you pause at the end of the script, or press Ctrl+R at any time, a report shows the total time (pauses left out), your average pace in words per minute, lines you skipped, where you ad-libbed or it lost your place and for how long, and lines you read noticeably slower or faster than your typical pace. Click an entry to go to that line; the report can be copied or saved as text.
 
 **Pace and time cues.** The right of the status bar shows your pace in words per minute and the time left to the end of the script at that pace, measured from your last 45 seconds or so of reading (until then it estimates at 150 wpm). Set a **Target length** under Text & layout (for example `5` or `4:30`) and the same spot turns amber with "over target" when your pace says you will run long, blue when you will finish well early, and green when you are on time. It never moves the script: scrolling still follows only the words you say.
@@ -68,7 +77,7 @@ Brackets or parentheses holding anything else are still stage directions, shown 
 
 | Path | What it is |
 | --- | --- |
-| `src/ScriptPrompter.Core` | Script parsing, text normalisation, the aligner, fixture format, fake recogniser, evaluator, the phone remote's local server and page (`Remote/`), and OSC show-control output (`Osc/`). No UI, no audio; runs anywhere .NET 10 runs. |
+| `src/ScriptPrompter.Core` | Script parsing, text normalisation, the aligner, fixture format, fake recogniser, evaluator, key bindings (`Input/`), the phone remote's local server and page (`Remote/`), and OSC show-control output (`Osc/`). No UI, no audio; runs anywhere .NET 10 runs. |
 | `src/ScriptPrompter.Speech` | Offline speech: sherpa-onnx streaming recogniser, WAV reading and writing, text-to-speech fixture renderer. |
 | `src/ScriptPrompter.App` | The WPF prompter (Windows). Builds on Linux too, for CI. |
 | `src/ScriptPrompter.Eval` | `scriptprompter-eval` command-line tool: runs fixtures and prints a scorecard. |
