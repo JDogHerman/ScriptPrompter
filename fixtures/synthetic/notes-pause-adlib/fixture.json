@@ -1,0 +1,793 @@
+{
+  "name": "notes-pause-adlib",
+  "description": "Pauses where a multi-line direction says to act, plus an ad-lib about the product. Synthetic: generated timings, no audio.",
+  "tags": [
+    "synthetic",
+    "directions",
+    "pause",
+    "adlib"
+  ],
+  "script": "script.txt",
+  "words": [
+    {
+      "text": "morning",
+      "start": 1,
+      "end": 1.388,
+      "scriptIndex": 0
+    },
+    {
+      "text": "and",
+      "start": 1.452,
+      "end": 1.723,
+      "scriptIndex": 1
+    },
+    {
+      "text": "thanks",
+      "start": 1.766,
+      "end": 2.102,
+      "scriptIndex": 2
+    },
+    {
+      "text": "for",
+      "start": 2.175,
+      "end": 2.466,
+      "scriptIndex": 3
+    },
+    {
+      "text": "joining",
+      "start": 2.534,
+      "end": 2.901,
+      "scriptIndex": 4
+    },
+    {
+      "text": "us",
+      "start": 2.946,
+      "end": 3.198,
+      "scriptIndex": 5
+    },
+    {
+      "text": "on",
+      "start": 3.275,
+      "end": 3.528,
+      "scriptIndex": 6
+    },
+    {
+      "text": "the",
+      "start": 3.591,
+      "end": 3.882,
+      "scriptIndex": 7
+    },
+    {
+      "text": "launch",
+      "start": 3.952,
+      "end": 4.292,
+      "scriptIndex": 8
+    },
+    {
+      "text": "call",
+      "start": 4.35,
+      "end": 4.651,
+      "scriptIndex": 9
+    },
+    {
+      "text": "today",
+      "start": 5.065,
+      "end": 5.395,
+      "scriptIndex": 10
+    },
+    {
+      "text": "i",
+      "start": 5.46,
+      "end": 5.697,
+      "scriptIndex": 11
+    },
+    {
+      "text": "want",
+      "start": 5.749,
+      "end": 6.056,
+      "scriptIndex": 12
+    },
+    {
+      "text": "to",
+      "start": 6.111,
+      "end": 6.403,
+      "scriptIndex": 13
+    },
+    {
+      "text": "walk",
+      "start": 6.482,
+      "end": 6.781,
+      "scriptIndex": 14
+    },
+    {
+      "text": "you",
+      "start": 6.84,
+      "end": 7.148,
+      "scriptIndex": 15
+    },
+    {
+      "text": "through",
+      "start": 7.212,
+      "end": 7.623,
+      "scriptIndex": 16
+    },
+    {
+      "text": "three",
+      "start": 7.684,
+      "end": 8.003,
+      "scriptIndex": 17
+    },
+    {
+      "text": "things",
+      "start": 8.053,
+      "end": 8.445,
+      "scriptIndex": 18
+    },
+    {
+      "text": "what",
+      "start": 8.888,
+      "end": 9.218,
+      "scriptIndex": 19
+    },
+    {
+      "text": "we",
+      "start": 9.28,
+      "end": 9.538,
+      "scriptIndex": 20
+    },
+    {
+      "text": "built",
+      "start": 9.599,
+      "end": 9.911,
+      "scriptIndex": 21
+    },
+    {
+      "text": "why",
+      "start": 9.98,
+      "end": 10.265,
+      "scriptIndex": 22
+    },
+    {
+      "text": "we",
+      "start": 10.318,
+      "end": 10.613,
+      "scriptIndex": 23
+    },
+    {
+      "text": "built",
+      "start": 10.655,
+      "end": 11.014,
+      "scriptIndex": 24
+    },
+    {
+      "text": "it",
+      "start": 11.092,
+      "end": 11.345,
+      "scriptIndex": 25
+    },
+    {
+      "text": "and",
+      "start": 11.4,
+      "end": 11.672,
+      "scriptIndex": 26
+    },
+    {
+      "text": "what",
+      "start": 11.717,
+      "end": 12.064,
+      "scriptIndex": 27
+    },
+    {
+      "text": "it",
+      "start": 12.136,
+      "end": 12.418,
+      "scriptIndex": 28
+    },
+    {
+      "text": "costs",
+      "start": 12.488,
+      "end": 12.824,
+      "scriptIndex": 29
+    },
+    {
+      "text": "first",
+      "start": 13.243,
+      "end": 13.617,
+      "scriptIndex": 30
+    },
+    {
+      "text": "what",
+      "start": 13.683,
+      "end": 13.995,
+      "scriptIndex": 31
+    },
+    {
+      "text": "we",
+      "start": 14.048,
+      "end": 14.312,
+      "scriptIndex": 32
+    },
+    {
+      "text": "built",
+      "start": 14.353,
+      "end": 14.679,
+      "scriptIndex": 33
+    },
+    {
+      "text": "this",
+      "start": 20.033,
+      "end": 20.328,
+      "scriptIndex": 34
+    },
+    {
+      "text": "is",
+      "start": 20.381,
+      "end": 20.664,
+      "scriptIndex": 35
+    },
+    {
+      "text": "the",
+      "start": 20.71,
+      "end": 20.976,
+      "scriptIndex": 36
+    },
+    {
+      "text": "new",
+      "start": 21.019,
+      "end": 21.298,
+      "scriptIndex": 37
+    },
+    {
+      "text": "field",
+      "start": 21.361,
+      "end": 21.733,
+      "scriptIndex": 38
+    },
+    {
+      "text": "kit",
+      "start": 21.774,
+      "end": 22.093,
+      "scriptIndex": 39
+    },
+    {
+      "text": "it",
+      "start": 22.488,
+      "end": 22.757,
+      "scriptIndex": 40
+    },
+    {
+      "text": "weighs",
+      "start": 22.819,
+      "end": 23.163,
+      "scriptIndex": 41
+    },
+    {
+      "text": "under",
+      "start": 23.228,
+      "end": 23.561,
+      "scriptIndex": 42
+    },
+    {
+      "text": "two",
+      "start": 23.609,
+      "end": 23.899,
+      "scriptIndex": 43
+    },
+    {
+      "text": "kilos",
+      "start": 23.944,
+      "end": 24.284,
+      "scriptIndex": 44
+    },
+    {
+      "text": "it",
+      "start": 24.345,
+      "end": 24.596,
+      "scriptIndex": 45
+    },
+    {
+      "text": "packs",
+      "start": 24.669,
+      "end": 24.996,
+      "scriptIndex": 46
+    },
+    {
+      "text": "into",
+      "start": 25.072,
+      "end": 25.397,
+      "scriptIndex": 47
+    },
+    {
+      "text": "a",
+      "start": 25.452,
+      "end": 25.719,
+      "scriptIndex": 48
+    },
+    {
+      "text": "backpack",
+      "start": 25.771,
+      "end": 26.2,
+      "scriptIndex": 49
+    },
+    {
+      "text": "and",
+      "start": 26.586,
+      "end": 26.894,
+      "scriptIndex": 50
+    },
+    {
+      "text": "it",
+      "start": 26.969,
+      "end": 27.243,
+      "scriptIndex": 51
+    },
+    {
+      "text": "runs",
+      "start": 27.283,
+      "end": 27.572,
+      "scriptIndex": 52
+    },
+    {
+      "text": "for",
+      "start": 27.649,
+      "end": 27.941,
+      "scriptIndex": 53
+    },
+    {
+      "text": "a",
+      "start": 27.989,
+      "end": 28.248,
+      "scriptIndex": 54
+    },
+    {
+      "text": "full",
+      "start": 28.304,
+      "end": 28.625,
+      "scriptIndex": 55
+    },
+    {
+      "text": "day",
+      "start": 28.696,
+      "end": 28.991,
+      "scriptIndex": 56
+    },
+    {
+      "text": "on",
+      "start": 29.036,
+      "end": 29.324,
+      "scriptIndex": 57
+    },
+    {
+      "text": "one",
+      "start": 29.369,
+      "end": 29.678,
+      "scriptIndex": 58
+    },
+    {
+      "text": "charge",
+      "start": 29.743,
+      "end": 30.076,
+      "scriptIndex": 59
+    },
+    {
+      "text": "and",
+      "start": 30.394,
+      "end": 30.696
+    },
+    {
+      "text": "honestly",
+      "start": 30.769,
+      "end": 31.188
+    },
+    {
+      "text": "it",
+      "start": 31.241,
+      "end": 31.522
+    },
+    {
+      "text": "survived",
+      "start": 31.569,
+      "end": 31.993
+    },
+    {
+      "text": "being",
+      "start": 32.04,
+      "end": 32.347
+    },
+    {
+      "text": "dropped",
+      "start": 32.416,
+      "end": 32.784
+    },
+    {
+      "text": "off",
+      "start": 32.839,
+      "end": 33.158
+    },
+    {
+      "text": "the",
+      "start": 33.228,
+      "end": 33.529
+    },
+    {
+      "text": "tailgate",
+      "start": 33.594,
+      "end": 34.017
+    },
+    {
+      "text": "twice",
+      "start": 34.069,
+      "end": 34.396
+    },
+    {
+      "text": "during",
+      "start": 34.474,
+      "end": 34.869
+    },
+    {
+      "text": "testing",
+      "start": 34.937,
+      "end": 35.295
+    },
+    {
+      "text": "second",
+      "start": 35.559,
+      "end": 35.89,
+      "scriptIndex": 60
+    },
+    {
+      "text": "why",
+      "start": 35.96,
+      "end": 36.269,
+      "scriptIndex": 61
+    },
+    {
+      "text": "our",
+      "start": 36.339,
+      "end": 36.618,
+      "scriptIndex": 62
+    },
+    {
+      "text": "crews",
+      "start": 36.665,
+      "end": 37.016,
+      "scriptIndex": 63
+    },
+    {
+      "text": "told",
+      "start": 37.082,
+      "end": 37.399,
+      "scriptIndex": 64
+    },
+    {
+      "text": "us",
+      "start": 37.452,
+      "end": 37.698,
+      "scriptIndex": 65
+    },
+    {
+      "text": "the",
+      "start": 37.742,
+      "end": 38.005,
+      "scriptIndex": 66
+    },
+    {
+      "text": "old",
+      "start": 38.073,
+      "end": 38.355,
+      "scriptIndex": 67
+    },
+    {
+      "text": "kit",
+      "start": 38.424,
+      "end": 38.738,
+      "scriptIndex": 68
+    },
+    {
+      "text": "was",
+      "start": 38.778,
+      "end": 39.087,
+      "scriptIndex": 69
+    },
+    {
+      "text": "heavy",
+      "start": 39.154,
+      "end": 39.484,
+      "scriptIndex": 70
+    },
+    {
+      "text": "and",
+      "start": 39.539,
+      "end": 39.836,
+      "scriptIndex": 71
+    },
+    {
+      "text": "slow",
+      "start": 39.89,
+      "end": 40.189,
+      "scriptIndex": 72
+    },
+    {
+      "text": "to",
+      "start": 40.249,
+      "end": 40.499,
+      "scriptIndex": 73
+    },
+    {
+      "text": "set",
+      "start": 40.552,
+      "end": 40.86,
+      "scriptIndex": 74
+    },
+    {
+      "text": "up",
+      "start": 40.903,
+      "end": 41.157,
+      "scriptIndex": 75
+    },
+    {
+      "text": "so",
+      "start": 41.593,
+      "end": 41.887,
+      "scriptIndex": 76
+    },
+    {
+      "text": "they",
+      "start": 41.938,
+      "end": 42.284,
+      "scriptIndex": 77
+    },
+    {
+      "text": "left",
+      "start": 42.34,
+      "end": 42.68,
+      "scriptIndex": 78
+    },
+    {
+      "text": "it",
+      "start": 42.757,
+      "end": 43.043,
+      "scriptIndex": 79
+    },
+    {
+      "text": "in",
+      "start": 43.085,
+      "end": 43.359,
+      "scriptIndex": 80
+    },
+    {
+      "text": "the",
+      "start": 43.433,
+      "end": 43.734,
+      "scriptIndex": 81
+    },
+    {
+      "text": "truck",
+      "start": 43.8,
+      "end": 44.146,
+      "scriptIndex": 82
+    },
+    {
+      "text": "this",
+      "start": 44.21,
+      "end": 44.554,
+      "scriptIndex": 83
+    },
+    {
+      "text": "line",
+      "start": 44.633,
+      "end": 44.954,
+      "scriptIndex": 84
+    },
+    {
+      "text": "is",
+      "start": 44.997,
+      "end": 45.288,
+      "scriptIndex": 85
+    },
+    {
+      "text": "spoken",
+      "start": 45.364,
+      "end": 45.722,
+      "scriptIndex": 86
+    },
+    {
+      "text": "in",
+      "start": 45.773,
+      "end": 46.049,
+      "scriptIndex": 87
+    },
+    {
+      "text": "full",
+      "start": 46.096,
+      "end": 46.408,
+      "scriptIndex": 88
+    },
+    {
+      "text": "third",
+      "start": 46.835,
+      "end": 47.142,
+      "scriptIndex": 89
+    },
+    {
+      "text": "what",
+      "start": 47.196,
+      "end": 47.535,
+      "scriptIndex": 90
+    },
+    {
+      "text": "it",
+      "start": 47.593,
+      "end": 47.837,
+      "scriptIndex": 91
+    },
+    {
+      "text": "costs",
+      "start": 47.883,
+      "end": 48.213,
+      "scriptIndex": 92
+    },
+    {
+      "text": "the",
+      "start": 52.567,
+      "end": 52.85,
+      "scriptIndex": 93
+    },
+    {
+      "text": "kit",
+      "start": 52.904,
+      "end": 53.224,
+      "scriptIndex": 94
+    },
+    {
+      "text": "is",
+      "start": 53.268,
+      "end": 53.56,
+      "scriptIndex": 95
+    },
+    {
+      "text": "four",
+      "start": 53.625,
+      "end": 53.956,
+      "scriptIndex": 96
+    },
+    {
+      "text": "hundred",
+      "start": 54.018,
+      "end": 54.439,
+      "scriptIndex": 97
+    },
+    {
+      "text": "dollars",
+      "start": 54.507,
+      "end": 54.906,
+      "scriptIndex": 98
+    },
+    {
+      "text": "and",
+      "start": 55.265,
+      "end": 55.548,
+      "scriptIndex": 99
+    },
+    {
+      "text": "every",
+      "start": 55.596,
+      "end": 55.97,
+      "scriptIndex": 100
+    },
+    {
+      "text": "crew",
+      "start": 56.022,
+      "end": 56.311,
+      "scriptIndex": 101
+    },
+    {
+      "text": "that",
+      "start": 56.362,
+      "end": 56.693,
+      "scriptIndex": 102
+    },
+    {
+      "text": "signs",
+      "start": 56.758,
+      "end": 57.118,
+      "scriptIndex": 103
+    },
+    {
+      "text": "up",
+      "start": 57.196,
+      "end": 57.457,
+      "scriptIndex": 104
+    },
+    {
+      "text": "this",
+      "start": 57.502,
+      "end": 57.839,
+      "scriptIndex": 105
+    },
+    {
+      "text": "month",
+      "start": 57.908,
+      "end": 58.263,
+      "scriptIndex": 106
+    },
+    {
+      "text": "gets",
+      "start": 58.32,
+      "end": 58.641,
+      "scriptIndex": 107
+    },
+    {
+      "text": "the",
+      "start": 58.703,
+      "end": 58.978,
+      "scriptIndex": 108
+    },
+    {
+      "text": "first",
+      "start": 59.041,
+      "end": 59.383,
+      "scriptIndex": 109
+    },
+    {
+      "text": "one",
+      "start": 59.448,
+      "end": 59.724,
+      "scriptIndex": 110
+    },
+    {
+      "text": "free",
+      "start": 59.768,
+      "end": 60.105,
+      "scriptIndex": 111
+    },
+    {
+      "text": "thanks",
+      "start": 60.554,
+      "end": 60.919,
+      "scriptIndex": 112
+    },
+    {
+      "text": "for",
+      "start": 60.964,
+      "end": 61.242,
+      "scriptIndex": 113
+    },
+    {
+      "text": "listening",
+      "start": 61.311,
+      "end": 61.78,
+      "scriptIndex": 114
+    },
+    {
+      "text": "and",
+      "start": 61.856,
+      "end": 62.164,
+      "scriptIndex": 115
+    },
+    {
+      "text": "lets",
+      "start": 62.204,
+      "end": 62.531,
+      "scriptIndex": 116
+    },
+    {
+      "text": "take",
+      "start": 62.589,
+      "end": 62.921,
+      "scriptIndex": 117
+    },
+    {
+      "text": "your",
+      "start": 62.963,
+      "end": 63.252,
+      "scriptIndex": 118
+    },
+    {
+      "text": "questions",
+      "start": 63.304,
+      "end": 63.766,
+      "scriptIndex": 119
+    }
+  ]
+}
