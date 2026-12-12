@@ -58,6 +58,7 @@ public partial class MainWindow : Window
         LoadLayoutOptions();
         LoadOutputOptions();
         InitRemote();
+        InitOsc();
 
         _toolbarTimer.Tick += (_, _) =>
         {
@@ -76,6 +77,8 @@ public partial class MainWindow : Window
         LocationChanged += (_, _) => LayoutButton.IsChecked = false;
         Deactivated += (_, _) => RemoteButton.IsChecked = false;
         LocationChanged += (_, _) => RemoteButton.IsChecked = false;
+        Deactivated += (_, _) => OscButton.IsChecked = false;
+        LocationChanged += (_, _) => OscButton.IsChecked = false;
         Loaded += (_, _) => ShowStartScreen();
     }
 
@@ -449,6 +452,7 @@ public partial class MainWindow : Window
     {
         _position = update.Position;
         _state = update.State;
+        PublishOsc(fromTracking: true);
         RehearsalPosition(update);
         RecoveryPosition(update);
         RenderHighlights();
@@ -605,6 +609,7 @@ public partial class MainWindow : Window
     private void UpdateStatus(string? message = null)
     {
         PublishRemote();
+        PublishOsc(fromTracking: false);
         if (message is not null)
         {
             StatusText.Text = message;
@@ -884,6 +889,7 @@ public partial class MainWindow : Window
         _mic?.Dispose();
         _mic = null;
         await StopRemoteAsync();
+        StopOsc();
         if (_session is not null)
         {
             var session = _session;

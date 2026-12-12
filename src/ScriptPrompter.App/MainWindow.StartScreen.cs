@@ -33,6 +33,7 @@ public partial class MainWindow
         Pause();
         LayoutButton.IsChecked = false;
         RemoteButton.IsChecked = false;
+        OscButton.IsChecked = false;
         Toolbar.Visibility = Visibility.Visible;
         Recent.Prune(File.Exists);
         SaveRecent();

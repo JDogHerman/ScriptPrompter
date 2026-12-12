@@ -79,6 +79,17 @@ public sealed class AppSettings
     /// <summary>Pairing key in the QR code; kept so a phone that paired once can reconnect.</summary>
     public string? RemoteKey { get; set; }
 
+    /// <summary>OSC output for show control (QLab, desks). Off until the speaker turns it on.</summary>
+    public bool OscEnabled { get; set; }
+
+    /// <summary>IP address to send OSC to: this computer or one on the local network.</summary>
+    public string OscHost { get; set; } = "127.0.0.1";
+
+    public int OscPort { get; set; } = ScriptPrompter.Core.Osc.OscSender.DefaultPort;
+
+    /// <summary>Start of the position and state addresses; cue markers send their own addresses.</summary>
+    public string OscPrefix { get; set; } = ScriptPrompter.Core.Osc.OscFeed.DefaultPrefix;
+
     private static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ScriptPrompter");
 
     private static string FilePath => Path.Combine(Folder, "settings.json");
