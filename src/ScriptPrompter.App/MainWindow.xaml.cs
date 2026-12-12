@@ -211,6 +211,7 @@ public partial class MainWindow : Window
         LinesPanel.Children.Clear();
         _lineBlocks.Clear();
         _lineBorders.Clear();
+        RefreshSpeakers();
         if (_doc is null) return;
 
         foreach (var line in _doc.Lines)
@@ -245,7 +246,8 @@ public partial class MainWindow : Window
             var line = _doc!.Lines[(int)block.Tag];
             block.FontFamily = family;
             block.FontWeight = weight;
-            block.FontSize = line.IsSpoken ? size : size * 0.7;
+            // Another speaker's lines are cues when a part is chosen: smaller, so mine stand out.
+            block.FontSize = (line.IsSpoken ? size : size * 0.7) * (IsOthersLine(line.Index) ? 0.75 : 1);
             block.FontStyle = line.IsSpoken ? FontStyles.Normal : FontStyles.Italic;
             block.LineHeight = block.FontSize * 1.3;
         }
@@ -349,18 +351,21 @@ public partial class MainWindow : Window
             block.Inlines.Clear();
             bool isCurrent = markLine && li == currentLine;
             _lineBorders[li].Background = isCurrent ? bandBrush : Brushes.Transparent;
-            _lineBorders[li].BorderBrush = isCurrent ? wordBackBrush : Brushes.Transparent;
+            // With several speakers, the left edge carries the colour of whoever reads the line.
+            _lineBorders[li].BorderBrush = isCurrent ? wordBackBrush : SpeakerBrush(li) ?? Brushes.Transparent;
             AddRecoveryBadge(block, li);
+            int from = AddSpeakerLabel(block, li, line.Text);
             if (!line.IsSpoken)
             {
-                AddDirectionLine(block, line.Text, directionBrush);
+                if (from == 0) AddDirectionLine(block, line.Text, directionBrush);
                 continue;
             }
 
             var spans = ReadingSpans.For(line.Text.Length, _tokensByLine[li], _position, markWord);
             var futureBrush = markLine && li > currentLine && currentLine >= 0 ? aheadBrush : upcomingBrush;
+            if (IsOthersLine(li)) futureBrush = saidBrush; // another speaker's line: a cue, not mine to read
             // Past, current word and future, drawn through the delivery marks (cues, emphasis, directions).
-            AddMarkedLine(block, line.Text, spans, saidBrush, wordBrush, wordBackBrush, futureBrush, directionBrush);
+            AddMarkedLine(block, line.Text, spans, saidBrush, wordBrush, wordBackBrush, futureBrush, directionBrush, from);
         }
         _renderedPosition = _position;
     }
@@ -617,6 +622,7 @@ public partial class MainWindow : Window
         int lineNumber = _doc.Lines.Take(_doc.LineOf(Math.Max(_position, 0)) + 1).Count(l => l.IsSpoken);
         string where = $"{_scriptName}  ·  line {lineNumber} of {spokenLines}";
         string state = TrackingIndicator.Describe(_listening, _session is not null, _state);
+        if (SpeakerStatus() is { Length: > 0 } turn) where += $"  ·  {turn}";
         if (HasRecoveryCandidates) state += $"  ·  press {(_candidates.Count == 1 ? "1" : $"1 to {_candidates.Count}")} or click a highlighted line";
         StatusText.Text = $"{state}  ·  {where}";
         UpdateIndicator();

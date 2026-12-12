@@ -34,6 +34,12 @@ public sealed record RemoteSnapshot
 
     public string NextLine { get; init; } = "";
 
+    /// <summary>Who is reading now, in a script with two or more speaker labels; empty otherwise.</summary>
+    public string Speaker { get; init; } = "";
+
+    /// <summary>Who takes over next, in a script with two or more speaker labels; empty otherwise.</summary>
+    public string NextSpeaker { get; init; } = "";
+
     /// <summary>Scroll look-ahead in words.</summary>
     public double Lead { get; init; }
 
@@ -53,6 +59,8 @@ public sealed record RemoteSnapshot
             return Empty with { ScriptId = scriptId, Lead = lead, FontSize = fontSize };
         }
         var (current, next) = ScriptNavigator.LineContext(doc, position);
+        var speakers = ScriptSpeakers.For(doc);
+        var turn = speakers.IsMultiSpeaker ? speakers.TurnAt(position) : new SpeakerTurn(null, null, -1, 0);
         return new RemoteSnapshot
         {
             ScriptId = scriptId,
@@ -65,6 +73,8 @@ public sealed record RemoteSnapshot
             LineCount = doc.Lines.Count(l => l.IsSpoken),
             CurrentLine = current,
             NextLine = next,
+            Speaker = turn.Speaker ?? "",
+            NextSpeaker = turn.Next ?? "",
             Lead = lead,
             FontSize = fontSize,
             Sections = sections ?? ScriptNavigator.Sections(doc),
