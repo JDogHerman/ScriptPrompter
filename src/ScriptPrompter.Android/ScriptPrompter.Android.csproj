@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Phone speed spike (phase 1 of the Android plan). Not in ScriptPrompter.slnx, so the main build
+    needs no Android workload. Built by the android-spike CI job, which first downloads the models
+    and renders the text-to-speech fixtures that are bundled below.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>ScriptPrompter.Droid</RootNamespace>
+    <AssemblyName>ScriptPrompterSpike</AssemblyName>
+    <ApplicationId>com.scriptprompter.spike</ApplicationId>
+    <ApplicationTitle>ScriptPrompter speed test</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
+    <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidStoreUncompressedFileExtensions>.onnx;.wav</AndroidStoreUncompressedFileExtensions>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ScriptPrompter.Core\ScriptPrompter.Core.csproj" />
+    <ProjectReference Include="..\ScriptPrompter.Speech\ScriptPrompter.Speech.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <RepoRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..'))</RepoRoot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Default model: NeMo FastConformer 80 ms (fp32, about 450 MB). -->
+    <AndroidAsset Include="$(RepoRoot)models/asr/*.onnx;$(RepoRoot)models/asr/tokens.txt"
+                  Link="Assets/models/nemo/%(Filename)%(Extension)" />
+    <!-- Lighter fallback: zipformer 2023-06-26, int8 files only (about 70 MB). -->
+    <AndroidAsset Include="$(RepoRoot)models/zipformer/*.int8.onnx;$(RepoRoot)models/zipformer/tokens.txt"
+                  Link="Assets/models/zipformer/%(Filename)%(Extension)" />
+    <!-- Text-to-speech fixtures (rendered in CI) and the gate thresholds. -->
+    <AndroidAsset Include="$(RepoRoot)fixtures-generated/tts/**/*"
+                  Link="Assets/fixtures/%(RecursiveDir)%(Filename)%(Extension)" />
+    <AndroidAsset Include="$(RepoRoot)eval/thresholds.json" Link="Assets/thresholds.json" />
+    <AndroidAsset Include="$(RepoRoot)eval/scripts/gala-welcome.txt" Link="Assets/sample-script.txt" />
+  </ItemGroup>
+
+</Project>
