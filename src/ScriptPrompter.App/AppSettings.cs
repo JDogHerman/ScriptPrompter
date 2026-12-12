@@ -86,6 +86,9 @@ public sealed class AppSettings
 
     public string? LastScriptPath { get; set; }
 
+    /// <summary>The speaker whose lines are mine in a script with several speakers; null for everyone's.</summary>
+    public string? MyPart { get; set; }
+
     /// <summary>Scripts on the quick start screen, newest first.</summary>
     public List<ScriptPrompter.Core.Script.RecentScript> RecentScripts { get; set; } = [];
 

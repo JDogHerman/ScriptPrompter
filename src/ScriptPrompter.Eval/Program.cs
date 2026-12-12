@@ -39,7 +39,7 @@ static int Help()
           scriptprompter-eval run   [--fixtures DIR] [--out DIR] [--thresholds FILE] [--no-gate] RECOGNISER
           scriptprompter-eval trace --fixture DIR RECOGNISER
           scriptprompter-eval synth [--scripts DIR] [--out DIR]
-          scriptprompter-eval tts-synth --voice DIR [--scripts DIR] [--out DIR] [--only NAME]
+          scriptprompter-eval tts-synth --voice DIR [--voice2 DIR[@N]] [--scripts DIR] [--out DIR] [--only NAME]
           scriptprompter-eval degrade   [--in DIR] [--out DIR] [--conditions pink:10,babble:10,babble:5+reverb:0.6]
 
         RECOGNISER is one of:
@@ -115,12 +115,14 @@ static int TtsSynth(Dictionary<string, string> o)
     string voice = o.TryGetValue("voice", out var v) ? v : throw new ArgumentException("--voice DIR is required (a sherpa-onnx VITS voice folder)");
     string scriptsDir = o.GetValueOrDefault("scripts", "eval/scripts");
     string outDir = o.GetValueOrDefault("out", "fixtures-generated/tts");
-    using var renderer = new TtsFixtureRenderer(voice);
+    // A second voice reads alternate speakers' parts in scripts with speaker labels (two hosts on one mic).
+    using var renderer = o.TryGetValue("voice2", out var v2) ? new TtsFixtureRenderer(voice, v2) : new TtsFixtureRenderer(voice);
     int count = 0;
     var only = o.GetValueOrDefault("only");
     foreach (var c in SyntheticSet.Build(scriptsDir).Where(c => only is null || c.Fixture.Name == only))
     {
-        var (audio, words) = renderer.Render(c.Segments, speed: (float)(c.WordsPerMinute / 150.0));
+        var (segments, voices) = SyntheticSet.SplitBySpeaker(c);
+        var (audio, words) = renderer.Render(segments, speed: (float)(c.WordsPerMinute / 150.0), voices);
         var name = "tts-" + c.Fixture.Name;
         var fixture = new Fixture
         {

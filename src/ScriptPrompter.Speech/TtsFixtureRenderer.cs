@@ -17,10 +17,32 @@ public sealed class TtsFixtureRenderer : IDisposable
 {
     private const float SilenceLevel = 0.01f;
     private const double GapBetweenSegments = 0.35;
-    private readonly OfflineTts _tts;
+    private readonly List<OfflineTts> _voices = [];
+    private readonly List<int> _speakerIds = [];
 
     /// <param name="voiceDirectory">A sherpa-onnx VITS voice folder (model .onnx, tokens.txt, espeak-ng-data).</param>
-    public TtsFixtureRenderer(string voiceDirectory)
+    /// <param name="otherVoices">
+    /// More voices, for scripts with several speakers (voice 1, 2, ...): a folder, or "folder@N" for
+    /// speaker N of a multi-speaker model such as VCTK.
+    /// </param>
+    public TtsFixtureRenderer(string voiceDirectory, params string[] otherVoices)
+    {
+        VoiceName = "";
+        foreach (var voice in otherVoices.Prepend(voiceDirectory))
+        {
+            int at = voice.LastIndexOf('@');
+            string dir = at > 0 ? voice[..at] : voice;
+            int sid = at > 0 ? int.Parse(voice[(at + 1)..], System.Globalization.CultureInfo.InvariantCulture) : 0;
+            _voices.Add(Load(dir));
+            _speakerIds.Add(sid);
+            VoiceName += (VoiceName.Length > 0 ? " + " : "") + Path.GetFileNameWithoutExtension(Directory.GetFiles(dir, "*.onnx")[0]) + (sid > 0 ? $"#{sid}" : "");
+        }
+    }
+
+    /// <summary>Number of voices loaded.</summary>
+    public int VoiceCount => _voices.Count;
+
+    private static OfflineTts Load(string voiceDirectory)
     {
         var model = Directory.GetFiles(voiceDirectory, "*.onnx").FirstOrDefault()
             ?? throw new FileNotFoundException($"No .onnx voice in {voiceDirectory}");
@@ -38,8 +60,7 @@ public sealed class TtsFixtureRenderer : IDisposable
         config.Model.NumThreads = 2;
         config.Model.Provider = "cpu";
         config.MaxNumSentences = 1;
-        _tts = new OfflineTts(config);
-        VoiceName = Path.GetFileNameWithoutExtension(model);
+        return new OfflineTts(config);
     }
 
     public string VoiceName { get; }
@@ -47,15 +68,20 @@ public sealed class TtsFixtureRenderer : IDisposable
     /// <summary>Renders the segments to 16 kHz audio and returns it with the labelled word timings.</summary>
     /// <param name="segments">The speech plan from <see cref="SyntheticFixtureBuilder.Segments"/>.</param>
     /// <param name="speed">1 is the voice's natural pace; 1.25 is faster.</param>
-    public (float[] Audio, IReadOnlyList<SpokenWord> Words) Render(IReadOnlyList<ScriptPrompter.Core.Fixtures.SpeechSegment> segments, float speed = 1.0f)
+    /// <param name="voiceOfSegment">Which voice reads each segment (0 is the first); null for the first voice throughout.</param>
+    public (float[] Audio, IReadOnlyList<SpokenWord> Words) Render(IReadOnlyList<ScriptPrompter.Core.Fixtures.SpeechSegment> segments, float speed = 1.0f,
+        IReadOnlyList<int>? voiceOfSegment = null)
     {
         var audio = new List<float>();
         var words = new List<SpokenWord>();
         double time = 1.0;
         AddSilence(audio, time);
 
-        foreach (var segment in segments)
+        for (int si = 0; si < segments.Count; si++)
         {
+            var segment = segments[si];
+            int vi = (voiceOfSegment?[si] ?? 0) % _voices.Count;
+            var tts = _voices[vi];
             if (segment.PauseBefore > 0)
             {
                 AddSilence(audio, segment.PauseBefore);
@@ -63,7 +89,7 @@ public sealed class TtsFixtureRenderer : IDisposable
             }
 
             var text = string.Join(' ', segment.Words.Select(w => w.Spoken));
-            var generated = _tts.Generate(text, speed, 0);
+            var generated = tts.Generate(text, speed, _speakerIds[vi]);
             if (generated.NumSamples == 0) throw new InvalidOperationException($"Text-to-speech produced no audio for: {text}");
             var voiced = Trim(WavFile.Resample(generated.Samples, generated.SampleRate, WavFile.SpeechSampleRate));
             generated.Dispose();
@@ -99,5 +125,8 @@ public sealed class TtsFixtureRenderer : IDisposable
         return first < 0 ? [] : samples[first..(last + 1)];
     }
 
-    public void Dispose() => _tts.Dispose();
+    public void Dispose()
+    {
+        foreach (var v in _voices) v.Dispose();
+    }
 }

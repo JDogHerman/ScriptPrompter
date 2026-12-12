@@ -84,6 +84,7 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
                     <TextBlock Grid.Row="0" Text="Font" />
@@ -131,6 +132,11 @@
                     <ComboBox x:Name="FallbackBox" Grid.Row="9" Grid.Column="1" Grid.ColumnSpan="2" VerticalAlignment="Center" Focusable="False"
                               SelectionChanged="OnFallbackChanged"
                               ToolTip="Off: only the words you say move the script. Otherwise, if the microphone cuts out (or, with the last choice, it hears nothing for 4 seconds), the script keeps scrolling at your recent pace until it hears you again." />
+
+                    <TextBlock Grid.Row="10" Text="My part" />
+                    <ComboBox x:Name="PartBox" Grid.Row="10" Grid.Column="1" Grid.ColumnSpan="2" VerticalAlignment="Center" Focusable="False"
+                              SelectionChanged="OnPartChanged"
+                              ToolTip="For scripts with speaker labels (HOST: ...). Pick your part to show the other speakers' lines smaller, as cues. Tracking still follows everyone on the microphone." />
                 </Grid>
             </Border>
         </Popup>

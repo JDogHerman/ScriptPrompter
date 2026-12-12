@@ -70,6 +70,8 @@ Brackets or parentheses holding anything else are still stage directions, shown 
 
 **Phone remote** in the toolbar lets a phone on the same Wi-Fi control the prompter: start and pause, a line or five lines back or forward, back to the start, jump to a section (the `[bracketed]` lines, or paragraphs if there are none), scroll look-ahead and text size. It also shows the tracking status and the line being read. Turn it on, then scan the QR code with the phone's camera; there is no app to install, the page comes from ScriptPrompter itself. It is off until you turn it on, works on the local network only (nothing goes to the internet), and only answers phones that scanned the code. If Windows asks, allow ScriptPrompter on private networks. **New pairing code** in the same panel signs out every phone. The port (8765) can be changed with `RemotePort` in settings.json.
 
+**Several speakers** (two hosts, a scene, a panel reading in turn) can share one script and one microphone. Start each part with the speaker's name in capitals and a colon, either before their words (`ALEX: Good evening`) or on a line of its own (`ALEX:`); the part runs on until the next name. Tracking follows the words, whoever says them, so it keeps up through every handover; the names are never expected to be said. With two or more speakers each name is drawn as a coloured tag, their lines carry a stripe of the same colour at the left edge, and the status bar (and phone remote) say who is speaking and who is next. **My part** in Layout shows the other speakers' lines smaller and dimmer, as cues, while tracking still follows everyone. Two people talking at once is not handled: the place holds until one of them is back on the script. One microphone picks up everyone; a microphone per speaker is not supported.
+
 **Show control** in the toolbar sends Open Sound Control (OSC) messages over UDP to QLab or a lighting or sound desk as you speak. Turn it on and enter the show computer's IP address (127.0.0.1 for this computer) and port (QLab's is 53000). It sends `/scriptprompter/running 1|0` on start and pause, `/scriptprompter/state "paused"|"following"|"holding"|"searching"`, `/scriptprompter/line N "text"` when the line changes, and `/scriptprompter/word N "word"` and `/scriptprompter/progress 0..1` as you move; the prefix can be changed in the panel. Put `[CUE 12]` in the script to send `/cue/12/go` (start QLab cue 12) when you reach it, or `[OSC /any/address 1 2.5 "text"]` to send any message. A marker fires once you have said the word before it (a marker at the very top fires when you press start), never from clicks, keys or the phone, and not when tracking jumps far ahead after losing its place. Moving back before a marker arms it again. It is off until you turn it on and only sends to this computer or private local-network addresses, never the internet. See [docs/osc.md](docs/osc.md).
 
 ## Layout
@@ -89,7 +91,7 @@ Brackets or parentheses holding anything else are still stage directions, shown 
 
 ## How tracking works
 
-1. The script is parsed into display lines and normalised word tokens. Stage directions in `[brackets]` or `(parentheses)` and speaker labels like `HOST:` are shown but not tracked.
+1. The script is parsed into display lines and normalised word tokens. Stage directions in `[brackets]` or `(parentheses)` and speaker labels like `HOST:` (also on a line of their own) are shown but not tracked, so speakers can take turns on one microphone.
 2. A streaming speech recogniser emits words as they are heard: sherpa-onnx with the NeMo FastConformer 80 ms model, fully offline. A fake recogniser stands in for fast tests.
 3. `WordAligner` matches heard words against a window of the script with a fuzzy, anchored Smith-Waterman alignment. Words that do not match (ad-libs, filler) never move the position. Getting back on script needs one distinctive word or two matches; jumps further away need 3 to 5 matched words.
 4. `StreamingAligner` lets partial results move the view straight away, and commits on final results.
@@ -117,6 +119,7 @@ dotnet run --project src/ScriptPrompter.Eval -- synth
 # Real audio: download models, render the scenarios with text-to-speech, run the real recogniser
 eval/get-models.sh            # or eval\get-models.ps1 on Windows
 dotnet run --project src/ScriptPrompter.Eval -- tts-synth --voice models/voice
+# (add --voice2 models/vits-vctk@1 to read the second speaker's part in another voice; @N picks a speaker of a multi-speaker model)
 dotnet run --project src/ScriptPrompter.Eval -- run --recognizer sherpa --model models/asr --fixtures fixtures-generated/tts
 
 # Noisy copies of those fixtures (pink noise, crowd babble, babble plus reverb), then the same run
