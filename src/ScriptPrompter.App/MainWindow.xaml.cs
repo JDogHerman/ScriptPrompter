@@ -62,6 +62,7 @@ public partial class MainWindow : Window
         InitFallback();
         InitHotkeys();
         InitOsc();
+        InitSelfie();
 
         _toolbarTimer.Tick += (_, _) =>
         {
@@ -107,6 +108,7 @@ public partial class MainWindow : Window
     {
         _recorder = null; // the old run ends without a report
         Pause();
+        if (IsRecording) _ = StopRecordingAsync(); // a new script ends the take
         var doc = ScriptParser.Parse(text, _settings.DirectionMarkers);
         if (doc.Tokens.Count == 0)
         {
@@ -270,13 +272,13 @@ public partial class MainWindow : Window
     /// <summary>Side margins follow the window width, so they are redone on resize and full screen.</summary>
     private void ApplyMargins()
     {
-        double side = PrompterLayout.SideMargin(PrompterArea.ActualWidth, _settings.MarginFraction);
+        var (left, right) = SideMargins();
         double gap = _settings.FontSize * 0.35;
         foreach (var border in _lineBorders)
         {
             // The band spans the full width and the gap around the line; the bar sits at the left edge.
             border.BorderThickness = new Thickness(CurrentBarWidth, 0, 0, 0);
-            border.Padding = new Thickness(Math.Max(0, side - CurrentBarWidth), gap / 2, side, gap / 2);
+            border.Padding = new Thickness(Math.Max(0, left - CurrentBarWidth), gap / 2, right, gap / 2);
         }
     }
 
@@ -398,13 +400,14 @@ public partial class MainWindow : Window
 
     private void LayoutReadingZone()
     {
-        double zone = PrompterArea.ActualHeight * _settings.ReadingZone;
+        double zone = PrompterArea.ActualHeight * ReadingZoneFraction;
         // Padding lets the first line sit on the marker and the last line scroll up to it.
         LinesPanel.Margin = new Thickness(0, zone, 0, Math.Max(0, PrompterArea.ActualHeight - zone));
-        Canvas.SetLeft(ZoneArrow, 6);
+        var (left, _) = SideMargins();
+        // The marker sits just left of the text, which in selfie mode is the column under the camera.
+        Canvas.SetLeft(ZoneArrow, Math.Max(6, left - 30));
         Canvas.SetTop(ZoneArrow, zone - 12);
-        double side = PrompterLayout.SideMargin(PrompterArea.ActualWidth, _settings.MarginFraction);
-        ZoneArrow.Visibility = side > 30 ? Visibility.Visible : Visibility.Collapsed;
+        ZoneArrow.Visibility = left > 30 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>Glides the scroll offset toward the reading position, every frame.</summary>
@@ -558,6 +561,7 @@ public partial class MainWindow : Window
         _listening = true;
         RehearsalStarted();
         FallbackStarted();
+        SelfieStarted();
         StartButton.Content = "Pause (Space)";
         LayoutButton.IsChecked = false;
         Toolbar.Visibility = Visibility.Collapsed;
@@ -708,6 +712,9 @@ public partial class MainWindow : Window
                 break;
             case Key.F1:
                 ShowAbout();
+                break;
+            case Key.F9:
+                ToggleRecording();
                 break;
             case Key.F11:
                 ToggleFullScreen();
@@ -861,6 +868,7 @@ public partial class MainWindow : Window
         _mic?.Dispose();
         _mic = null;
         if (wasListening) StartListening();
+        if (IsLoaded) _ = ReopenCameraAsync(); // the recording takes its sound from the same microphone
     }
 
     private static readonly string[] WeightNames = ["Light", "Regular", "Semibold", "Bold"];
@@ -922,6 +930,14 @@ public partial class MainWindow : Window
 
     private async void OnClosing(object? sender, CancelEventArgs e)
     {
+        if (_camera is not null || _cameraOpening is { IsCompleted: false })
+        {
+            // Finish the video file before closing, or it will not play.
+            e.Cancel = true;
+            await CloseCameraAsync();
+            Close();
+            return;
+        }
         CompositionTarget.Rendering -= OnRendering;
         _output?.Close();
         _globalHotkeys?.Dispose();

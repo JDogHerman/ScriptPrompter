@@ -20,6 +20,8 @@ public enum PrompterAction
     LeadLess,
     TextBigger,
     TextSmaller,
+    /// <summary>Start or stop a selfie-mode recording.</summary>
+    ToggleRecording,
 }
 
 [Flags]
@@ -171,6 +173,7 @@ public sealed class HotkeyMap
         PrompterAction.LeadLess => "Scroll less far ahead",
         PrompterAction.TextBigger => "Bigger text",
         PrompterAction.TextSmaller => "Smaller text",
+        PrompterAction.ToggleRecording => "Start or stop recording (selfie mode)",
         _ => action.ToString(),
     };
 }
