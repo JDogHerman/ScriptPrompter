@@ -33,20 +33,21 @@ public static class ScriptNavigator
         return PositionForLine(doc, spoken[target]);
     }
 
-    /// <summary>
-    /// Places to jump to. Direction or heading lines ("[INTRO]", "(Part two)") come first; a script
-    /// with none falls back to its paragraphs (spoken lines after a blank line, plus the first line).
-    /// </summary>
     /// <summary>True for the second and later lines of a direction that spans several lines.</summary>
     private static bool ContinuesDirection(ScriptDocument doc, int line) =>
         doc.Lines[line].Directions is [{ Start: 0, Complete: false }, ..]
         && line > 0 && doc.Lines[line - 1].Directions is [.., { Complete: false } last]
         && last.End == doc.Lines[line - 1].Text.Length;
 
+    /// <summary>
+    /// Places to jump to. Direction or heading lines ("[INTRO]", "(Part two)") come first; a script
+    /// with none falls back to its paragraphs (spoken lines after a blank line, plus the first line).
+    /// </summary>
     public static IReadOnlyList<ScriptSection> Sections(ScriptDocument doc, int maxTitleLength = 48)
     {
         var headings = doc.Lines
-            .Where(l => !l.IsSpoken && l.Text.Trim().Length > 0 && !ContinuesDirection(doc, l.Index))
+            .Where(l => !l.IsSpoken && l.Text.Trim().Length > 0 && !ContinuesDirection(doc, l.Index)
+                && !Osc.OscCues.IsCueMarker(l.Text.Trim())) // a [CUE 3] line is not a heading
             .Select(l => new ScriptSection(l.Index, Shorten(Unwrap(l.Text.Trim()), maxTitleLength)))
             .ToList();
         if (headings.Count > 0) return headings;
