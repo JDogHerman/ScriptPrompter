@@ -44,9 +44,9 @@ internal static class Benchmark
             var failures = thresholds.Check(score);
             bool ok = failures.Count == 0 || thresholds.IsKnownIssue(f.Name);
             if (ok) passed++;
+            string detail = failures.Count > 0 ? $" ({string.Join("; ", failures)})" : "";
             Line(string.Create(CultureInfo.InvariantCulture,
-                $"{(ok ? "PASS" : "FAIL")} {f.Name}: lag {score.MedianLag:0.00}s, p95 {score.P95Lag:0.00}s, WER {score.Wer:P0}, RTF {result.RealTimeFactor:0.00}"
-                + (failures.Count > 0 ? $" ({string.Join("; ", failures)})" : "")));
+                $"{(ok ? "PASS" : "FAIL")} {f.Name}: lag {score.MedianLag:0.00}s, p95 {score.P95Lag:0.00}s, WER {score.Wer:P0}, RTF {result.RealTimeFactor:0.00}{detail}"));
         }
         Line(string.Create(CultureInfo.InvariantCulture,
             $"Result: {passed} of {fixtures.Count} pass, real-time factor {(audio > 0 ? busy / audio : 0):0.00} over {audio:0}s of audio, model load {loadTotal / Math.Max(1, fixtures.Count):0.0}s"));

@@ -20,6 +20,10 @@ using ScriptPrompter.Core.Script;
 using ScriptPrompter.Core.Tracking;
 using ScriptPrompter.Speech;
 using AudioEncoding = Android.Media.Encoding;
+using Environment = System.Environment;
+using OperationCanceledException = System.OperationCanceledException;
+using Orientation = Android.Widget.Orientation;
+using Path = System.IO.Path;
 
 namespace ScriptPrompter.Droid;
 
