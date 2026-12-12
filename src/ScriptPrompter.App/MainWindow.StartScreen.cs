@@ -34,6 +34,7 @@ public partial class MainWindow
         LayoutButton.IsChecked = false;
         RemoteButton.IsChecked = false;
         OscButton.IsChecked = false;
+        SelfieButton.IsChecked = false;
         Toolbar.Visibility = Visibility.Visible;
         Recent.Prune(File.Exists);
         SaveRecent();

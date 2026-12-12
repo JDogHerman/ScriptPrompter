@@ -118,6 +118,9 @@ public partial class MainWindow
             case PrompterAction.TextSmaller:
                 FontSlider.Value = Math.Max(FontSlider.Minimum, FontSlider.Value - 4);
                 break;
+            case PrompterAction.ToggleRecording:
+                ToggleRecording();
+                break;
         }
     }
 }

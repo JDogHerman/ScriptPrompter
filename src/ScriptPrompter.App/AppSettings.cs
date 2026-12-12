@@ -114,7 +114,40 @@ public sealed class AppSettings
     /// <summary>Start of the position and state addresses; cue markers send their own addresses.</summary>
     public string OscPrefix { get; set; } = ScriptPrompter.Core.Osc.OscFeed.DefaultPrefix;
 
-    private static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ScriptPrompter");
+    /// <summary>Selfie mode: the text sits in a narrow column under the webcam and the camera is on. Off by default.</summary>
+    public bool SelfieMode { get; set; }
+
+    /// <summary>Where the webcam is, so the column of text goes under it.</summary>
+    public ScriptPrompter.Core.Display.CameraPosition CameraPosition { get; set; } = ScriptPrompter.Core.Display.CameraPosition.TopCenter;
+
+    /// <summary>Width of the selfie-mode column as a fraction of the window width.</summary>
+    public double SelfieColumnFraction { get; set; } = ScriptPrompter.Core.Display.SelfieLayout.DefaultColumnFraction;
+
+    /// <summary>Where the line being read sits in selfie mode, as a fraction of the height from the top.</summary>
+    public double SelfieReadingZone { get; set; } = ScriptPrompter.Core.Display.SelfieLayout.DefaultReadingZone;
+
+    /// <summary>Windows device id of the webcam; null for the first one.</summary>
+    public string? CameraDeviceId { get; set; }
+
+    public bool ShowCameraPreview { get; set; } = true;
+
+    /// <summary>Show the preview like a mirror. The recording itself is never mirrored.</summary>
+    public bool MirrorCameraPreview { get; set; } = true;
+
+    public int RecordHeight { get; set; } = ScriptPrompter.Core.Recording.RecordingPlan.DefaultHeight;
+
+    public double RecordFrameRate { get; set; } = ScriptPrompter.Core.Recording.RecordingPlan.DefaultFrameRate;
+
+    /// <summary>Folder for recordings; null means Videos\ScriptPrompter.</summary>
+    public string? RecordFolder { get; set; }
+
+    /// <summary>Start recording when the speaker presses Start in selfie mode.</summary>
+    public bool RecordOnStart { get; set; } = true;
+
+    public static string DefaultRecordFolder =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "ScriptPrompter");
+
+    private static string Folder =>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ScriptPrompter");
 
     private static string FilePath => Path.Combine(Folder, "settings.json");
 
