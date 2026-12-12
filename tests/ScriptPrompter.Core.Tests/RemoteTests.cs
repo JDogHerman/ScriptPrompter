@@ -291,9 +291,14 @@ public sealed class RemoteServerTests : IAsyncLifetime
     [Fact]
     public async Task Stops_cleanly_with_a_phone_waiting()
     {
-        var pending = _http.SendAsync(Api(HttpMethod.Get, $"/api/state?since={_hub.Current.Version}"));
+        // Its own server with a long poll that cannot run out first: with the shared 200 ms poll, a slow
+        // CI machine could answer the phone normally before the stop, and then nothing is thrown.
+        await using var server = new RemoteServer(_hub, Key, port: 0, bindAddress: IPAddress.Loopback, longPoll: TimeSpan.FromSeconds(30));
+        server.Start();
+        using var http = new HttpClient { BaseAddress = new Uri($"http://127.0.0.1:{server.Port}/") };
+        var pending = http.SendAsync(Api(HttpMethod.Get, $"/api/state?since={_hub.Current.Version}"));
         await Task.Delay(50);
-        await _server.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+        await server.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5));
         await Assert.ThrowsAnyAsync<Exception>(() => pending.WaitAsync(TimeSpan.FromSeconds(5)));
     }
 }
