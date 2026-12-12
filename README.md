@@ -8,13 +8,14 @@ An offline Windows teleprompter that listens to you and follows along. It scroll
 
 Every CI run on Windows publishes a ready-to-run build as the **ScriptPrompter-win-x64** artifact (open the run under Actions, scroll to Artifacts). Unzip it and run `ScriptPrompter.exe`. It needs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). The speech model is inside the folder, so nothing is downloaded at runtime.
 
-1. Open a script (Ctrl+O; .txt, .md, .docx, .pdf, .rtf or .html), paste one (Ctrl+V) or drop a file on the window.
+1. The quick start screen opens first. Click a recent script (or press 1 to 9, or Enter for the last one), open a file (Ctrl+O; .txt, .md, .docx, .pdf, .rtf or .html), or drop one on the window. For a last-minute read, paste the text into **Paste and go** and press Ctrl+Enter, or press Ctrl+V to use the clipboard: it loads and starts listening at once. Pasted scripts are kept in `%AppData%\ScriptPrompter\Pasted` and listed with the recent ones. Ctrl+N or **Quick start** brings the screen back.
 2. Pick your microphone in the toolbar if it isn't the Windows default.
 3. Press **Space** and start reading. The toolbar hides; move the mouse to the top to bring it back.
 
 | Key or action | What it does |
 | --- | --- |
 | Space | Start or pause |
+| Ctrl+N, Quick start | Recent scripts and paste and go; Esc goes back to the script |
 | Click a line | Move there; tracking carries on from that line |
 | Right-click a line, F2 | Edit that line (F2: the current line) without losing the place; Ctrl+S saves |
 | Up / Down, mouse wheel | Back or forward one line |
