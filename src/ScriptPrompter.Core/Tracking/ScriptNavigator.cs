@@ -41,7 +41,8 @@ public static class ScriptNavigator
     public static IReadOnlyList<ScriptSection> Sections(ScriptDocument doc, int maxTitleLength = 48)
     {
         var headings = doc.Lines
-            .Where(l => !l.IsSpoken && l.Text.Trim().Length > 0 && DeliveryMarks.WholeLineCue(l.Text) is null)
+            .Where(l => !l.IsSpoken && l.Text.Trim().Length > 0
+                && DeliveryMarks.WholeLineCue(l.Text) is null && !Osc.OscCues.IsCueMarker(l.Text.Trim())) // [pause] and [CUE 3] lines are not headings
             .Select(l => new ScriptSection(l.Index, Shorten(Unwrap(l.Text.Trim()), maxTitleLength)))
             .ToList();
         if (headings.Count > 0) return headings;
